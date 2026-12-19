@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<voxtraml version="1.0" mode="prescriptive" conformance="3" lang="en-US"
+          xmlns="https://voxtraml.org/ns/1.0">
+  <head>
+    <title>Prescriptive TTS Target — "Wait—did you hear that?"</title>
+    <creator>voxtraml-tts 1.0 (reference example)</creator>
+    <created>2026-12-19T08:10:00Z</created>
+    <timing fps="24" curve-step-ms="10" timebase="ms"/>
+    <phoneme-set name="ipa" version="2020"/>
+    <viseme-set name="preston-blair-9"/>
+    <meta name="target-pipeline" value="tts-to-wav-and-2d-rig"/>
+  </head>
+
+  <speakers>
+    <speaker id="host" name="Podcast Host" role="speech" lang="en-US"
+             voice-profile="en-US-warm-baritone-v2" base-f0-hz="132.0"
+             pitch-range-hz="95-225" timbre="warm, conversational, crisp consonants"/>
+  </speakers>
+
+  <track id="trk-host" speaker="host" role="speech" gain-db="0.0">
+    <event type="inhale" start-ms="0" end-ms="180" mouth="parted" intensity="0.38" audible="true"/>
+
+    <phrase id="p-tts-1" start-ms="180" end-ms="680" delivery="urgent" break-after="3" tempo-scale="0.92">
+      <word text="Wait" start-ms="180" end-ms="680" emphasis="0.92" pos="INTJ" prominence="contrastive">
+        <syllable text="Wait" syllabic="single" start-ms="180" end-ms="680"
+                  stress="1" emphasis="0.92" pitch-accent="L+H*">
+          <phoneme ipa="w" start-ms="180" end-ms="280" viseme="F" weight="0.85" voiced="true"/>
+          <phoneme ipa="eɪ" start-ms="280" end-ms="580" viseme="C" weight="0.95" attack-ms="20" release-ms="35" voiced="true"/>
+          <phoneme ipa="t" start-ms="580" end-ms="680" viseme="B" weight="0.80" voiced="false"/>
+        </syllable>
+      </word>
+    </phrase>
+
+    <pause start-ms="680" end-ms="1080" type="dramatic" mouth="hold" break-index="3"/>
+
+    <phrase id="p-tts-2" start-ms="1080" end-ms="2340" delivery="breathless" break-after="4" tempo-scale="1.05">
+      <word text="did" start-ms="1080" end-ms="1260" emphasis="0.35" pos="AUX" prominence="none">
+        <syllable text="did" syllabic="single" start-ms="1080" end-ms="1260" stress="0" emphasis="0.35">
+          <phoneme ipa="d" start-ms="1080" end-ms="1130" viseme="B" weight="0.70" voiced="true"/>
+          <phoneme ipa="ɪ" start-ms="1130" end-ms="1210" viseme="C" weight="0.60" voiced="true"/>
+          <phoneme ipa="d" start-ms="1210" end-ms="1260" viseme="B" weight="0.65" voiced="true"/>
+        </syllable>
+      </word>
+      <word text="you" start-ms="1260" end-ms="1460" emphasis="0.40" pos="PRON" prominence="none">
+        <syllable text="you" syllabic="single" start-ms="1260" end-ms="1460" stress="0" emphasis="0.40">
+          <phoneme ipa="j" start-ms="1260" end-ms="1330" viseme="B" weight="0.65" voiced="true"/>
+          <phoneme ipa="uː" start-ms="1330" end-ms="1460" viseme="F" weight="0.82" attack-ms="15" release-ms="20" voiced="true"/>
+        </syllable>
+      </word>
+      <word text="hear" start-ms="1460" end-ms="1860" emphasis="0.86" pos="VERB" prominence="primary">
+        <syllable text="hear" syllabic="single" start-ms="1460" end-ms="1860"
+                  stress="1" emphasis="0.86" pitch-accent="H*">
+          <phoneme ipa="h" start-ms="1460" end-ms="1540" viseme="C" weight="0.45" voiced="false"/>
+          <phoneme ipa="ɪ" start-ms="1540" end-ms="1740" viseme="C" weight="0.88" attack-ms="20" release-ms="25" voiced="true"/>
+          <phoneme ipa="ɹ" start-ms="1740" end-ms="1860" viseme="E" weight="0.72" voiced="true"/>
+        </syllable>
+      </word>
+      <word text="that?" start-ms="1860" end-ms="2340" emphasis="0.80" pos="PRON" prominence="secondary">
+        <syllable text="that" syllabic="single" start-ms="1860" end-ms="2340"
+                  stress="1" emphasis="0.80" pitch-accent="H-H%">
+          <phoneme ipa="ð" start-ms="1860" end-ms="1950" viseme="H" weight="0.75" voiced="true"/>
+          <phoneme ipa="æ" start-ms="1950" end-ms="2210" viseme="D" weight="0.90" attack-ms="20" release-ms="30" voiced="true"/>
+          <phoneme ipa="t" start-ms="2210" end-ms="2340" viseme="B" weight="0.78" voiced="false"/>
+        </syllable>
+      </word>
+    </phrase>
+
+    <pause start-ms="2340" end-ms="2600" type="silence" mouth="closed"/>
+
+    <!-- Sparse prosody targets for prescriptive TTS synthesis -->
+    <curves>
+      <keyframe-curve name="f0" unit="hz" interpolation="cubic">
+        <kf time-ms="180" value="128.0"/>
+        <kf time-ms="420" value="182.0"/>
+        <kf time-ms="640" value="164.0"/>
+        <kf time-ms="1080" value="130.0"/>
+        <kf time-ms="1640" value="168.0"/>
+        <kf time-ms="2050" value="156.0"/>
+        <kf time-ms="2300" value="208.0"/>
+      </keyframe-curve>
+      <keyframe-curve name="rms" unit="norm" interpolation="linear">
+        <kf time-ms="180" value="0.55"/>
+        <kf time-ms="420" value="0.90"/>
+        <kf time-ms="680" value="0.15"/>
+        <kf time-ms="1080" value="0.45"/>
+        <kf time-ms="1640" value="0.82"/>
+        <kf time-ms="2100" value="0.76"/>
+        <kf time-ms="2340" value="0.12"/>
+      </keyframe-curve>
+      <keyframe-curve name="breathiness" unit="norm" interpolation="linear">
+        <kf time-ms="0" value="0.60"/>
+        <kf time-ms="180" value="0.18"/>
+        <kf time-ms="1080" value="0.34"/>
+        <kf time-ms="2340" value="0.42"/>
+      </keyframe-curve>
+    </curves>
+
+    <expressions>
+      <expression type="brow-raise" start-ms="180" end-ms="680" intensity="0.78" attack-ms="60" release-ms="140"/>
+      <expression type="head-tilt" start-ms="1460" end-ms="2340" intensity="0.60" attack-ms="100" release-ms="160"/>
+    </expressions>
+  </track>
+</voxtraml>

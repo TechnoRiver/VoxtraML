@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<voxtraml version="1.0" mode="descriptive" conformance="3" lang="en-US"
+          xmlns="https://voxtraml.org/ns/1.0">
+  <head>
+    <title>The Partridge and the Hunter's Net — Excerpt</title>
+    <creator>VoxtraML 1.0 Reference Suite</creator>
+    <created>2026-12-19T08:00:00Z</created>
+    <audio src="partridge_excerpt.wav" duration-ms="4200" sample-rate="48000" channels="1"/>
+    <timing fps="30" curve-step-ms="10" timebase="ms"/>
+    <phoneme-set name="ipa" version="2020"/>
+    <viseme-set name="oculus-15"/>
+    <meta name="genre" value="storytelling"/>
+    <meta name="source" value="aligned-speech"/>
+  </head>
+
+  <speakers>
+    <speaker id="narrator" name="Narrator" role="narrator" lang="en-US"
+             base-f0-hz="145.0" pitch-range-hz="105-210" timbre="warm, measured"/>
+    <speaker id="partridge" name="Partridge" role="character" lang="en-US"
+             base-f0-hz="315.0" pitch-range-hz="240-430" timbre="high, urgent, slightly breathless"/>
+  </speakers>
+
+  <!-- Track 1: Narrator -->
+  <track id="trk-narrator" speaker="narrator" role="narrator" gain-db="0.0">
+    <pause start-ms="0" end-ms="100" type="silence" mouth="closed"/>
+
+    <phrase id="p-nar-1" start-ms="100" end-ms="1280" delivery="warm" break-after="4">
+      <word text="The" start-ms="100" end-ms="230" emphasis="0.20" pos="DET" prominence="none">
+        <syllable text="The" syllabic="single" start-ms="100" end-ms="230" stress="0" emphasis="0.20">
+          <phoneme ipa="ð" start-ms="100" end-ms="160" viseme="TH" weight="0.65" voiced="true"/>
+          <phoneme ipa="ə" start-ms="160" end-ms="230" viseme="aa" weight="0.45" voiced="true"/>
+        </syllable>
+      </word>
+      <word text="net" start-ms="230" end-ms="520" emphasis="0.62" pos="NOUN" prominence="secondary">
+        <syllable text="net" syllabic="single" start-ms="230" end-ms="520" stress="1" emphasis="0.62" pitch-accent="H*">
+          <phoneme ipa="n" start-ms="230" end-ms="310" viseme="nn" weight="0.75" voiced="true" nasal="true"/>
+          <phoneme ipa="ɛ" start-ms="310" end-ms="440" viseme="E" weight="0.82" attack-ms="15" release-ms="20" voiced="true"/>
+          <phoneme ipa="t" start-ms="440" end-ms="520" viseme="DD" weight="0.70" voiced="false"/>
+        </syllable>
+      </word>
+      <word text="snapped" start-ms="520" end-ms="920" emphasis="0.84" pos="VERB" prominence="primary">
+        <syllable text="snapped" syllabic="single" start-ms="520" end-ms="920" stress="1" emphasis="0.84" pitch-accent="L+H*">
+          <phoneme ipa="s" start-ms="520" end-ms="610" viseme="SS" weight="0.80" voiced="false"/>
+          <phoneme ipa="n" start-ms="610" end-ms="680" viseme="nn" weight="0.75" voiced="true" nasal="true"/>
+          <phoneme ipa="æ" start-ms="680" end-ms="810" viseme="aa" weight="0.92" attack-ms="20" release-ms="25" voiced="true"/>
+          <phoneme ipa="p" start-ms="810" end-ms="870" viseme="PP" weight="1.00" seal="true" voiced="false"/>
+          <phoneme ipa="t" start-ms="870" end-ms="920" viseme="DD" weight="0.75" voiced="false"/>
+        </syllable>
+      </word>
+      <word text="shut." start-ms="920" end-ms="1280" emphasis="0.74" pos="ADJ" prominence="secondary">
+        <syllable text="shut" syllabic="single" start-ms="920" end-ms="1280" stress="1" emphasis="0.74" pitch-accent="L-L%">
+          <phoneme ipa="ʃ" start-ms="920" end-ms="1030" viseme="CH" weight="0.85" voiced="false"/>
+          <phoneme ipa="ʌ" start-ms="1030" end-ms="1180" viseme="aa" weight="0.78" release-ms="25" voiced="true"/>
+          <phoneme ipa="t" start-ms="1180" end-ms="1280" viseme="DD" weight="0.70" voiced="false"/>
+        </syllable>
+      </word>
+    </phrase>
+
+    <pause start-ms="1280" end-ms="4200" type="silence" mouth="relaxed"/>
+
+    <curves start-ms="100" step-ms="10">
+      <curve name="f0" unit="hz">138.0 138.0 138.0 138.0 138.0 138.0 142.0 142.0 142.0 142.0 142.0 142.0 142.0 146.0 146.0 146.0 146.0 146.0 146.0 146.0 146.0 158.0 157.6 157.2 156.8 156.4 156.0 155.6 155.2 154.8 154.4 154.0 153.6 153.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 152.0 152.0 152.0 152.0 152.0 152.0 152.0 174.0 173.2 172.4 171.6 170.8 170.0 169.2 168.4 167.6 166.8 166.0 165.2 164.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 148.0 145.8 143.6 141.4 139.2 137.0 134.8 132.6 130.4 128.2 126.0 123.8 121.6 119.4 117.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0</curve>
+      <curve name="rms" unit="norm">0.25 0.25 0.25 0.25 0.25 0.25 0.42 0.42 0.42 0.42 0.42 0.42 0.42 0.45 0.45 0.45 0.45 0.45 0.45 0.45 0.45 0.72 0.72 0.72 0.72 0.72 0.72 0.72 0.72 0.72 0.72 0.72 0.72 0.72 0.12 0.12 0.12 0.12 0.12 0.12 0.12 0.12 0.28 0.28 0.28 0.28 0.28 0.28 0.28 0.28 0.28 0.48 0.48 0.48 0.48 0.48 0.48 0.48 0.86 0.86 0.86 0.86 0.86 0.86 0.86 0.86 0.86 0.86 0.86 0.86 0.86 0.04 0.04 0.04 0.04 0.04 0.04 0.18 0.18 0.18 0.18 0.18 0.32 0.32 0.32 0.32 0.32 0.32 0.32 0.32 0.32 0.32 0.32 0.68 0.68 0.68 0.68 0.68 0.68 0.68 0.68 0.68 0.68 0.68 0.68 0.68 0.68 0.68 0.14 0.14 0.14 0.14 0.14 0.14 0.14 0.14 0.14 0.14 0.02 0.02</curve>
+      <curve name="jaw" unit="norm">0.18 0.18 0.18 0.18 0.18 0.18 0.34 0.34 0.34 0.34 0.34 0.34 0.34 0.20 0.20 0.20 0.20 0.20 0.20 0.20 0.20 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.10 0.10 0.10 0.10 0.10 0.10 0.10 0.10 0.14 0.14 0.14 0.14 0.14 0.14 0.14 0.14 0.14 0.22 0.22 0.22 0.22 0.22 0.22 0.22 0.74 0.74 0.74 0.74 0.74 0.74 0.74 0.74 0.74 0.74 0.74 0.74 0.74 0.00 0.00 0.00 0.00 0.00 0.00 0.12 0.12 0.12 0.12 0.12 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.52 0.52 0.52 0.52 0.52 0.52 0.52 0.52 0.52 0.52 0.52 0.52 0.52 0.52 0.52 0.08 0.08 0.08 0.08 0.08 0.08 0.08 0.08 0.08 0.08 0.05 0.05</curve>
+    </curves>
+
+    <expressions>
+      <expression type="brow-raise" start-ms="520" end-ms="920" intensity="0.55" attack-ms="60" release-ms="120"/>
+      <expression type="head-nod" start-ms="920" end-ms="1280" intensity="0.45" attack-ms="50" release-ms="100"/>
+    </expressions>
+  </track>
+
+  <!-- Track 2: Partridge -->
+  <track id="trk-partridge" speaker="partridge" role="character" gain-db="1.5">
+    <pause start-ms="0" end-ms="1200" type="silence" mouth="closed"/>
+    <event type="inhale" start-ms="1200" end-ms="1420" mouth="open" intensity="0.52" audible="true"/>
+
+    <phrase id="p-par-1" start-ms="1420" end-ms="2680" delivery="urgent" break-after="4">
+      <word text="Spare" start-ms="1420" end-ms="1980" emphasis="0.88" pos="VERB" prominence="primary">
+        <syllable text="Spare" syllabic="single" start-ms="1420" end-ms="1980" stress="1" emphasis="0.88" pitch-accent="L+H*">
+          <phoneme ipa="s" start-ms="1420" end-ms="1530" viseme="SS" weight="0.85" voiced="false"/>
+          <phoneme ipa="p" start-ms="1530" end-ms="1610" viseme="PP" weight="1.00" seal="true" voiced="false"/>
+          <phoneme ipa="ɛ" start-ms="1610" end-ms="1860" viseme="E" weight="0.92" attack-ms="25" release-ms="40" voiced="true"/>
+          <phoneme ipa="ɹ" start-ms="1860" end-ms="1980" viseme="RR" weight="0.72" voiced="true"/>
+        </syllable>
+      </word>
+      <word text="me!" start-ms="1980" end-ms="2680" emphasis="0.95" pos="PRON" prominence="contrastive">
+        <syllable text="me" syllabic="single" start-ms="1980" end-ms="2680" stress="1" emphasis="0.95" pitch-accent="H*">
+          <phoneme ipa="m" start-ms="1980" end-ms="2090" viseme="PP" weight="1.00" seal="true" voiced="true" nasal="true"/>
+          <phoneme ipa="iː" start-ms="2090" end-ms="2680" viseme="ih" weight="0.95" attack-ms="20" release-ms="55" voiced="true"/>
+        </syllable>
+      </word>
+    </phrase>
+
+    <pause start-ms="2680" end-ms="3180" type="dramatic" mouth="relaxed" break-index="4"/>
+
+    <phrase id="p-par-2" start-ms="3180" end-ms="3960" delivery="whisper" break-after="4">
+      <word text="Please..." start-ms="3180" end-ms="3960" emphasis="0.60" pos="INTJ" prominence="secondary">
+        <syllable text="Please" syllabic="single" start-ms="3180" end-ms="3960" stress="1" emphasis="0.60" pitch-accent="L-L%">
+          <phoneme ipa="p" start-ms="3180" end-ms="3260" viseme="PP" weight="1.00" seal="true" voiced="false"/>
+          <phoneme ipa="l" start-ms="3260" end-ms="3370" viseme="nn" weight="0.65" voiced="true"/>
+          <phoneme ipa="iː" start-ms="3370" end-ms="3780" viseme="ih" weight="0.72" attack-ms="25" release-ms="60" voiced="true"/>
+          <phoneme ipa="z" start-ms="3780" end-ms="3960" viseme="SS" weight="0.58" voiced="true"/>
+        </syllable>
+      </word>
+    </phrase>
+
+    <pause start-ms="3960" end-ms="4200" type="silence" mouth="closed"/>
+
+    <curves start-ms="1420" step-ms="10">
+      <curve name="f0" unit="hz">0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 285.0 294.4 303.7 312.6 321.1 329.1 336.3 342.8 348.3 352.9 356.3 358.7 359.9 359.9 358.7 356.3 352.9 348.3 342.8 336.3 329.1 321.1 312.6 303.7 294.4 310.0 307.5 305.0 302.5 300.0 297.5 295.0 292.5 290.0 287.5 285.0 282.5 290.0 290.0 290.0 290.0 290.0 290.0 290.0 290.0 290.0 290.0 290.0 340.0 342.2 344.3 346.5 348.6 350.7 352.7 354.7 356.6 358.5 360.3 362.0 363.6 365.2 366.6 368.0 369.2 370.3 371.3 372.1 372.9 373.4 373.9 374.2 374.4 374.4 374.2 373.9 373.5 372.9 372.1 371.2 370.1 368.9 367.5 366.0 364.3 362.5 360.5 358.4 356.1 353.7 351.2 348.6 345.8 343.0 340.0 337.0 333.8 330.5 327.2 323.8 320.4 316.9 313.3 309.7 306.0 302.4 298.7</curve>
+      <curve name="rms" unit="norm">0.24 0.24 0.24 0.24 0.24 0.24 0.24 0.24 0.24 0.24 0.24 0.03 0.03 0.03 0.03 0.03 0.03 0.03 0.03 0.78 0.80 0.81 0.83 0.85 0.86 0.88 0.89 0.90 0.91 0.91 0.92 0.92 0.92 0.92 0.91 0.91 0.90 0.89 0.88 0.86 0.85 0.83 0.81 0.80 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.56 0.36 0.36 0.36 0.36 0.36 0.36 0.36 0.36 0.36 0.36 0.36 0.90 0.89 0.89 0.88 0.88 0.87 0.87 0.86 0.86 0.85 0.85 0.84 0.84 0.83 0.83 0.82 0.81 0.81 0.80 0.80 0.79 0.79 0.78 0.78 0.77 0.77 0.76 0.76 0.75 0.75 0.74 0.73 0.73 0.72 0.72 0.71 0.71 0.70 0.70 0.69 0.69 0.68 0.68 0.67 0.67 0.66 0.65 0.65 0.64 0.64 0.63 0.63 0.62 0.62 0.61 0.61 0.60 0.60 0.59</curve>
+      <curve name="jaw" unit="norm">0.12 0.12 0.12 0.12 0.12 0.12 0.12 0.12 0.12 0.12 0.12 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.62 0.64 0.66 0.69 0.71 0.73 0.74 0.76 0.77 0.78 0.79 0.80 0.80 0.80 0.80 0.79 0.78 0.77 0.76 0.74 0.73 0.71 0.69 0.66 0.64 0.38 0.38 0.38 0.38 0.38 0.38 0.38 0.38 0.38 0.38 0.38 0.38 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.52 0.52 0.52 0.51 0.51 0.51 0.51 0.50 0.50 0.50 0.50 0.50 0.49 0.49 0.49 0.49 0.48 0.48 0.48 0.48 0.48 0.47 0.47 0.47 0.47 0.46 0.46 0.46 0.46 0.46 0.45 0.45 0.45 0.45 0.45 0.44 0.44 0.44 0.44 0.43 0.43 0.43 0.43 0.43 0.42 0.42 0.42 0.42 0.41 0.41 0.41 0.41 0.41 0.40 0.40 0.40 0.40 0.39 0.39</curve>
+      <curve name="breathiness" unit="norm">0.42 0.42 0.42 0.42 0.42 0.42 0.42 0.42 0.42 0.42 0.42 0.05 0.05 0.05 0.05 0.05 0.05 0.05 0.05 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.18 0.20 0.20 0.20 0.20 0.20 0.20 0.20 0.20 0.20 0.20 0.20 0.20 0.08 0.08 0.08 0.08 0.08 0.08 0.08 0.08 0.08 0.08 0.08 0.16 0.16 0.17 0.17 0.17 0.18 0.18 0.18 0.18 0.19 0.19 0.19 0.20 0.20 0.20 0.21 0.21 0.21 0.21 0.22 0.22 0.22 0.23 0.23 0.23 0.24 0.24 0.24 0.25 0.25 0.25 0.25 0.26 0.26 0.26 0.27 0.27 0.27 0.28 0.28 0.28 0.29 0.29 0.29 0.29 0.30 0.30 0.30 0.31 0.31 0.31 0.32 0.32 0.32 0.32 0.33 0.33 0.33 0.34</curve>
+    </curves>
+
+    <expressions>
+      <expression type="wide-eyes" start-ms="1200" end-ms="2680" intensity="0.85" attack-ms="70" release-ms="160"/>
+      <expression type="brow-furrow" start-ms="3180" end-ms="3960" intensity="0.70" attack-ms="90" release-ms="180"/>
+    </expressions>
+  </track>
+</voxtraml>
