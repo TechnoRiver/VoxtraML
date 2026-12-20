@@ -2,6 +2,8 @@
 <!--
   VoxtraML 1.0 XML Schema Definition (W3C XSD 1.0)
   Namespace: https://voxtraml.org/ns/1.0
+  Extended with natural prosody, voice-profile, break, and speech reconstruction tags
+  (strictly backward-compatible with VoxtraML 1.0).
   License: MIT
 -->
 <xs:schema
@@ -39,6 +41,13 @@
   <xs:simpleType name="UnitFloatType">
     <xs:restriction base="xs:decimal">
       <xs:minInclusive value="0.0"/>
+      <xs:maxInclusive value="1.0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SignedUnitFloatType">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="-1.0"/>
       <xs:maxInclusive value="1.0"/>
     </xs:restriction>
   </xs:simpleType>
@@ -89,6 +98,42 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="GenderType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="female"/>
+      <xs:enumeration value="male"/>
+      <xs:enumeration value="neutral"/>
+      <xs:enumeration value="child"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="AgeGroupType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="child"/>
+      <xs:enumeration value="young-adult"/>
+      <xs:enumeration value="adult"/>
+      <xs:enumeration value="senior"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PitchRegisterType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="low"/>
+      <xs:enumeration value="medium"/>
+      <xs:enumeration value="high"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EngineHintType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="auto"/>
+      <xs:enumeration value="neural"/>
+      <xs:enumeration value="espeak"/>
+      <xs:enumeration value="formant"/>
+      <xs:enumeration value="reconstruct"/>
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="DeliveryType">
     <xs:restriction base="xs:string">
       <xs:enumeration value="neutral"/>
@@ -116,11 +161,32 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="BreakStrengthType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="none"/>
+      <xs:enumeration value="x-weak"/>
+      <xs:enumeration value="weak"/>
+      <xs:enumeration value="medium"/>
+      <xs:enumeration value="strong"/>
+      <xs:enumeration value="x-strong"/>
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="ProminenceType">
     <xs:restriction base="xs:string">
       <xs:enumeration value="none"/>
       <xs:enumeration value="secondary"/>
       <xs:enumeration value="primary"/>
+      <xs:enumeration value="contrastive"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EmphasisLevelType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="none"/>
+      <xs:enumeration value="reduced"/>
+      <xs:enumeration value="moderate"/>
+      <xs:enumeration value="strong"/>
       <xs:enumeration value="contrastive"/>
     </xs:restriction>
   </xs:simpleType>
@@ -151,10 +217,35 @@
       <xs:enumeration value="L*+H"/>
       <xs:enumeration value="H+!H*"/>
       <xs:enumeration value="!H*"/>
+      <xs:enumeration value="H*+L"/>
       <xs:enumeration value="H-H%"/>
       <xs:enumeration value="L-L%"/>
       <xs:enumeration value="L-H%"/>
       <xs:enumeration value="H-L%"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BoundaryToneType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="none"/>
+      <xs:enumeration value="L-L%"/>
+      <xs:enumeration value="H-H%"/>
+      <xs:enumeration value="L-H%"/>
+      <xs:enumeration value="H-L%"/>
+      <xs:enumeration value="!H-L%"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PhraseTypeEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="statement"/>
+      <xs:enumeration value="yes-no-question"/>
+      <xs:enumeration value="wh-question"/>
+      <xs:enumeration value="tag-question"/>
+      <xs:enumeration value="exclamation"/>
+      <xs:enumeration value="list-item"/>
+      <xs:enumeration value="parenthetical"/>
+      <xs:enumeration value="continuation"/>
     </xs:restriction>
   </xs:simpleType>
 
@@ -198,6 +289,7 @@
       <xs:enumeration value="silence"/>
       <xs:enumeration value="hesitation"/>
       <xs:enumeration value="dramatic"/>
+      <xs:enumeration value="paragraph"/>
       <xs:enumeration value="musical-rest"/>
     </xs:restriction>
   </xs:simpleType>
@@ -256,6 +348,23 @@
       <xs:enumeration value="head-tilt"/>
       <xs:enumeration value="cheek-puff"/>
       <xs:enumeration value="custom"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ReconstructionCodecType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="world-mgc-bap-v1"/>
+      <xs:enumeration value="world-sp-ap-v1"/>
+      <xs:enumeration value="formants-v1"/>
+      <xs:enumeration value="custom"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="FrameEncodingType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="zlib+base64"/>
+      <xs:enumeration value="base64"/>
+      <xs:enumeration value="csv"/>
     </xs:restriction>
   </xs:simpleType>
 
@@ -319,7 +428,7 @@
     <xs:attribute name="value" type="xs:string" use="required"/>
   </xs:complexType>
 
-  <!-- ==================== Speakers ==================== -->
+  <!-- ==================== Speakers & Voice Profile ==================== -->
 
   <xs:complexType name="SpeakersType">
     <xs:sequence>
@@ -328,14 +437,30 @@
   </xs:complexType>
 
   <xs:complexType name="SpeakerType">
+    <xs:sequence>
+      <xs:element name="voice-profile" type="v:VoiceProfileType" minOccurs="0" maxOccurs="1"/>
+    </xs:sequence>
     <xs:attribute name="id" type="xs:ID" use="required"/>
     <xs:attribute name="name" type="xs:string" use="required"/>
     <xs:attribute name="role" type="v:SpeakerRoleType" use="optional" default="speech"/>
     <xs:attribute name="lang" type="xs:language" use="optional"/>
+    <xs:attribute name="accent" type="xs:string" use="optional"/>
     <xs:attribute name="voice-profile" type="xs:string" use="optional"/>
     <xs:attribute name="base-f0-hz" type="v:PositiveDecimalType" use="optional"/>
     <xs:attribute name="pitch-range-hz" type="xs:string" use="optional"/>
     <xs:attribute name="timbre" type="xs:string" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="VoiceProfileType">
+    <xs:attribute name="gender" type="v:GenderType" use="optional"/>
+    <xs:attribute name="age-group" type="v:AgeGroupType" use="optional" default="adult"/>
+    <xs:attribute name="pitch-register" type="v:PitchRegisterType" use="optional" default="medium"/>
+    <xs:attribute name="vocal-tract-scale" type="v:PositiveDecimalType" use="optional" default="1.0"/>
+    <xs:attribute name="breathiness" type="v:UnitFloatType" use="optional" default="0.12"/>
+    <xs:attribute name="roughness" type="v:UnitFloatType" use="optional" default="0.05"/>
+    <xs:attribute name="brightness" type="v:SignedUnitFloatType" use="optional" default="0.0"/>
+    <xs:attribute name="voice-id" type="xs:string" use="optional"/>
+    <xs:attribute name="engine-hint" type="v:EngineHintType" use="optional" default="auto"/>
   </xs:complexType>
 
   <!-- ==================== Tracks & Timed Hierarchy ==================== -->
@@ -346,14 +471,17 @@
         <xs:element name="phrase" type="v:PhraseType"/>
         <xs:element name="event" type="v:EventTypeElement"/>
         <xs:element name="pause" type="v:PauseTypeElement"/>
+        <xs:element name="break" type="v:BreakTypeElement"/>
       </xs:choice>
       <xs:element name="curves" type="v:CurvesType" minOccurs="0" maxOccurs="unbounded"/>
       <xs:element name="expressions" type="v:ExpressionsType" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="reconstruction" type="v:ReconstructionType" minOccurs="0" maxOccurs="1"/>
     </xs:sequence>
     <xs:attribute name="id" type="xs:ID" use="optional"/>
     <xs:attribute name="speaker" type="xs:IDREF" use="required"/>
     <xs:attribute name="role" type="v:SpeakerRoleType" use="optional"/>
     <xs:attribute name="lang" type="xs:language" use="optional"/>
+    <xs:attribute name="accent" type="xs:string" use="optional"/>
     <xs:attribute name="gain-db" type="xs:decimal" use="optional" default="0.0"/>
   </xs:complexType>
 
@@ -364,13 +492,20 @@
       <xs:element name="phoneme" type="v:PhonemeType"/>
       <xs:element name="event" type="v:EventTypeElement"/>
       <xs:element name="pause" type="v:PauseTypeElement"/>
+      <xs:element name="break" type="v:BreakTypeElement"/>
     </xs:choice>
     <xs:attribute name="id" type="xs:ID" use="optional"/>
     <xs:attribute name="start-ms" type="xs:nonNegativeInteger" use="required"/>
     <xs:attribute name="end-ms" type="xs:nonNegativeInteger" use="required"/>
     <xs:attribute name="delivery" type="v:DeliveryType" use="optional" default="neutral"/>
+    <xs:attribute name="phrase-type" type="v:PhraseTypeEnum" use="optional" default="statement"/>
+    <xs:attribute name="boundary-tone" type="v:BoundaryToneType" use="optional"/>
     <xs:attribute name="break-after" type="v:BreakIndexType" use="optional"/>
     <xs:attribute name="tempo-scale" type="v:PositiveDecimalType" use="optional" default="1.0"/>
+    <xs:attribute name="pitch-register-shift-st" type="xs:decimal" use="optional" default="0.0"/>
+    <xs:attribute name="declination-st" type="xs:decimal" use="optional"/>
+    <xs:attribute name="pre-boundary-lengthening" type="v:PositiveDecimalType" use="optional"/>
+    <xs:attribute name="energy-db" type="xs:decimal" use="optional" default="0.0"/>
     <xs:attribute name="lang" type="xs:language" use="optional"/>
   </xs:complexType>
 
@@ -384,8 +519,13 @@
     <xs:attribute name="start-ms" type="xs:nonNegativeInteger" use="required"/>
     <xs:attribute name="end-ms" type="xs:nonNegativeInteger" use="required"/>
     <xs:attribute name="emphasis" type="v:UnitFloatType" use="optional"/>
+    <xs:attribute name="emphasis-level" type="v:EmphasisLevelType" use="optional"/>
     <xs:attribute name="pos" type="xs:string" use="optional"/>
     <xs:attribute name="prominence" type="v:ProminenceType" use="optional"/>
+    <xs:attribute name="pitch-accent" type="v:PitchAccentType" use="optional"/>
+    <xs:attribute name="pitch-offset-st" type="xs:decimal" use="optional"/>
+    <xs:attribute name="duration-scale" type="v:PositiveDecimalType" use="optional"/>
+    <xs:attribute name="gain-db" type="xs:decimal" use="optional"/>
   </xs:complexType>
 
   <xs:complexType name="SyllableType">
@@ -400,6 +540,9 @@
     <xs:attribute name="stress" type="v:StressType" use="optional" default="0"/>
     <xs:attribute name="emphasis" type="v:UnitFloatType" use="optional"/>
     <xs:attribute name="pitch-accent" type="v:PitchAccentType" use="optional" default="none"/>
+    <xs:attribute name="pitch-offset-st" type="xs:decimal" use="optional"/>
+    <xs:attribute name="duration-scale" type="v:PositiveDecimalType" use="optional"/>
+    <xs:attribute name="gain-db" type="xs:decimal" use="optional"/>
     <xs:attribute name="sung" type="xs:boolean" use="optional" default="false"/>
     <xs:attribute name="note" type="v:MusicalNoteType" use="optional"/>
     <xs:attribute name="cents-offset" type="xs:decimal" use="optional"/>
@@ -436,6 +579,18 @@
     <xs:attribute name="type" type="v:PauseType" use="optional" default="silence"/>
     <xs:attribute name="mouth" type="v:PauseMouthType" use="optional" default="relaxed"/>
     <xs:attribute name="break-index" type="v:BreakIndexType" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="BreakTypeElement">
+    <xs:attribute name="start-ms" type="xs:nonNegativeInteger" use="required"/>
+    <xs:attribute name="end-ms" type="xs:nonNegativeInteger" use="required"/>
+    <xs:attribute name="duration-ms" type="xs:nonNegativeInteger" use="optional"/>
+    <xs:attribute name="break-index" type="v:BreakIndexType" use="optional" default="3"/>
+    <xs:attribute name="strength" type="v:BreakStrengthType" use="optional" default="medium"/>
+    <xs:attribute name="boundary-tone" type="v:BoundaryToneType" use="optional"/>
+    <xs:attribute name="type" type="v:PauseType" use="optional" default="silence"/>
+    <xs:attribute name="mouth" type="v:PauseMouthType" use="optional" default="relaxed"/>
+    <xs:attribute name="breath" type="xs:boolean" use="optional" default="false"/>
   </xs:complexType>
 
   <!-- ==================== Continuous Curves ==================== -->
@@ -491,6 +646,56 @@
     <xs:attribute name="attack-ms" type="xs:nonNegativeInteger" use="optional" default="80"/>
     <xs:attribute name="release-ms" type="xs:nonNegativeInteger" use="optional" default="120"/>
     <xs:attribute name="custom-name" type="xs:string" use="optional"/>
+  </xs:complexType>
+
+  <!-- ==================== Speech Reconstruction ==================== -->
+
+  <xs:complexType name="ReconstructionType">
+    <xs:sequence>
+      <xs:element name="source-audio" type="v:SourceAudioType" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="voice-signature" type="v:VoiceSignatureType" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="acoustic-frames" type="v:AcousticFramesType" minOccurs="0" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="SourceAudioType">
+    <xs:attribute name="sample-rate" type="xs:positiveInteger" use="required"/>
+    <xs:attribute name="channels" type="xs:positiveInteger" use="optional" default="1"/>
+    <xs:attribute name="duration-ms" type="xs:nonNegativeInteger" use="required"/>
+    <xs:attribute name="rms-dbfs" type="xs:decimal" use="optional"/>
+    <xs:attribute name="peak-dbfs" type="xs:decimal" use="optional"/>
+    <xs:attribute name="codec" type="xs:string" use="optional" default="pcm16"/>
+  </xs:complexType>
+
+  <xs:complexType name="VoiceSignatureType">
+    <xs:attribute name="median-f0-hz" type="v:PositiveDecimalType" use="optional"/>
+    <xs:attribute name="f0-iqr-st" type="v:NonNegativeDecimalType" use="optional"/>
+    <xs:attribute name="f0-min-hz" type="v:PositiveDecimalType" use="optional"/>
+    <xs:attribute name="f0-max-hz" type="v:PositiveDecimalType" use="optional"/>
+    <xs:attribute name="hnr-db" type="xs:decimal" use="optional"/>
+    <xs:attribute name="spectral-tilt-db" type="xs:decimal" use="optional"/>
+    <xs:attribute name="f1-median-hz" type="v:PositiveDecimalType" use="optional"/>
+    <xs:attribute name="f2-median-hz" type="v:PositiveDecimalType" use="optional"/>
+    <xs:attribute name="f3-median-hz" type="v:PositiveDecimalType" use="optional"/>
+    <xs:attribute name="f4-median-hz" type="v:PositiveDecimalType" use="optional"/>
+    <xs:attribute name="vocal-tract-scale" type="v:PositiveDecimalType" use="optional" default="1.0"/>
+    <xs:attribute name="breathiness" type="v:UnitFloatType" use="optional"/>
+    <xs:attribute name="roughness" type="v:UnitFloatType" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="AcousticFramesType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="codec" type="v:ReconstructionCodecType" use="required"/>
+        <xs:attribute name="hop-ms" type="v:PositiveDecimalType" use="required"/>
+        <xs:attribute name="frame-count" type="xs:positiveInteger" use="required"/>
+        <xs:attribute name="sample-rate" type="xs:positiveInteger" use="required"/>
+        <xs:attribute name="fft-size" type="xs:positiveInteger" use="optional" default="1024"/>
+        <xs:attribute name="mgc-order" type="xs:positiveInteger" use="optional" default="36"/>
+        <xs:attribute name="bap-order" type="xs:positiveInteger" use="optional" default="3"/>
+        <xs:attribute name="encoding" type="v:FrameEncodingType" use="optional" default="zlib+base64"/>
+      </xs:extension>
+    </xs:simpleContent>
   </xs:complexType>
 
 </xs:schema>

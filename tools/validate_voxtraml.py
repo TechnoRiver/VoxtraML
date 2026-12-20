@@ -20,6 +20,8 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
+import base64
+import zlib
 import json
 import os
 import shutil
@@ -285,7 +287,7 @@ def validate_semantics(xml_bytes: bytes) -> List[Diagnostic]:
             cname = strip_ns(child.tag)
             c_path = f"{t_path}/{cname}[{c_idx}]"
 
-            if cname in ("phrase", "event", "pause"):
+            if cname in ("phrase", "event", "pause", "break"):
                 span = validate_span(child, c_path, diags, allow_zero_length=False)
                 if span:
                     top_spans.append((span[0], span[1], c_path))
@@ -319,6 +321,9 @@ def validate_semantics(xml_bytes: bytes) -> List[Diagnostic]:
                                 e_path,
                             )
                         )
+
+            elif cname == "reconstruction":
+                _validate_reconstruction(child, c_path, diags)
 
         check_monotonic_sequence(top_spans, diags)
 
@@ -647,6 +652,38 @@ def main(argv: Optional[List[str]] = None) -> int:
                     )
 
     return worst_code
+
+
+def _validate_reconstruction(
+    recon: ET.Element,
+    r_path: str,
+    diags: List[Diagnostic],
+) -> None:
+    af = recon.find(f"{NS_PREFIX}acoustic-frames")
+    if af is not None:
+        fc_raw = af.get("frame-count")
+        if fc_raw is not None:
+            try:
+                fc = int(fc_raw)
+                if fc <= 0:
+                    diags.append(Diagnostic("error", "semantic", "INVALID_FRAME_COUNT", f"frame-count must be > 0, got {fc}", f"{r_path}/acoustic-frames"))
+            except ValueError:
+                diags.append(Diagnostic("error", "semantic", "INVALID_INT", f"frame-count='{fc_raw}' is not an integer", f"{r_path}/acoustic-frames"))
+        enc = af.get("encoding", "zlib+base64")
+        payload = (af.text or "").strip()
+        if not payload:
+            diags.append(Diagnostic("error", "semantic", "EMPTY_ACOUSTIC_FRAMES", "acoustic-frames payload is empty", f"{r_path}/acoustic-frames"))
+        elif enc == "zlib+base64":
+            try:
+                raw = base64.b64decode(payload, validate=True)
+                zlib.decompress(raw)
+            except Exception as exc:
+                diags.append(Diagnostic("error", "semantic", "CORRUPT_ACOUSTIC_FRAMES", f"Invalid zlib+base64 payload: {exc}", f"{r_path}/acoustic-frames"))
+        elif enc == "base64":
+            try:
+                base64.b64decode(payload, validate=True)
+            except Exception as exc:
+                diags.append(Diagnostic("error", "semantic", "CORRUPT_ACOUSTIC_FRAMES", f"Invalid base64 payload: {exc}", f"{r_path}/acoustic-frames"))
 
 
 if __name__ == "__main__":

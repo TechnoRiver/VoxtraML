@@ -1,0 +1,70 @@
+{
+  "label": "text-to-voxtraml.html -> voxtraml-to-wav.html (WORLD)",
+  "mean": {
+    "dur_ratio": 0.968,
+    "pause_f1": 0.945,
+    "f0_corr": 0.892,
+    "f0_rmse_st": 2.337,
+    "rms_corr": 0.968,
+    "mcd_db": 17.443,
+    "mfcc_cos": 0.804,
+    "hnr_cand_db": 10.56,
+    "composite": 77.067
+  },
+  "samples": {
+    "01_conversational": {
+      "ref_dur_s": 10.94,
+      "cand_dur_s": 10.68,
+      "dur_ratio": 0.975,
+      "pause_f1": 0.938,
+      "pause_ratio_ref": 0.182,
+      "pause_ratio_cand": 0.173,
+      "f0_corr": 0.917,
+      "f0_rmse_st": 2.18,
+      "f0_raw_rmse_st": 1.88,
+      "f0_iqr_ratio": 1.15,
+      "rms_corr": 0.971,
+      "mcd_db": 18.77,
+      "mfcc_cos": 0.851,
+      "hnr_ref_db": 9.02,
+      "hnr_cand_db": 11.09,
+      "composite": 79.1
+    },
+    "02_contrastive": {
+      "ref_dur_s": 5.59,
+      "cand_dur_s": 5.46,
+      "dur_ratio": 0.977,
+      "pause_f1": 0.95,
+      "pause_ratio_ref": 0.277,
+      "pause_ratio_cand": 0.245,
+      "f0_corr": 0.882,
+      "f0_rmse_st": 2.51,
+      "f0_raw_rmse_st": 2.54,
+      "f0_iqr_ratio": 0.65,
+      "rms_corr": 0.969,
+      "mcd_db": 17.76,
+      "mfcc_cos": 0.771,
+      "hnr_ref_db": 7.34,
+      "hnr_cand_db": 10.14,
+      "composite": 75.7
+    },
+    "03_questions": {
+      "ref_dur_s": 6.46,
+      "cand_dur_s": 6.15,
+      "dur_ratio": 0.951,
+      "pause_f1": 0.948,
+      "pause_ratio_ref": 0.269,
+      "pause_ratio_cand": 0.226,
+      "f0_corr": 0.876,
+      "f0_rmse_st": 2.32,
+      "f0_raw_rmse_st": 2.32,
+      "f0_iqr_ratio": 0.86,
+      "rms_corr": 0.963,
+      "mcd_db": 15.8,
+      "mfcc_cos": 0.791,
+      "hnr_ref_db": 8.6,
+      "hnr_cand_db": 10.45,
+      "composite": 76.4
+    }
+  }
+}

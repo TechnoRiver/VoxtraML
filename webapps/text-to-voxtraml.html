@@ -1,0 +1,3449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text &rarr; VoxtraML 1.0 Studio Webapp</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #131a2e;
+    --panel-2: #1b2440;
+    --border: #2a3659;
+    --text: #e6ecff;
+    --muted: #93a3c7;
+    --accent: #6366f1;
+    --accent-2: #22d3ee;
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text);
+    line-height: 1.45; min-height: 100vh;
+  }
+  header {
+    padding: 18px 26px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #131a2e 0%, #0d1324 100%);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.01em; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.86rem; }
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem;
+    font-weight: 600; background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.4);
+  }
+  .badge.online {
+    background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45);
+  }
+  .badge.offline {
+    background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45);
+  }
+  .badge.busy {
+    background: rgba(34, 211, 238, 0.16); color: #67e8f9; border-color: rgba(34, 211, 238, 0.45);
+  }
+  main {
+    max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+  }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .card.full { grid-column: 1 / -1; }
+  .card h2 {
+    margin: 0; font-size: 0.98rem; color: #c7d2fe; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .studio-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; border-radius: 10px; font-size: 0.82rem;
+    background: var(--panel-2); border: 1px solid var(--border);
+  }
+  .studio-banner.online { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); }
+  .studio-banner.offline { border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.07); }
+  .studio-banner code {
+    font-family: var(--mono); font-size: 0.78rem; padding: 1px 6px; border-radius: 4px;
+    background: rgba(15, 23, 42, 0.7); color: #fcd34d;
+  }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .preset-row span { font-size: 0.74rem; color: var(--muted); margin-right: 4px; }
+  .preset-btn {
+    padding: 4px 10px; font-size: 0.74rem; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--border); color: #c7d2fe; cursor: pointer;
+  }
+  .preset-btn:hover { border-color: var(--accent); color: #fff; }
+  textarea {
+    width: 100%; min-height: 145px; resize: vertical; padding: 12px;
+    background: #0d1322; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; font-family: var(--sans); font-size: 0.94rem; line-height: 1.5;
+  }
+  textarea.xml-out {
+    min-height: 295px; font-family: var(--mono); font-size: 0.76rem; color: #cbd5f5;
+    white-space: pre; overflow-wrap: normal; overflow-x: auto;
+  }
+  .controls-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;
+  }
+  label {
+    display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted);
+  }
+  input[type="text"], select {
+    background: #0d1322; color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 9px; font-size: 0.85rem;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .range-val { color: var(--accent-2); font-family: var(--mono); font-weight: 600; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, a.btn-link {
+    cursor: pointer; border: 1px solid var(--border); background: var(--panel-2);
+    color: var(--text); padding: 8px 13px; border-radius: 8px; font-size: 0.84rem;
+    font-weight: 600; transition: 0.15s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  button:hover, a.btn-link:hover { border-color: var(--accent); background: #232f54; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover:not(:disabled) { background: #4f46e5; }
+  button.success { background: #059669; border-color: #059669; color: #fff; }
+  button.success:hover:not(:disabled) { background: #047857; }
+  button.cyan { background: #0891b2; border-color: #0891b2; color: #fff; }
+  button.cyan:hover:not(:disabled) { background: #0e7490; }
+  .stats {
+    display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.78rem; color: var(--muted);
+  }
+  .stat {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px;
+  }
+  .stat strong { color: var(--text); font-family: var(--mono); margin-left: 4px; }
+  .audio-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 8px; background: #0d1322; border: 1px solid var(--border);
+  }
+  .audio-bar audio { flex: 1; min-width: 220px; height: 34px; }
+  .timeline {
+    display: flex; flex-wrap: wrap; gap: 5px; max-height: 170px; overflow-y: auto;
+    padding: 8px; background: #0d1322; border: 1px solid var(--border); border-radius: 8px;
+  }
+  .syl-chip {
+    display: inline-flex; flex-direction: column; align-items: center;
+    padding: 4px 7px; border-radius: 6px; background: var(--panel-2);
+    border: 1px solid var(--border); min-width: 44px;
+  }
+  .syl-chip.stress-1 { border-color: var(--accent); background: rgba(99, 102, 241, 0.16); }
+  .syl-chip.pause { border-color: #475569; background: #111827; color: var(--muted); }
+  .syl-chip.breath { border-color: var(--accent-2); background: rgba(34, 211, 238, 0.12); }
+  .syl-txt { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+  .syl-ipa { font-size: 0.72rem; font-family: var(--mono); color: #a5b4fc; }
+  .syl-vis {
+    margin-top: 2px; font-size: 0.66rem; font-family: var(--mono); padding: 1px 5px;
+    border-radius: 4px; background: rgba(245, 158, 11, 0.16); color: #fcd34d;
+  }
+  canvas { width: 100%; height: 150px; background: #0d1322; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .face-wrap { display: grid; grid-template-columns: 230px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 760px) { .face-wrap { grid-template-columns: 1fr; } }
+  #faceCanvas { width: 230px; height: 230px; border-radius: 12px; border: 1px solid #293654; }
+  .face-side { display: flex; flex-direction: column; gap: 10px; }
+  .rig-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { font-family: var(--mono); font-size: 0.78rem; padding: 4px 10px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--border); color: var(--accent-2); }
+  .pill.vis { color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+  .transport { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .transport input[type="range"] { flex: 1; min-width: 140px; }
+  .bs-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 4px 18px; }
+  .bs-row { display: grid; grid-template-columns: 130px 1fr 38px; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+  .bs-track { height: 8px; background: #0d1322; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .bs-fill { display: block; height: 100%; background: linear-gradient(90deg, #6366f1, #22d3ee); transition: width 60ms linear; }
+  .bs-row > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bs-val { text-align: right; color: var(--text); }
+  .hint { font-size: 0.76rem; color: var(--muted); }
+  .legend { display: flex; gap: 16px; font-size: 0.76rem; color: var(--muted); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>
+      Text &rarr; VoxtraML 1.0
+      <span id="studioBadge" class="badge offline">Checking Studio Engine&hellip;</span>
+    </h1>
+    <p>Generate natural American English VoxtraML 1.0 files with ToBI prosody, <code>*emphasis*</code>, ARKit 52 blendshapes, and embedded WORLD acoustic reconstruction.</p>
+  </div>
+  <div class="btn-row">
+    <button id="btnGenerate" class="primary">Generate VoxtraML</button>
+    <button id="btnSynthPlay" class="cyan">&#9654; Synthesize &amp; Play Audio</button>
+    <button id="btnCopy">Copy XML</button>
+    <button id="btnDownload" class="success">Download .voxtraml</button>
+    <button id="btnDownloadWav" disabled>Download .wav</button>
+    <button id="btnOpenPlayer" class="primary" style="background:linear-gradient(135deg,#0891b2,#4f46e5);">Open in VoxtraML &rarr; WAV Player &nearr;</button>
+    <a id="linkPlayer" class="btn-link" href="voxtraml-to-wav.html" target="_blank" style="display:none;">Player</a>
+  </div>
+</header>
+
+<main>
+  <section class="card full" style="padding: 12px 16px;">
+    <div id="studioBanner" class="studio-banner offline">
+      <div id="studioBannerText">
+        <strong>Offline Prosody Mode</strong> &mdash; Pure-JS Iteration 4 American English prosody + ARKit-52 curves (no embedded neural audio).
+        Run <code>./start_studio.command</code> (macOS) or <code>python3 voxtraml_studio.py</code> for <strong>Natural Neural Voice + WORLD Reconstruction</strong>.
+      </div>
+      <div class="btn-row">
+        <button id="btnCheckStudio" style="padding: 5px 10px; font-size: 0.78rem;">Reconnect Studio</button>
+        <button id="btnBrowserSpeak" style="padding: 5px 10px; font-size: 0.78rem;">&#128266; Browser Voice Preview</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Input English Text <span class="hint">Tip: wrap words in <code>*asterisks*</code> for contrastive emphasis</span></h2>
+    <div class="preset-row">
+      <span>Samples:</span>
+      <button class="preset-btn" data-preset="conversational">Conversational</button>
+      <button class="preset-btn" data-preset="contrastive">Contrastive *Emphasis*</button>
+      <button class="preset-btn" data-preset="questions">Questions (Yes/No, Wh, Tag)</button>
+      <button class="preset-btn" data-preset="moonlight">Moonlight Trail</button>
+    </div>
+    <textarea id="inputText" spellcheck="true">So yesterday afternoon, I walked down to the corner bakery, hoping they still had those warm cinnamon rolls. Sure enough, there was just one left on the top shelf, and the baker smiled and set it aside for me.</textarea>
+
+    <div class="controls-grid">
+      <label>
+        Synthesis Engine
+        <select id="ctrlEngine">
+          <option value="studio-neural" selected>Natural Neural Voice + WORLD (Studio)</option>
+          <option value="offline-prosody">Offline Prosody Only (Pure JS)</option>
+        </select>
+      </label>
+      <label>
+        American English Voice
+        <select id="ctrlVoice">
+          <option value="en-US-AndrewNeural" selected>Andrew (en-US, Male, Natural)</option>
+          <option value="en-US-GuyNeural">Guy (en-US, Male, Warm)</option>
+          <option value="en-US-AriaNeural">Aria (en-US, Female, Expressive)</option>
+          <option value="en-US-AvaNeural">Ava (en-US, Female, Natural)</option>
+          <option value="en-US-BrianNeural">Brian (en-US, Male, Calm)</option>
+          <option value="en-US-EmmaNeural">Emma (en-US, Female, Clear)</option>
+        </select>
+      </label>
+      <label>
+        Document Title
+        <input id="ctrlTitle" type="text" value="Corner Bakery Story">
+      </label>
+      <label>
+        Speaker Name
+        <input id="ctrlSpeaker" type="text" value="Narrator">
+      </label>
+      <label>
+        Delivery Style
+        <select id="ctrlDelivery">
+          <option value="neutral" selected>neutral</option>
+          <option value="warm">warm</option>
+          <option value="calm">calm</option>
+          <option value="urgent">urgent</option>
+          <option value="whisper">whisper</option>
+          <option value="excited">excited</option>
+          <option value="somber">somber</option>
+        </select>
+      </label>
+      <label>
+        Viseme / Rig Set
+        <select id="ctrlViseme">
+          <option value="arkit-52" selected>arkit-52 (ARKit 52 + JALI/FACS, default)</option>
+          <option value="oculus-15">oculus-15</option>
+          <option value="preston-blair-9">preston-blair-9</option>
+        </select>
+      </label>
+      <label>
+        JALI Speaking Style
+        <select id="ctrlJaliStyle">
+          <option value="conversational" selected>conversational (balanced Jaw &times; Lip)</option>
+          <option value="enunciated">enunciated (crisp lip articulation)</option>
+          <option value="mumbled">mumbled (reduced jaw &amp; lip)</option>
+          <option value="emphatic">emphatic (expressive Jaw &times; Lip + brows)</option>
+        </select>
+      </label>
+      <label>
+        Facial Curves Emitted
+        <select id="ctrlFacialRig">
+          <option value="all" selected>All (JALI + FACS + ARKit 52)</option>
+          <option value="jali-facs">JALI + FACS (2D)</option>
+          <option value="arkit-52">ARKit 52 Only</option>
+        </select>
+      </label>
+      <label>
+        Document Mode
+        <select id="ctrlMode">
+          <option value="hybrid" selected>hybrid</option>
+          <option value="prescriptive">prescriptive</option>
+        </select>
+      </label>
+      <label>
+        Speaking Rate: <span id="wpmVal" class="range-val">168 WPM</span>
+        <input id="ctrlWpm" type="range" min="100" max="230" step="2" value="168">
+      </label>
+      <label>
+        Base Pitch (F0): <span id="pitchVal" class="range-val">118 Hz</span>
+        <input id="ctrlPitch" type="range" min="80" max="260" step="2" value="118">
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>VoxtraML 1.0 XML Output <span id="statusBadge" class="badge">Ready</span></h2>
+    <div class="stats" id="statsBar"></div>
+    <div class="audio-bar">
+      <span id="audioStatus" class="hint" style="min-width:165px;">No WORLD audio synthesized yet</span>
+      <audio id="audioPlayer" controls></audio>
+    </div>
+    <textarea id="xmlOutput" class="xml-out" readonly></textarea>
+  </section>
+
+  <section class="card full">
+    <h2>Live 2D JALI + FACS / ARKit Facial Preview <span class="badge" id="faceRigBadge">JALI + FACS (2D)</span></h2>
+    <div class="face-wrap">
+      <div class="face-canvases">
+        <canvas id="faceCanvas" width="250" height="250"></canvas>
+        <canvas id="jaliPlotCanvas" width="190" height="190"></canvas>
+      </div>
+      <div class="face-side">
+        <div class="rig-pills">
+          <span class="pill" id="faceWord">&mdash;</span>
+          <span class="pill" id="faceIpa">IPA: /sil/</span>
+          <span class="pill vis" id="faceVis">Viseme: &mdash;</span>
+          <span class="pill" id="faceTime">0.00s</span>
+        </div>
+        <div class="rig-controls">
+          <label>Preview Rig
+            <select id="faceRigMode">
+              <option value="jali-facs" selected>JALI + FACS (2D, default)</option>
+              <option value="arkit">ARKit 52 (2D)</option>
+            </select>
+          </label>
+          <span id="faceCurveSource" class="hint"></span>
+        </div>
+        <div class="transport">
+          <button id="btnFacePlay">&#9654; Play Preview</button>
+          <input id="faceScrub" type="range" min="0" max="1000" step="1" value="0">
+        </div>
+        <div class="bs-bars" id="bsBars"></div>
+        <div class="hint" id="faceHint">2D anatomical JALI (Jaw &times; Lip) + FACS Action Unit rig driven by explicit <code>jali:*</code> &amp; <code>facs:AU*</code> curves, synced to natural WORLD audio playback.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card full">
+    <h2>
+      Live Prosody Curves (10 ms) &amp; Syllable/Viseme Timeline
+      <span class="legend">
+        <span><i class="dot" style="background:#22d3ee"></i>F0 Pitch (Hz)</span>
+        <span><i class="dot" style="background:#f59e0b"></i>RMS Loudness (0&ndash;1)</span>
+        <span><i class="dot" style="background:#ec4899"></i>Jaw Openness</span>
+      </span>
+    </h2>
+    <canvas id="curveCanvas" width="1180" height="150"></canvas>
+    <div id="timelineBox" class="timeline"></div>
+  </section>
+</main>
+
+<script>
+(function() {
+  "use strict";
+
+  const NS = "https://voxtraml.org/ns/1.0";
+  const STUDIO_BASE = (window.location && /^https?:/.test(window.location.protocol) && window.location.port === "8765")
+    ? window.location.origin
+    : "http://127.0.0.1:8765";
+
+  const VOICE_META = {
+    "en-US-AndrewNeural": { gender: "male", pitch: 118, register: "low" },
+    "en-US-GuyNeural":    { gender: "male", pitch: 122, register: "low" },
+    "en-US-BrianNeural":  { gender: "male", pitch: 115, register: "low" },
+    "en-US-AriaNeural":   { gender: "female", pitch: 195, register: "medium" },
+    "en-US-AvaNeural":    { gender: "female", pitch: 198, register: "medium" },
+    "en-US-EmmaNeural":   { gender: "female", pitch: 200, register: "high" },
+  };
+
+  const SAMPLE_PRESETS = {
+    conversational: {
+      title: "Corner Bakery Story",
+      delivery: "warm",
+      text: "So yesterday afternoon, I walked down to the corner bakery, hoping they still had those warm cinnamon rolls. Sure enough, there was just one left on the top shelf, and the baker smiled and set it aside for me."
+    },
+    contrastive: {
+      title: "Contrastive Emphasis",
+      delivery: "neutral",
+      text: "Wait a second. I didn't say *he* took the keys. I said *she* grabbed the *blue* jacket, not the *red* one."
+    },
+    questions: {
+      title: "American English Questions",
+      delivery: "neutral",
+      text: "Did you actually finish the report before midnight? Where did you put the backup drive? You checked the second drawer, didn't you?"
+    },
+    moonlight: {
+      title: "The Moonlight Trail",
+      delivery: "warm",
+      text: "Beneath the silver moonlight, a weary traveler paused at the edge of the ancient forest. Did you hear that whisper in the wind? Hold your lantern high, for the hidden trail begins right here!"
+    }
+  };
+
+  const XSD_DELIVERIES = new Set([
+    "neutral","warm","urgent","whisper","shout","sung",
+    "creaky","falsetto","breathless","sarcastic","somber","excited"
+  ]);
+
+  const DELIVERY_PROFILES = {
+    neutral:    { rate: 1.00, pitch: 1.00, pitchSpan: 0.22, rms: 0.78, breathiness: 0.14 },
+    warm:       { rate: 0.96, pitch: 0.99, pitchSpan: 0.24, rms: 0.77, breathiness: 0.17 },
+    calm:       { rate: 0.92, pitch: 0.96, pitchSpan: 0.17, rms: 0.72, breathiness: 0.20 },
+    urgent:     { rate: 1.12, pitch: 1.07, pitchSpan: 0.30, rms: 0.88, breathiness: 0.12 },
+    whisper:    { rate: 0.94, pitch: 1.00, pitchSpan: 0.08, rms: 0.38, breathiness: 0.80 },
+    excited:    { rate: 1.10, pitch: 1.12, pitchSpan: 0.34, rms: 0.90, breathiness: 0.14 },
+    somber:     { rate: 0.88, pitch: 0.92, pitchSpan: 0.15, rms: 0.65, breathiness: 0.24 },
+  };
+
+  const FUNCTION_WORDS = new Set([
+    "a","an","the","and","or","but","nor","for","yet","so","in","on","at","to","of","by",
+    "with","from","as","into","onto","upon","about","above","under","over","after","before",
+    "is","am","are","was","were","be","been","being","have","has","had","do","does","did",
+    "will","would","shall","should","can","could","may","might","must","i","me","my","mine",
+    "you","your","yours","he","him","his","she","her","hers","it","its","we","us","our",
+    "ours","they","them","their","theirs","that","this","these","those","who","whom","whose",
+    "which","what","when","where","if","than","then","there","here","not","no","up","out","off","down"
+  ]);
+
+  const WH_WORDS = new Set(["who","whom","whose","what","which","where","when","why","how"]);
+  const YESNO_AUX = new Set(["do","does","did","is","are","was","were","am","have","has","had","can","could","will","would","shall","should","may","might","must"]);
+
+  const PHONEME_INFO = {
+    "p":   ["PP","A",false,false,false,true,  75,0.00],
+    "b":   ["PP","A",false,true, false,true,  70,0.00],
+    "m":   ["PP","A",false,true, true, true,  80,0.02],
+    "f":   ["FF","G",false,false,false,true,  90,0.08],
+    "v":   ["FF","G",false,true, false,true,  80,0.08],
+    "θ":   ["TH","H",false,false,false,false, 85,0.14],
+    "ð":   ["TH","H",false,true, false,false, 70,0.14],
+    "t":   ["DD","B",false,false,false,false, 72,0.12],
+    "d":   ["DD","B",false,true, false,false, 65,0.12],
+    "n":   ["nn","B",false,true, true, false, 72,0.14],
+    "l":   ["nn","H",false,true, false,false, 75,0.22],
+    "s":   ["SS","B",false,false,false,false, 98,0.10],
+    "z":   ["SS","B",false,true, false,false, 82,0.10],
+    "ʃ":   ["CH","B",false,false,false,false,100,0.14],
+    "ʒ":   ["CH","B",false,true, false,false, 88,0.14],
+    "tʃ":  ["CH","B",false,false,false,false,105,0.14],
+    "dʒ":  ["CH","B",false,true, false,false, 95,0.14],
+    "k":   ["kk","B",false,false,false,false, 78,0.18],
+    "ɡ":   ["kk","B",false,true, false,false, 70,0.18],
+    "ŋ":   ["nn","B",false,true, true, false, 82,0.20],
+    "h":   ["kk","C",false,false,false,false, 70,0.28],
+    "ɹ":   ["RR","E",false,true, false,false, 76,0.26],
+    "w":   ["ou","F",false,true, false,false, 75,0.22],
+    "j":   ["ih","B",false,true, false,false, 68,0.18],
+    "iː":  ["ih","B",true, true, false,false,125,0.24],
+    "i":   ["ih","B",true, true, false,false,105,0.24],
+    "ɪ":   ["ih","C",true, true, false,false, 88,0.32],
+    "e":   ["E", "C",true, true, false,false,100,0.42],
+    "ɛ":   ["E", "C",true, true, false,false, 98,0.52],
+    "æ":   ["aa","D",true, true, false,false,118,0.78],
+    "ɑː":  ["aa","D",true, true, false,false,132,0.86],
+    "ɑ":   ["aa","D",true, true, false,false,118,0.84],
+    "ɔː":  ["oh","E",true, true, false,false,130,0.66],
+    "ɔ":   ["oh","E",true, true, false,false,115,0.64],
+    "ʊ":   ["ou","F",true, true, false,false, 92,0.34],
+    "uː":  ["ou","F",true, true, false,false,128,0.28],
+    "ʌ":   ["aa","C",true, true, false,false, 95,0.58],
+    "ə":   ["E", "C",true, true, false,false, 70,0.36],
+    "ɚ":   ["RR","E",true, true, false,false, 92,0.36],
+    "ɜː":  ["RR","E",true, true, false,false,125,0.42],
+    "eɪ":  ["E", "C",true, true, false,false,132,0.44],
+    "aɪ":  ["aa","D",true, true, false,false,138,0.76],
+    "ɔɪ":  ["oh","E",true, true, false,false,136,0.58],
+    "aʊ":  ["aa","D",true, true, false,false,138,0.72],
+    "oʊ":  ["oh","E",true, true, false,false,132,0.50],
+  };
+
+  // =====================================================================
+  // ARKit 52 blendshape engine (default facial rig)
+  // Follows SPECIFICATION.md 5.3 (arkit-52 guidance) and 6.1 (viseme evaluation):
+  //  - phoneme IPA / viseme  -> primary lip-shape blendshape recipe
+  //  - coarticulation envelope over [start-attack, end+release], cosine eased
+  //  - seal="true" enforces closure (>= 1 frame at 30 fps)
+  //  - jaw / rms curve scales jawOpen by clamp(0.35 + 0.65 * x)
+  //  - breaths / pauses drive mouth posture; <expressions> drive brows/smile/eyes
+  //  - overlapping contributions blended with sum-capped normalization (<= 1.0)
+  // Explicit blendshape tracks are stored as schema-valid custom curves:
+  //   <curve name="custom" unit="norm" custom-name="arkit:<blendshape>" ...>
+  // =====================================================================
+
+  // =====================================================================
+  // 2D JALI (Jaw and Lip, Edwards et al. SIGGRAPH 2016) + FACS Action Units
+  // =====================================================================
+  const JALI_CURVES = [
+    "jaw","lip","lipPucker","lipFunnel","lipStretch","lipPress",
+    "lipRoll","upperLipRaise","lowerLipDepress","tongueTip","tongueBack"
+  ];
+  const FACS_AUS = [
+    "AU01","AU02","AU04","AU06","AU10","AU12","AU14","AU15","AU16",
+    "AU17","AU18","AU20","AU22","AU23","AU24","AU25","AU26","AU27","AU28"
+  ];
+  const FACS_LABELS = {
+    AU01: "Inner Brow Raiser",
+    AU02: "Outer Brow Raiser",
+    AU04: "Brow Lowerer",
+    AU06: "Cheek Raiser",
+    AU10: "Upper Lip Raiser",
+    AU12: "Lip Corner Puller",
+    AU14: "Dimpler",
+    AU15: "Lip Corner Depressor",
+    AU16: "Lower Lip Depressor",
+    AU17: "Chin Raiser",
+    AU18: "Lip Puckerer",
+    AU20: "Lip Stretcher",
+    AU22: "Lip Funneler",
+    AU23: "Lip Tightener",
+    AU24: "Lip Pressor",
+    AU25: "Lips Part",
+    AU26: "Jaw Drop",
+    AU27: "Mouth Stretch",
+    AU28: "Lip Suck"
+  };
+  const JALI_STYLE_PARAMS = {
+    conversational: { jaw: 0.88, lip: 0.92, brow: 0.58 },
+    enunciated:     { jaw: 1.04, lip: 1.24, brow: 0.72 },
+    mumbled:        { jaw: 0.46, lip: 0.48, brow: 0.25 },
+    emphatic:       { jaw: 1.26, lip: 1.22, brow: 1.00 }
+  };
+  const IPA_TO_JALI = {
+    "p":  { jaw: 0.04, lip: 0.88, lipPress: 0.92, lipRoll: 0.42 },
+    "b":  { jaw: 0.05, lip: 0.85, lipPress: 0.88, lipRoll: 0.36 },
+    "m":  { jaw: 0.04, lip: 0.82, lipPress: 0.85, lipRoll: 0.32 },
+    "f":  { jaw: 0.14, lip: 0.82, lipRoll: 0.78, upperLipRaise: 0.34, lipStretch: 0.18 },
+    "v":  { jaw: 0.14, lip: 0.78, lipRoll: 0.72, upperLipRaise: 0.30, lipStretch: 0.16 },
+    "θ":  { jaw: 0.22, lip: 0.46, tongueTip: 0.85, lowerLipDepress: 0.18 },
+    "ð":  { jaw: 0.22, lip: 0.44, tongueTip: 0.80, lowerLipDepress: 0.16 },
+    "t":  { jaw: 0.20, lip: 0.38, tongueTip: 0.72, lipStretch: 0.18 },
+    "d":  { jaw: 0.20, lip: 0.36, tongueTip: 0.68, lipStretch: 0.16 },
+    "n":  { jaw: 0.20, lip: 0.34, tongueTip: 0.66, lipStretch: 0.14 },
+    "l":  { jaw: 0.28, lip: 0.38, tongueTip: 0.78, lowerLipDepress: 0.14 },
+    "s":  { jaw: 0.14, lip: 0.62, lipStretch: 0.56, upperLipRaise: 0.18, tongueTip: 0.45 },
+    "z":  { jaw: 0.14, lip: 0.60, lipStretch: 0.52, upperLipRaise: 0.16, tongueTip: 0.42 },
+    "ʃ":  { jaw: 0.20, lip: 0.86, lipFunnel: 0.84, lipPucker: 0.54 },
+    "ʒ":  { jaw: 0.20, lip: 0.82, lipFunnel: 0.80, lipPucker: 0.50 },
+    "tʃ": { jaw: 0.20, lip: 0.88, lipFunnel: 0.84, lipPucker: 0.56, tongueTip: 0.45 },
+    "dʒ": { jaw: 0.20, lip: 0.84, lipFunnel: 0.80, lipPucker: 0.52, tongueTip: 0.42 },
+    "k":  { jaw: 0.32, lip: 0.26, tongueBack: 0.82 },
+    "ɡ":  { jaw: 0.32, lip: 0.26, tongueBack: 0.80 },
+    "g":  { jaw: 0.32, lip: 0.26, tongueBack: 0.80 },
+    "ŋ":  { jaw: 0.30, lip: 0.24, tongueBack: 0.78 },
+    "h":  { jaw: 0.36, lip: 0.22, lowerLipDepress: 0.16 },
+    "ɹ":  { jaw: 0.24, lip: 0.64, lipFunnel: 0.48, lipPucker: 0.42, tongueTip: 0.52 },
+    "r":  { jaw: 0.24, lip: 0.64, lipFunnel: 0.48, lipPucker: 0.42, tongueTip: 0.52 },
+    "w":  { jaw: 0.16, lip: 0.94, lipPucker: 0.92, lipFunnel: 0.64 },
+    "j":  { jaw: 0.18, lip: 0.62, lipStretch: 0.58, tongueBack: 0.42 },
+    "iː": { jaw: 0.18, lip: 0.82, lipStretch: 0.84, upperLipRaise: 0.18 },
+    "i":  { jaw: 0.18, lip: 0.80, lipStretch: 0.80, upperLipRaise: 0.16 },
+    "ɪ":  { jaw: 0.26, lip: 0.56, lipStretch: 0.54 },
+    "e":  { jaw: 0.38, lip: 0.56, lipStretch: 0.52, lowerLipDepress: 0.18 },
+    "eɪ": { jaw: 0.40, lip: 0.62, lipStretch: 0.58, lowerLipDepress: 0.18 },
+    "ɛ":  { jaw: 0.52, lip: 0.48, lipStretch: 0.38, lowerLipDepress: 0.26 },
+    "æ":  { jaw: 0.76, lip: 0.58, lipStretch: 0.34, lowerLipDepress: 0.44, upperLipRaise: 0.18 },
+    "a":  { jaw: 0.84, lip: 0.46, lowerLipDepress: 0.48 },
+    "ɑː": { jaw: 0.88, lip: 0.48, lowerLipDepress: 0.52, lipFunnel: 0.12 },
+    "ɑ":  { jaw: 0.86, lip: 0.46, lowerLipDepress: 0.48, lipFunnel: 0.10 },
+    "ɒ":  { jaw: 0.72, lip: 0.58, lipFunnel: 0.42, lowerLipDepress: 0.34 },
+    "ʌ":  { jaw: 0.56, lip: 0.36, lowerLipDepress: 0.26 },
+    "ə":  { jaw: 0.34, lip: 0.26 },
+    "ɚ":  { jaw: 0.32, lip: 0.52, lipFunnel: 0.36, lipPucker: 0.28, tongueTip: 0.35 },
+    "ɝ":  { jaw: 0.36, lip: 0.56, lipFunnel: 0.38, lipPucker: 0.30, tongueTip: 0.38 },
+    "ɜː": { jaw: 0.38, lip: 0.54, lipFunnel: 0.36, lipPucker: 0.28 },
+    "ɜ":  { jaw: 0.38, lip: 0.54, lipFunnel: 0.36, lipPucker: 0.28 },
+    "ɔː": { jaw: 0.62, lip: 0.78, lipFunnel: 0.66, lipPucker: 0.44 },
+    "ɔ":  { jaw: 0.60, lip: 0.76, lipFunnel: 0.64, lipPucker: 0.42 },
+    "o":  { jaw: 0.44, lip: 0.84, lipFunnel: 0.72, lipPucker: 0.68 },
+    "oʊ": { jaw: 0.44, lip: 0.86, lipFunnel: 0.74, lipPucker: 0.72 },
+    "ʊ":  { jaw: 0.28, lip: 0.76, lipFunnel: 0.54, lipPucker: 0.68 },
+    "uː": { jaw: 0.18, lip: 0.94, lipFunnel: 0.68, lipPucker: 0.92 },
+    "u":  { jaw: 0.18, lip: 0.92, lipFunnel: 0.66, lipPucker: 0.90 },
+    "aɪ": { jaw: 0.76, lip: 0.60, lipStretch: 0.46, lowerLipDepress: 0.36 },
+    "aʊ": { jaw: 0.72, lip: 0.76, lipFunnel: 0.60, lipPucker: 0.54 },
+    "ɔɪ": { jaw: 0.52, lip: 0.74, lipFunnel: 0.52, lipStretch: 0.36 }
+  };
+
+  function emptyJali() { const o = {}; JALI_CURVES.forEach(k => o[k] = 0); return o; }
+  function emptyFacs() { const o = {}; FACS_AUS.forEach(k => o[k] = 0); return o; }
+
+  function jaliRecipeForIpa(ipa) {
+    if (!ipa) return { jaw: 0.26, lip: 0.24 };
+    if (IPA_TO_JALI[ipa]) return IPA_TO_JALI[ipa];
+    const base = ipa.replace(/[ːˈˌ]/g, "");
+    if (IPA_TO_JALI[base]) return IPA_TO_JALI[base];
+    if (base && IPA_TO_JALI[base[0]]) return IPA_TO_JALI[base[0]];
+    return { jaw: 0.26, lip: 0.24 };
+  }
+
+  function jaliFacsFrameAt(phonemes, rms, f0, medF0, tMs, styleName) {
+    const sp = JALI_STYLE_PARAMS[styleName] || JALI_STYLE_PARAMS.conversational;
+    const acc = emptyJali();
+    let sealW = 0, emphAcc = 0;
+    const coart = 42;
+    for (let i = 0; i < phonemes.length; i++) {
+      const p = phonemes[i];
+      if (tMs < p.startMs - coart || tMs > p.endMs + coart) continue;
+      let env = 1;
+      if (tMs < p.startMs) env = Math.max(0, 1 - (p.startMs - tMs) / coart);
+      else if (tMs > p.endMs) env = Math.max(0, 1 - (tMs - p.endMs) / coart);
+      if (env <= 1e-3) continue;
+      const rec = jaliRecipeForIpa(p.ipa);
+      const emph = (p.emphasis != null ? p.emphasis : (p.stress ? 0.78 : 0.45));
+      const wEmph = env * (0.68 + 0.34 * emph);
+      for (const k in rec) {
+        if (k in acc) acc[k] = Math.max(acc[k], rec[k] * wEmph);
+      }
+      if (p.seal || p.ipa === "p" || p.ipa === "b" || p.ipa === "m") sealW = Math.max(sealW, env);
+      emphAcc = Math.max(emphAcc, env * emph);
+    }
+
+    const pitchLift = (f0 > 45 && medF0 > 45)
+      ? Math.max(0, Math.min(1, ((12 * Math.log2(f0 / medF0)) - 0.8) / 7.0))
+      : 0;
+    const energyMod = 0.44 + 0.76 * rms;
+    const jawVal = Math.min(1, Math.max(0, acc.jaw * sp.jaw * energyMod * (1 - 0.92 * sealW)));
+    const lipVal = Math.min(1, Math.max(0, acc.lip * sp.lip * (0.55 + 0.55 * rms)));
+
+    const jali = {
+      jaw: jawVal,
+      lip: lipVal,
+      lipPucker: Math.min(1, acc.lipPucker * sp.lip * (1 - 0.65 * sealW)),
+      lipFunnel: Math.min(1, acc.lipFunnel * sp.lip * (1 - 0.65 * sealW)),
+      lipStretch: Math.min(1, acc.lipStretch * sp.lip * (1 - 0.55 * sealW)),
+      lipPress: Math.min(1, Math.max(acc.lipPress * sp.lip, sealW * 0.92)),
+      lipRoll: Math.min(1, acc.lipRoll * sp.lip),
+      upperLipRaise: Math.min(1, acc.upperLipRaise * sp.lip * (1 - 0.75 * sealW)),
+      lowerLipDepress: Math.min(1, acc.lowerLipDepress * sp.lip * (1 - 0.85 * sealW)),
+      tongueTip: Math.min(1, acc.tongueTip * (0.75 + 0.35 * sp.lip) * (1 - 0.85 * sealW)),
+      tongueBack: Math.min(1, acc.tongueBack * (0.75 + 0.25 * sp.jaw))
+    };
+
+    const prom = Math.min(1, Math.max(0, (emphAcc - 0.45) * 1.45));
+    const browDrive = Math.min(1, (0.55 * prom + 0.55 * pitchLift) * sp.brow);
+    const smileDrive = Math.min(1, jali.lipStretch * 0.62 + prom * 0.14 * (1 - jali.lipPucker));
+    const facs = {
+      AU01: Math.min(1, browDrive * 0.85),
+      AU02: Math.min(1, browDrive * 0.68),
+      AU04: Math.min(1, Math.max(0, (emphAcc - 0.70) * 0.95 * (1 - pitchLift * 0.6)) * sp.brow),
+      AU06: Math.min(1, smileDrive * 0.48 + browDrive * 0.15),
+      AU10: jali.upperLipRaise,
+      AU12: smileDrive,
+      AU14: Math.min(1, jali.lipPress * 0.35 + jali.lipStretch * 0.28),
+      AU15: Math.min(1, Math.max(0, (0.28 - pitchLift) * 0.30 * jali.lipPress)),
+      AU16: jali.lowerLipDepress,
+      AU17: Math.min(1, jali.lipPress * 0.46 + jali.lipPucker * 0.22),
+      AU18: jali.lipPucker,
+      AU20: jali.lipStretch,
+      AU22: jali.lipFunnel,
+      AU23: Math.min(1, jali.lipPress * 0.55 + jali.lipPucker * 0.28),
+      AU24: jali.lipPress,
+      AU25: Math.min(1, Math.max(0, (jawVal * 1.15 + jali.lipFunnel * 0.35 + jali.lowerLipDepress * 0.35) * (1 - 0.96 * sealW))),
+      AU26: Math.min(1, jawVal * 1.05 * (1 - 0.95 * sealW)),
+      AU27: Math.min(1, Math.max(0, (jawVal - 0.52) * 1.95) * (1 - 0.98 * sealW)),
+      AU28: jali.lipRoll
+    };
+    return { jali, facs };
+  }
+
+  function buildJaliFacsCurvesJS(items, rmsArr, f0Arr, stepMs, nSamples, styleName) {
+    const phonemes = [];
+    items.forEach(it => {
+      if (it.kind !== "phrase") return;
+      (it.words || []).forEach(w => {
+        (w.syllables || []).forEach(s => {
+          const emph = s.emphasis != null ? s.emphasis : (s.stress ? 0.78 : 0.45);
+          (s.phonemes || []).forEach(p => {
+            phonemes.push({ startMs: p.startMs, endMs: p.endMs, ipa: p.ipa, seal: !!p.seal, emphasis: emph });
+          });
+        });
+      });
+    });
+    const voiced = (f0Arr || []).filter(v => v > 45);
+    voiced.sort((a, b) => a - b);
+    const medF0 = voiced.length ? voiced[Math.floor(voiced.length / 2)] : 150;
+
+    const jaliCurves = {};
+    const facsCurves = {};
+    JALI_CURVES.forEach(k => jaliCurves[k] = new Array(nSamples).fill(0));
+    FACS_AUS.forEach(k => facsCurves[k] = new Array(nSamples).fill(0));
+
+    for (let i = 0; i < nSamples; i++) {
+      const tMs = i * stepMs;
+      const rms = rmsArr && i < rmsArr.length ? rmsArr[i] : 0;
+      const f0 = f0Arr && i < f0Arr.length ? f0Arr[i] : 0;
+      const fr = jaliFacsFrameAt(phonemes, rms, f0, medF0, tMs, styleName || "conversational");
+      JALI_CURVES.forEach(k => jaliCurves[k][i] = fr.jali[k]);
+      FACS_AUS.forEach(k => facsCurves[k][i] = fr.facs[k]);
+    }
+    return { jaliCurves, facsCurves };
+  }
+
+  function extractPrefixedCurves(parsedCurves, prefix) {
+    const found = {};
+    let n = 0;
+    if (!parsedCurves) return null;
+    Object.keys(parsedCurves).forEach(k => {
+      if (k.startsWith(prefix) && parsedCurves[k]) {
+        const vals = Array.isArray(parsedCurves[k]) ? parsedCurves[k] : parsedCurves[k].values;
+        if (vals && vals.length) {
+          found[k.slice(prefix.length)] = {
+            values: vals,
+            stepMs: parsedCurves[k].stepMs || 10,
+            startMs: parsedCurves[k].startMs || 0
+          };
+          n++;
+        }
+      }
+    });
+    return n > 0 ? found : null;
+  }
+
+  function samplePrefixedCurves(curveMap, keys, tMs) {
+    const out = {};
+    keys.forEach(k => {
+      const c = curveMap && curveMap[k];
+      if (!c || !c.values || !c.values.length) { out[k] = 0; return; }
+      const pos = (tMs - (c.startMs || 0)) / (c.stepMs || 10);
+      const i = Math.floor(pos);
+      if (i <= 0) out[k] = c.values[0];
+      else if (i >= c.values.length - 1) out[k] = c.values[c.values.length - 1];
+      else { const f = pos - i; out[k] = c.values[i] * (1 - f) + c.values[i + 1] * f; }
+    });
+    return out;
+  }
+
+  // High-DPI 2D Anatomical JALI + FACS Face Renderer
+  function drawJaliFacsFace(canvasEl, jali, facs) {
+    if (!canvasEl) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cssW = canvasEl.clientWidth || canvasEl.width || 250;
+    const cssH = canvasEl.clientHeight || canvasEl.height || 250;
+    if (canvasEl.width !== Math.round(cssW * dpr) || canvasEl.height !== Math.round(cssH * dpr)) {
+      canvasEl.width = Math.round(cssW * dpr);
+      canvasEl.height = Math.round(cssH * dpr);
+    }
+    const ctx = canvasEl.getContext("2d");
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    const W = cssW, H = cssH;
+    const cx = W * 0.5;
+    const cy = H * 0.48;
+    const sc = Math.min(W, H) / 260;
+
+    const bg = ctx.createRadialGradient(cx, cy - 12 * sc, 18 * sc, cx, cy, 145 * sc);
+    bg.addColorStop(0, "#1a2540");
+    bg.addColorStop(1, "#0d1323");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const J = jali || emptyJali();
+    const F = facs || emptyFacs();
+
+    const jawDrop = Math.min(1, J.jaw * 0.68 + F.AU26 * 0.34 + F.AU27 * 0.36);
+    const jawPx = jawDrop * 22 * sc;
+    const press = Math.max(J.lipPress || 0, F.AU24 || 0);
+    const pucker = Math.max(J.lipPucker || 0, F.AU18 || 0);
+    const funnel = Math.max(J.lipFunnel || 0, F.AU22 || 0);
+    const stretch = Math.max(J.lipStretch || 0, F.AU20 || 0);
+    const smile = F.AU12 || 0;
+    const frown = F.AU15 || 0;
+    const lipRoll = Math.max(J.lipRoll || 0, F.AU28 || 0);
+    const upperRaise = Math.max(J.upperLipRaise || 0, F.AU10 || 0);
+    const lowerDep = Math.max(J.lowerLipDepress || 0, F.AU16 || 0);
+    const cheek = F.AU06 || 0;
+
+    ctx.fillStyle = "#8a6756";
+    ctx.beginPath();
+    ctx.roundRect(cx - 24 * sc, cy + 70 * sc + jawPx * 0.35, 48 * sc, 46 * sc, 10 * sc);
+    ctx.fill();
+
+    ctx.fillStyle = "#c99b84";
+    ctx.strokeStyle = "#8e6654";
+    ctx.lineWidth = 1.2 * sc;
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.ellipse(cx + side * 74 * sc, cy + 2 * sc, 10 * sc, 18 * sc, side * 0.1, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    });
+
+    const faceGrad = ctx.createRadialGradient(cx - 12 * sc, cy - 28 * sc, 16 * sc, cx, cy + 8 * sc, 110 * sc);
+    faceGrad.addColorStop(0, "#f2ccb6");
+    faceGrad.addColorStop(0.68, "#d9a68c");
+    faceGrad.addColorStop(1, "#b47f67");
+
+    ctx.fillStyle = faceGrad;
+    ctx.strokeStyle = "#8d6350";
+    ctx.lineWidth = 1.6 * sc;
+    ctx.beginPath();
+    ctx.moveTo(cx - 72 * sc, cy - 18 * sc);
+    ctx.bezierCurveTo(cx - 74 * sc, cy - 92 * sc, cx + 74 * sc, cy - 92 * sc, cx + 72 * sc, cy - 18 * sc);
+    ctx.bezierCurveTo(
+      cx + 71 * sc, cy + 36 * sc + jawPx * 0.25,
+      cx + 46 * sc, cy + 78 * sc + jawPx * 0.85,
+      cx, cy + 88 * sc + jawPx
+    );
+    ctx.bezierCurveTo(
+      cx - 46 * sc, cy + 78 * sc + jawPx * 0.85,
+      cx - 71 * sc, cy + 36 * sc + jawPx * 0.25,
+      cx - 72 * sc, cy - 18 * sc
+    );
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (cheek > 0.04) {
+      [-1, 1].forEach(side => {
+        const cg = ctx.createRadialGradient(
+          cx + side * 38 * sc, cy + 12 * sc - cheek * 4 * sc, 2 * sc,
+          cx + side * 38 * sc, cy + 12 * sc - cheek * 4 * sc, 22 * sc
+        );
+        cg.addColorStop(0, "rgba(232, 118, 112, " + (0.28 * cheek).toFixed(3) + ")");
+        cg.addColorStop(1, "rgba(232, 118, 112, 0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(cx + side * 38 * sc, cy + 12 * sc - cheek * 4 * sc, 22 * sc, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    const foldAlpha = Math.min(0.45, 0.08 + smile * 0.30 + upperRaise * 0.18);
+    ctx.strokeStyle = "rgba(130, 82, 64, " + foldAlpha.toFixed(3) + ")";
+    ctx.lineWidth = 1.4 * sc;
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.moveTo(cx + side * 14 * sc, cy + 16 * sc - upperRaise * 3 * sc);
+      ctx.quadraticCurveTo(
+        cx + side * (30 + smile * 6) * sc, cy + 29 * sc,
+        cx + side * (33 + stretch * 5) * sc, cy + 44 * sc + jawPx * 0.3
+      );
+      ctx.stroke();
+    });
+
+    const eyeY = cy - 16 * sc;
+    [-1, 1].forEach(side => {
+      const ex = cx + side * 30 * sc;
+      const lidLift = cheek * 3.5 * sc;
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.moveTo(ex - 13 * sc, eyeY);
+      ctx.quadraticCurveTo(ex, eyeY - 9 * sc, ex + 13 * sc, eyeY);
+      ctx.quadraticCurveTo(ex, eyeY + 8 * sc - lidLift, ex - 13 * sc, eyeY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = "#3b4c6b";
+      ctx.beginPath(); ctx.arc(ex, eyeY, 5.4 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(ex, eyeY, 2.7 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.beginPath(); ctx.arc(ex - 1.8 * sc, eyeY - 1.8 * sc, 1.3 * sc, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = "#3d2b24";
+      ctx.lineWidth = 1.8 * sc;
+      ctx.beginPath();
+      ctx.moveTo(ex - 13 * sc, eyeY);
+      ctx.quadraticCurveTo(ex, eyeY - 9.5 * sc, ex + 13 * sc, eyeY);
+      ctx.stroke();
+    });
+
+    const au1 = F.AU01 || 0, au2 = F.AU02 || 0, au4 = F.AU04 || 0;
+    ctx.strokeStyle = "#4b352a";
+    ctx.lineWidth = 3.4 * sc;
+    ctx.lineCap = "round";
+    [-1, 1].forEach(side => {
+      const innerX = cx + side * (15 - au4 * 3) * sc;
+      const innerY = eyeY - (14 + au1 * 8 - au4 * 5.5) * sc;
+      const midX   = cx + side * 30 * sc;
+      const midY   = eyeY - (18 + (au1 * 0.45 + au2 * 0.55) * 7.5 - au4 * 4.5) * sc;
+      const outerX = cx + side * 46 * sc;
+      const outerY = eyeY - (14 + au2 * 8 - au4 * 2.5) * sc;
+      ctx.beginPath();
+      ctx.moveTo(innerX, innerY);
+      ctx.quadraticCurveTo(midX, midY, outerX, outerY);
+      ctx.stroke();
+    });
+    if (au4 > 0.15) {
+      ctx.strokeStyle = "rgba(110, 68, 52, " + (au4 * 0.5).toFixed(3) + ")";
+      ctx.lineWidth = 1.2 * sc;
+      [-2.5, 2.5].forEach(dx => {
+        ctx.beginPath();
+        ctx.moveTo(cx + dx * sc, eyeY - 19 * sc);
+        ctx.lineTo(cx + dx * sc, eyeY - 10 * sc);
+        ctx.stroke();
+      });
+    }
+
+    ctx.strokeStyle = "rgba(130, 84, 65, 0.65)";
+    ctx.lineWidth = 1.5 * sc;
+    const noseY = cy + 14 * sc - upperRaise * 1.8 * sc;
+    ctx.beginPath();
+    ctx.moveTo(cx - 2 * sc, eyeY + 4 * sc);
+    ctx.quadraticCurveTo(cx - 4 * sc, noseY - 4 * sc, cx - 8 * sc, noseY);
+    ctx.quadraticCurveTo(cx, noseY + 5 * sc, cx + 8 * sc, noseY);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(92, 54, 42, 0.45)";
+    ctx.beginPath(); ctx.ellipse(cx - 5.5 * sc, noseY + 1.2 * sc, 2.3 * sc, 1.3 * sc, 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + 5.5 * sc, noseY + 1.2 * sc, 2.3 * sc, 1.3 * sc, -0.2, 0, Math.PI * 2); ctx.fill();
+
+    const mouthY = cy + 42 * sc + jawPx * 0.26;
+    const halfW = (28 + stretch * 10 + smile * 7 - pucker * 13 - funnel * 7) * sc;
+    const cornerY = mouthY + (-smile * 6.5 + frown * 6 + jawDrop * 2.2) * sc;
+
+    const partAmt = Math.max(0, (F.AU25 * 0.55 + jawDrop * 0.68 + funnel * 0.25 + lowerDep * 0.25) * (1 - 0.94 * press));
+    const upperInnerY = mouthY - (partAmt * 7.5 + upperRaise * 6.5 + funnel * 2.5 - press * 1.2) * sc;
+    const lowerInnerY = mouthY + (partAmt * 18.5 + jawDrop * 9.5 + lowerDep * 6.5 - lipRoll * 4.5) * sc;
+    const openH = Math.max(0, lowerInnerY - upperInnerY);
+
+    if (openH > 1.8 * sc) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - halfW * 0.88, cornerY);
+      ctx.quadraticCurveTo(cx, upperInnerY, cx + halfW * 0.88, cornerY);
+      ctx.quadraticCurveTo(cx, lowerInnerY, cx - halfW * 0.88, cornerY);
+      ctx.closePath();
+      ctx.fillStyle = "#2b0c12";
+      ctx.fill();
+      ctx.clip();
+
+      const tTip = J.tongueTip || 0;
+      const tBack = J.tongueBack || 0;
+      const tongueY = lowerInnerY - (3 + tTip * 12 + tBack * 7) * sc;
+      ctx.fillStyle = "#c95b6c";
+      ctx.beginPath();
+      ctx.ellipse(cx, tongueY + 8 * sc, halfW * (0.62 - tTip * 0.14), (10 + tBack * 5) * sc, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      if (tTip > 0.25) {
+        ctx.fillStyle = "#de7383";
+        ctx.beginPath();
+        ctx.ellipse(cx, upperInnerY + (6.5 - tTip * 3.5) * sc, halfW * 0.34, 4.2 * sc, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const upperTeethH = Math.min(openH * 0.55, (5.5 + upperRaise * 3.5) * sc);
+      ctx.fillStyle = "#f3f4f6";
+      ctx.beginPath();
+      ctx.roundRect(cx - halfW * 0.66, upperInnerY - 1.5 * sc, halfW * 1.32, upperTeethH, 2.5 * sc);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(180,188,200,0.55)";
+      ctx.lineWidth = 0.8 * sc;
+      for (let ti = -2; ti <= 2; ti++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + ti * halfW * 0.22, upperInnerY);
+        ctx.lineTo(cx + ti * halfW * 0.22, upperInnerY + upperTeethH - 1 * sc);
+        ctx.stroke();
+      }
+
+      if (openH > 10 * sc || lowerDep > 0.25) {
+        const loTeethH = Math.min(openH * 0.38, (4.2 + lowerDep * 3) * sc);
+        ctx.fillStyle = "#e5e7eb";
+        ctx.beginPath();
+        ctx.roundRect(cx - halfW * 0.56, lowerInnerY - loTeethH + 1.5 * sc, halfW * 1.12, loTeethH, 2 * sc);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    const upThick = (5.8 + funnel * 3.4 + pucker * 2.5 - press * 2.2) * sc;
+    const loThick = (7.2 + funnel * 3.4 + pucker * 2.6 - lipRoll * 3.8 - press * 2.0) * sc;
+
+    const lipGradUp = ctx.createLinearGradient(cx, upperInnerY - upThick, cx, upperInnerY + 2 * sc);
+    lipGradUp.addColorStop(0, "#b95663");
+    lipGradUp.addColorStop(1, "#9d414f");
+    ctx.fillStyle = lipGradUp;
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW, cornerY);
+    ctx.quadraticCurveTo(cx - halfW * 0.42, upperInnerY - upThick * 1.25, cx - halfW * 0.16, upperInnerY - upThick * 1.05);
+    ctx.quadraticCurveTo(cx, upperInnerY - upThick * 0.65, cx + halfW * 0.16, upperInnerY - upThick * 1.05);
+    ctx.quadraticCurveTo(cx + halfW * 0.42, upperInnerY - upThick * 1.25, cx + halfW, cornerY);
+    ctx.quadraticCurveTo(cx, upperInnerY + (press > 0.4 ? 0.5 * sc : 0), cx - halfW, cornerY);
+    ctx.closePath();
+    ctx.fill();
+
+    const lipGradLo = ctx.createLinearGradient(cx, lowerInnerY, cx, lowerInnerY + loThick + 2 * sc);
+    lipGradLo.addColorStop(0, "#c86572");
+    lipGradLo.addColorStop(1, "#a64856");
+    ctx.fillStyle = lipGradLo;
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW, cornerY);
+    ctx.quadraticCurveTo(cx, lowerInnerY, cx + halfW, cornerY);
+    ctx.quadraticCurveTo(cx + halfW * 0.45, lowerInnerY + loThick * 1.15, cx, lowerInnerY + loThick);
+    ctx.quadraticCurveTo(cx - halfW * 0.45, lowerInnerY + loThick * 1.15, cx - halfW, cornerY);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255, 224, 230, 0.35)";
+    ctx.lineWidth = 1.6 * sc;
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW * 0.28, lowerInnerY + loThick * 0.48);
+    ctx.quadraticCurveTo(cx, lowerInnerY + loThick * 0.58, cx + halfW * 0.28, lowerInnerY + loThick * 0.48);
+    ctx.stroke();
+
+    if (openH <= 1.8 * sc) {
+      ctx.strokeStyle = "rgba(74, 24, 34, 0.85)";
+      ctx.lineWidth = (1.4 + press * 1.0) * sc;
+      ctx.beginPath();
+      ctx.moveTo(cx - halfW * 0.94, cornerY);
+      ctx.quadraticCurveTo(cx, (upperInnerY + lowerInnerY) * 0.5, cx + halfW * 0.94, cornerY);
+      ctx.stroke();
+    }
+
+    if ((F.AU17 || 0) > 0.12) {
+      ctx.strokeStyle = "rgba(130, 82, 64, " + ((F.AU17 || 0) * 0.48).toFixed(3) + ")";
+      ctx.lineWidth = 1.4 * sc;
+      ctx.beginPath();
+      ctx.arc(cx, lowerInnerY + loThick + 12 * sc, 9 * sc, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "rgba(11, 15, 25, 0.72)";
+    ctx.beginPath(); ctx.roundRect(8, H - 24, W - 16, 18, 5); ctx.fill();
+    ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillStyle = "#22d3ee";
+    ctx.fillText("JALI Jaw " + (J.jaw || 0).toFixed(2) + "  Lip " + (J.lip || 0).toFixed(2), 14, H - 12);
+
+    ctx.restore();
+  }
+
+  function drawJaliSpacePlot(canvasEl, jali, trail) {
+    if (!canvasEl) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cssW = canvasEl.clientWidth || canvasEl.width || 190;
+    const cssH = canvasEl.clientHeight || canvasEl.height || 190;
+    if (canvasEl.width !== Math.round(cssW * dpr) || canvasEl.height !== Math.round(cssH * dpr)) {
+      canvasEl.width = Math.round(cssW * dpr);
+      canvasEl.height = Math.round(cssH * dpr);
+    }
+    const ctx = canvasEl.getContext("2d");
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    const W = cssW, H = cssH;
+    const padL = 24, padR = 10, padT = 20, padB = 22;
+    const pw = W - padL - padR;
+    const ph = H - padT - padB;
+
+    ctx.fillStyle = "#0e1527";
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = "rgba(99, 102, 241, 0.06)";
+    ctx.fillRect(padL + pw * 0.5, padT, pw * 0.5, ph * 0.5);
+    ctx.fillStyle = "rgba(34, 211, 238, 0.05)";
+    ctx.fillRect(padL, padT, pw * 0.5, ph * 0.5);
+
+    ctx.strokeStyle = "#293654";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, pw, ph);
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(padL + pw * 0.5, padT); ctx.lineTo(padL + pw * 0.5, padT + ph);
+    ctx.moveTo(padL, padT + ph * 0.5); ctx.lineTo(padL + pw, padT + ph * 0.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.font = "600 9px system-ui, -apple-system, sans-serif";
+    ctx.fillStyle = "rgba(148, 163, 184, 0.72)";
+    ctx.fillText("Enunciated", padL + 4, padT + 11);
+    ctx.fillText("Emphatic", padL + pw * 0.5 + 4, padT + 11);
+    ctx.fillText("Mumbled", padL + 4, padT + ph - 5);
+    ctx.fillText("Conv.", padL + pw * 0.5 + 4, padT + ph - 5);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "600 10px system-ui, -apple-system, sans-serif";
+    ctx.fillText("JALI Speech Space (Jaw × Lip)", padL, 13);
+    ctx.fillStyle = "#8ea0c0";
+    ctx.font = "500 9px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("Jaw →", padL + pw * 0.36, H - 6);
+    ctx.save();
+    ctx.translate(11, padT + ph * 0.62);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Lip →", 0, 0);
+    ctx.restore();
+
+    const toX = v => padL + Math.max(0, Math.min(1, v)) * pw;
+    const toY = v => padT + (1 - Math.max(0, Math.min(1, v))) * ph;
+
+    if (trail && trail.length > 1) {
+      for (let i = 1; i < trail.length; i++) {
+        const a = i / trail.length;
+        ctx.strokeStyle = "rgba(34, 211, 238, " + (a * 0.65).toFixed(3) + ")";
+        ctx.lineWidth = 1.2 + a * 1.4;
+        ctx.beginPath();
+        ctx.moveTo(toX(trail[i - 1].jaw), toY(trail[i - 1].lip));
+        ctx.lineTo(toX(trail[i].jaw), toY(trail[i].lip));
+        ctx.stroke();
+      }
+    }
+
+    const jv = (jali && jali.jaw) || 0;
+    const lv = (jali && jali.lip) || 0;
+    const px = toX(jv), py = toY(lv);
+    ctx.fillStyle = "rgba(34, 211, 238, 0.25)";
+    ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#22d3ee";
+    ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function renderFacsBars(containerEl, facs, topN) {
+    if (!containerEl) return;
+    const F = facs || emptyFacs();
+    const list = FACS_AUS.map(k => ({ k, label: k + " " + (FACS_LABELS[k] || ""), v: F[k] || 0 }))
+      .sort((a, b) => b.v - a.v)
+      .slice(0, topN || 8);
+    containerEl.innerHTML = list.map(item => {
+      const pct = Math.round(Math.max(0, Math.min(1, item.v)) * 100);
+      return '<div class="bs-row"><span title="' + item.label + '">' + item.label + '</span>' +
+        '<span class="bs-track"><span class="bs-fill" style="width:' + pct + '%;background:linear-gradient(90deg,#10b981,#22d3ee);"></span></span>' +
+        '<span class="bs-val">' + item.v.toFixed(2) + '</span></div>';
+    }).join("");
+  }
+
+  const ARKIT_52 = [
+    "browDownLeft","browDownRight","browInnerUp","browOuterUpLeft","browOuterUpRight",
+    "cheekPuff","cheekSquintLeft","cheekSquintRight","eyeBlinkLeft","eyeBlinkRight",
+    "eyeLookDownLeft","eyeLookDownRight","eyeLookInLeft","eyeLookInRight","eyeLookOutLeft","eyeLookOutRight",
+    "eyeLookUpLeft","eyeLookUpRight","eyeSquintLeft","eyeSquintRight","eyeWideLeft","eyeWideRight",
+    "jawForward","jawLeft","jawOpen","jawRight","mouthClose","mouthDimpleLeft","mouthDimpleRight",
+    "mouthFrownLeft","mouthFrownRight","mouthFunnel","mouthLeft","mouthLowerDownLeft","mouthLowerDownRight",
+    "mouthPressLeft","mouthPressRight","mouthPucker","mouthRight","mouthRollLower","mouthRollUpper",
+    "mouthShrugLower","mouthShrugUpper","mouthSmileLeft","mouthSmileRight","mouthStretchLeft","mouthStretchRight",
+    "mouthUpperUpLeft","mouthUpperUpRight","noseSneerLeft","noseSneerRight","tongueOut"
+  ];
+  // Blendshapes exported as explicit curves / shown in the readout (mouth, jaw, lips, brows).
+  const ARKIT_MOUTH_SHAPES = [
+    "jawOpen","jawForward","mouthClose","mouthFunnel","mouthPucker",
+    "mouthSmileLeft","mouthSmileRight","mouthStretchLeft","mouthStretchRight",
+    "mouthRollLower","mouthRollUpper","mouthShrugUpper","mouthShrugLower",
+    "mouthPressLeft","mouthPressRight","mouthUpperUpLeft","mouthUpperUpRight",
+    "mouthLowerDownLeft","mouthLowerDownRight","tongueOut","browInnerUp","browDownLeft","browDownRight"
+  ];
+  const ARKIT_CURVE_PREFIX = "arkit:";
+
+  // IPA -> ARKit recipe. "jaw" is the intrinsic jaw aperture; it is later scaled by the jaw/rms curve.
+  const ARKIT_IPA = {
+    "p":  {mouthClose:1.0, mouthPressLeft:0.6, mouthPressRight:0.6, jaw:0.00},
+    "b":  {mouthClose:1.0, mouthPressLeft:0.6, mouthPressRight:0.6, jaw:0.00},
+    "m":  {mouthClose:1.0, mouthPressLeft:0.55, mouthPressRight:0.55, jaw:0.00},
+    "f":  {mouthRollLower:0.75, mouthUpperUpLeft:0.35, mouthUpperUpRight:0.35, mouthClose:0.20, jaw:0.06},
+    "v":  {mouthRollLower:0.75, mouthUpperUpLeft:0.35, mouthUpperUpRight:0.35, mouthClose:0.20, jaw:0.06},
+    "θ":  {tongueOut:0.45, jaw:0.18, mouthLowerDownLeft:0.15, mouthLowerDownRight:0.15},
+    "ð":  {tongueOut:0.40, jaw:0.16, mouthLowerDownLeft:0.12, mouthLowerDownRight:0.12},
+    "t":  {jaw:0.14, mouthUpperUpLeft:0.10, mouthUpperUpRight:0.10},
+    "d":  {jaw:0.14, mouthUpperUpLeft:0.10, mouthUpperUpRight:0.10},
+    "n":  {jaw:0.15, tongueOut:0.10},
+    "l":  {jaw:0.24, tongueOut:0.35},
+    "s":  {mouthStretchLeft:0.35, mouthStretchRight:0.35, mouthUpperUpLeft:0.10, mouthUpperUpRight:0.10, jaw:0.08},
+    "z":  {mouthStretchLeft:0.35, mouthStretchRight:0.35, mouthUpperUpLeft:0.10, mouthUpperUpRight:0.10, jaw:0.08},
+    "ʃ":  {mouthFunnel:0.50, mouthPucker:0.40, mouthShrugUpper:0.20, mouthShrugLower:0.20, jaw:0.12},
+    "ʒ":  {mouthFunnel:0.50, mouthPucker:0.40, mouthShrugUpper:0.20, mouthShrugLower:0.20, jaw:0.12},
+    "tʃ": {mouthFunnel:0.55, mouthPucker:0.40, mouthShrugUpper:0.20, mouthShrugLower:0.20, jaw:0.12},
+    "dʒ": {mouthFunnel:0.55, mouthPucker:0.40, mouthShrugUpper:0.20, mouthShrugLower:0.20, jaw:0.12},
+    "k":  {jaw:0.22}, "ɡ": {jaw:0.22}, "g": {jaw:0.22},
+    "ŋ":  {jaw:0.20},
+    "h":  {jaw:0.30},
+    "ɹ":  {mouthFunnel:0.35, mouthPucker:0.30, jaw:0.22}, "r": {mouthFunnel:0.35, mouthPucker:0.30, jaw:0.22},
+    "ɾ":  {jaw:0.18},
+    "w":  {mouthFunnel:0.70, mouthPucker:0.70, jaw:0.12},
+    "ʍ":  {mouthFunnel:0.70, mouthPucker:0.70, jaw:0.12},
+    "j":  {mouthStretchLeft:0.40, mouthStretchRight:0.40, jaw:0.14},
+    "iː": {mouthStretchLeft:0.55, mouthStretchRight:0.55, mouthSmileLeft:0.30, mouthSmileRight:0.30, jaw:0.15},
+    "i":  {mouthStretchLeft:0.55, mouthStretchRight:0.55, mouthSmileLeft:0.30, mouthSmileRight:0.30, jaw:0.15},
+    "ɪ":  {mouthStretchLeft:0.45, mouthStretchRight:0.45, mouthSmileLeft:0.15, mouthSmileRight:0.15, jaw:0.22},
+    "e":  {mouthStretchLeft:0.40, mouthStretchRight:0.40, jaw:0.35},
+    "eɪ": {mouthStretchLeft:0.45, mouthStretchRight:0.45, mouthSmileLeft:0.15, mouthSmileRight:0.15, jaw:0.35, _to:"ɪ"},
+    "ɛ":  {mouthStretchLeft:0.30, mouthStretchRight:0.30, jaw:0.48, mouthLowerDownLeft:0.15, mouthLowerDownRight:0.15},
+    "æ":  {jaw:0.72, mouthStretchLeft:0.25, mouthStretchRight:0.25, mouthLowerDownLeft:0.35, mouthLowerDownRight:0.35},
+    "a":  {jaw:0.80, mouthLowerDownLeft:0.40, mouthLowerDownRight:0.40},
+    "ɑː": {jaw:0.85, mouthLowerDownLeft:0.45, mouthLowerDownRight:0.45, mouthFunnel:0.10},
+    "ɑ":  {jaw:0.82, mouthLowerDownLeft:0.42, mouthLowerDownRight:0.42, mouthFunnel:0.10},
+    "ɒ":  {jaw:0.70, mouthFunnel:0.35, mouthLowerDownLeft:0.30, mouthLowerDownRight:0.30},
+    "ʌ":  {jaw:0.55, mouthLowerDownLeft:0.20, mouthLowerDownRight:0.20},
+    "ə":  {jaw:0.32},
+    "ɚ":  {jaw:0.30, mouthFunnel:0.30, mouthPucker:0.25},
+    "ɝ":  {jaw:0.34, mouthFunnel:0.30, mouthPucker:0.25},
+    "ɜː": {jaw:0.36, mouthFunnel:0.30, mouthPucker:0.25},
+    "ɜ":  {jaw:0.36, mouthFunnel:0.30, mouthPucker:0.25},
+    "ɔː": {jaw:0.60, mouthFunnel:0.50, mouthPucker:0.30},
+    "ɔ":  {jaw:0.58, mouthFunnel:0.50, mouthPucker:0.30},
+    "o":  {jaw:0.45, mouthFunnel:0.55, mouthPucker:0.35},
+    "oʊ": {jaw:0.45, mouthFunnel:0.55, mouthPucker:0.40, _to:"ʊ"},
+    "ʊ":  {jaw:0.25, mouthFunnel:0.60, mouthPucker:0.50},
+    "uː": {jaw:0.18, mouthFunnel:0.75, mouthPucker:0.70},
+    "u":  {jaw:0.18, mouthFunnel:0.75, mouthPucker:0.70},
+    "y":  {jaw:0.18, mouthFunnel:0.70, mouthPucker:0.65},
+    "aɪ": {jaw:0.78, mouthLowerDownLeft:0.35, mouthLowerDownRight:0.35, _to:"ɪ"},
+    "aʊ": {jaw:0.75, mouthLowerDownLeft:0.35, mouthLowerDownRight:0.35, _to:"ʊ"},
+    "ɔɪ": {jaw:0.55, mouthFunnel:0.50, mouthPucker:0.30, _to:"ɪ"}
+  };
+  // Viseme code (Oculus 15 / Preston Blair 9) -> representative IPA, for files without usable IPA.
+  const VISEME_TO_IPA = {
+    "sil":null, "X":null,
+    "PP":"p", "A":"p", "FF":"f", "G":"f", "TH":"θ", "H":"l", "DD":"t", "B":"t",
+    "kk":"k", "CH":"ʃ", "SS":"s", "nn":"n", "RR":"ɹ", "aa":"ɑː", "D":"ɑː",
+    "E":"ɛ", "C":"ɛ", "ih":"ɪ", "oh":"oʊ", "ou":"uː", "F":"uː"
+  };
+  const IPA_STRIP = /[ˈˌ.ːʰʲʷ̃]/g;
+
+  function arkitRecipeForIpa(ipa) {
+    if (!ipa) return null;
+    let s = String(ipa).trim();
+    if (ARKIT_IPA[s]) return ARKIT_IPA[s];
+    const stripped = s.replace(/[ˈˌ.]/g, "");
+    if (ARKIT_IPA[stripped]) return ARKIT_IPA[stripped];
+    const noLen = stripped.replace(/ː/g, "");
+    if (ARKIT_IPA[noLen]) return ARKIT_IPA[noLen];
+    // Unknown multi-char token: try first known symbol
+    for (const k of Object.keys(ARKIT_IPA).sort((a,b) => b.length - a.length)) {
+      if (stripped.startsWith(k)) return ARKIT_IPA[k];
+    }
+    return null;
+  }
+
+  function arkitRecipeForPhoneme(p) {
+    let r = arkitRecipeForIpa(p.ipa);
+    if (!r && p.viseme && Object.prototype.hasOwnProperty.call(VISEME_TO_IPA, p.viseme)) {
+      const ip = VISEME_TO_IPA[p.viseme];
+      r = ip ? ARKIT_IPA[ip] : {};
+    }
+    if (!r && p.viseme && ARKIT_52.includes(p.viseme)) {
+      // arkit-52 file whose viseme attribute names a blendshape directly
+      r = { [p.viseme]: 1.0 };
+    }
+    return r || { jaw: 0.25 };
+  }
+
+  function recipeAt(r, u) {
+    // Diphthong glide: interpolate from onset recipe toward the offset target.
+    if (!r._to || u <= 0.45) return r;
+    const tgt = ARKIT_IPA[r._to];
+    if (!tgt) return r;
+    const f = Math.min(1, (u - 0.45) / 0.5);
+    const out = {};
+    const keys = new Set([...Object.keys(r), ...Object.keys(tgt)]);
+    keys.forEach(k => {
+      if (k === "_to") return;
+      const a = r[k] || 0, b = tgt[k] || 0;
+      out[k] = a + (b - a) * f;
+    });
+    return out;
+  }
+
+  function cosineEase(x) { x = Math.min(1, Math.max(0, x)); return 0.5 - 0.5 * Math.cos(Math.PI * x); }
+
+  function coarticEnvelope(p, t, fps) {
+    const atk = Math.max(0, p.attackMs || 0), rel = Math.max(0, p.releaseMs || 0);
+    const w = (p.weight === undefined || p.weight === null || isNaN(p.weight)) ? 1.0 : p.weight;
+    const s = p.startMs - atk, e = p.endMs + rel;
+    if (t < s || t > e) {
+      // Spec 6.1 step 2: short seals still occupy at least one frame.
+      if (p.seal && (p.endMs - p.startMs) < 1000 / (fps || 30)) {
+        const mid = (p.startMs + p.endMs) / 2, half = 500 / (fps || 30);
+        if (Math.abs(t - mid) <= half) return 1.0;
+      }
+      return 0;
+    }
+    if (t < p.startMs) return atk > 0 ? w * cosineEase((t - s) / atk) : w;
+    if (t > p.endMs) return rel > 0 ? w * cosineEase(1 - (t - p.endMs) / rel) : w;
+    return w;
+  }
+
+  function exprEnvelope(ex, t) {
+    const atk = ex.attackMs === undefined ? 80 : ex.attackMs;
+    const rel = ex.releaseMs === undefined ? 120 : ex.releaseMs;
+    if (t < ex.startMs - atk || t > ex.endMs + rel) return 0;
+    if (t < ex.startMs) return atk > 0 ? cosineEase((t - ex.startMs + atk) / atk) : 1;
+    if (t > ex.endMs) return rel > 0 ? cosineEase(1 - (t - ex.endMs) / rel) : 1;
+    return 1;
+  }
+
+  const EXPRESSION_TO_ARKIT = {
+    "brow-raise":  {browInnerUp:0.8, browOuterUpLeft:0.6, browOuterUpRight:0.6},
+    "brow-furrow": {browDownLeft:0.8, browDownRight:0.8},
+    "smile":       {mouthSmileLeft:0.8, mouthSmileRight:0.8, cheekSquintLeft:0.3, cheekSquintRight:0.3},
+    "frown":       {mouthFrownLeft:0.7, mouthFrownRight:0.7, browInnerUp:0.3},
+    "squint":      {eyeSquintLeft:0.7, eyeSquintRight:0.7},
+    "wide-eyes":   {eyeWideLeft:0.8, eyeWideRight:0.8, browInnerUp:0.3},
+    "cheek-puff":  {cheekPuff:0.8}
+  };
+
+  function emptyArkit() { const o = {}; ARKIT_52.forEach(k => o[k] = 0); return o; }
+
+  /**
+   * Evaluate ARKit 52 weights at time tMs.
+   * model: { phonemes:[{ipa,viseme,startMs,endMs,weight,attackMs,releaseMs,seal}],
+   *          pauses:[{startMs,endMs,mouth}], events:[{type,startMs,endMs,mouth,intensity}],
+   *          expressions:[...], jawAt:fn|null, rmsAt:fn|null, fps }
+   */
+  function evaluateArkit(model, tMs) {
+    const fps = model.fps || 30;
+    const acc = {};      // blendshape -> sum of weighted contributions
+    let accJaw = 0, wSum = 0, sealW = 0;
+    const active = [];
+    (model.phonemes || []).forEach(p => {
+      const w = coarticEnvelope(p, tMs, fps);
+      if (w <= 0.001) return;
+      const dur = Math.max(1, p.endMs - p.startMs);
+      const u = Math.min(1, Math.max(0, (tMs - p.startMs) / dur));
+      const r = recipeAt(arkitRecipeForPhoneme(p), u);
+      Object.keys(r).forEach(k => {
+        if (k === "jaw" || k === "_to") return;
+        acc[k] = (acc[k] || 0) + w * r[k];
+      });
+      accJaw += w * (r.jaw || 0);
+      wSum += w;
+      if (p.seal) sealW = Math.max(sealW, w);
+      if (tMs >= p.startMs && tMs <= p.endMs) active.push(p);
+    });
+
+    const out = emptyArkit();
+    const norm = Math.max(1, wSum);
+    const cover = Math.min(1, wSum);  // fade toward neutral when nothing is fully active
+    Object.keys(acc).forEach(k => { out[k] = acc[k] / norm; });
+    let jaw = accJaw / norm;
+
+    // Jaw / RMS curve -> jawOpen scaling (spec 6.1 step 3)
+    let scaleSrc = null;
+    if (model.jawAt) scaleSrc = model.jawAt(tMs);
+    else if (model.rmsAt) scaleSrc = model.rmsAt(tMs);
+    if (scaleSrc !== null && scaleSrc !== undefined && !isNaN(scaleSrc) && wSum > 0) {
+      jaw *= 0.35 + 0.65 * Math.min(1, Math.max(0, scaleSrc));
+      if (model.jawAt) jaw = Math.max(jaw, 0.0);
+    }
+
+    // Breaths / gasps: open jaw proportionally to intensity (spec 6.1 step 4)
+    (model.events || []).forEach(ev => {
+      if (tMs < ev.startMs || tMs > ev.endMs) return;
+      if (!/^(breath|inhale|gasp|sigh|exhale)$/.test(ev.type || "breath")) return;
+      const span = Math.max(1, ev.endMs - ev.startMs);
+      const env = Math.sin(Math.PI * (tMs - ev.startMs) / span);
+      const m = ev.mouth || "parted";
+      const amp = m === "closed" ? 0 : (m === "wide" ? 0.55 : (m === "open" ? 0.42 : 0.25));
+      jaw = Math.max(jaw, amp * (ev.intensity === undefined ? 0.5 : ev.intensity) * env + 0.04 * env);
+    });
+
+    // Pauses
+    (model.pauses || []).forEach(pz => {
+      if (tMs < pz.startMs || tMs > pz.endMs) return;
+      if ((pz.mouth || "relaxed") === "closed") { out.mouthClose = Math.max(out.mouthClose, 0.35); jaw = 0; }
+      // "hold" keeps previous posture: approximated by coarticulation release tails already blended above.
+    });
+
+    // Seal enforcement: bilabial/labiodental closure wins (spec 6.1 steps 2 & 5)
+    if (sealW > 0.5) {
+      const k = Math.min(1, (sealW - 0.5) / 0.4);
+      jaw *= (1 - 0.9 * k);
+      out.mouthClose = Math.max(out.mouthClose, sealW);
+    }
+    out.jawOpen = Math.min(1, Math.max(0, jaw)) * (wSum > 0 ? 1 : 1);
+
+    // Expressions -> brows / smile / eyes (spec 5.3)
+    (model.expressions || []).forEach(ex => {
+      const e = exprEnvelope(ex, tMs) * (ex.intensity === undefined ? 0.6 : ex.intensity);
+      if (e <= 0) return;
+      const map = EXPRESSION_TO_ARKIT[ex.type];
+      if (!map) return;
+      Object.keys(map).forEach(k => { out[k] = Math.min(1, out[k] + e * map[k]); });
+    });
+
+    ARKIT_52.forEach(k => { out[k] = Math.min(1, Math.max(0, out[k] || 0)); });
+    out._active = active;
+    out._cover = cover;
+    return out;
+  }
+
+  // Read explicit arkit:<name> custom curves from parsed curves, if present.
+  function arkitCurvesFromParsed(curves) {
+    const found = {};
+    let n = 0;
+    Object.keys(curves || {}).forEach(k => {
+      if (k.startsWith(ARKIT_CURVE_PREFIX)) {
+        const name = k.slice(ARKIT_CURVE_PREFIX.length);
+        if (ARKIT_52.includes(name)) { found[name] = curves[k]; n++; }
+      }
+    });
+    return n ? found : null;
+  }
+
+  function sampleArkitCurves(curveMap, samplerFactory, tMs) {
+    const out = emptyArkit();
+    Object.keys(curveMap).forEach(name => {
+      if (!curveMap[name]._sampler) curveMap[name]._sampler = samplerFactory(curveMap[name]);
+      out[name] = Math.min(1, Math.max(0, curveMap[name]._sampler(tMs)));
+    });
+    return out;
+  }
+
+  // ---- 2D facial preview driven by ARKit weights ----
+  function drawArkitFace(canvas, w) {
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height, cx = W / 2;
+    ctx.clearRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#1b2540"); g.addColorStop(1, "#111a2e");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    const smile = (w.mouthSmileLeft + w.mouthSmileRight) / 2;
+    const frown = (w.mouthFrownLeft + w.mouthFrownRight) / 2;
+    const browUp = w.browInnerUp, browDown = (w.browDownLeft + w.browDownRight) / 2;
+
+    // Face
+    ctx.fillStyle = "#2a3656";
+    ctx.beginPath(); ctx.ellipse(cx, H * 0.50, W * 0.36, H * 0.44, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Brows
+    const browY = H * 0.25 - browUp * 7 + browDown * 5;
+    ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    [-1, 1].forEach(side => {
+      const bx = cx + side * W * 0.14;
+      ctx.beginPath();
+      ctx.moveTo(bx - side * 14, browY + browDown * 4 - browUp * 1);
+      ctx.quadraticCurveTo(bx, browY - 4 - browUp * 3, bx + side * 14, browY + 1);
+      ctx.stroke();
+    });
+
+    // Eyes (blink / squint / wide)
+    [-1, 1].forEach(side => {
+      const blink = side < 0 ? w.eyeBlinkLeft : w.eyeBlinkRight;
+      const squint = side < 0 ? w.eyeSquintLeft : w.eyeSquintRight;
+      const wide = side < 0 ? w.eyeWideLeft : w.eyeWideRight;
+      const eh = Math.max(0.6, (4.5 + wide * 3 - squint * 2.5) * (1 - blink));
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath(); ctx.ellipse(cx + side * W * 0.14, H * 0.35, 6.5, eh, 0, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Nose hint
+    ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, H * 0.40); ctx.lineTo(cx - 4, H * 0.52); ctx.lineTo(cx + 4, H * 0.52); ctx.stroke();
+
+    // Mouth geometry from blendshapes
+    const jaw = w.jawOpen;
+    const close = w.mouthClose;
+    const round = Math.min(1, 0.85 * w.mouthFunnel + 0.75 * w.mouthPucker);
+    const stretch = (w.mouthStretchLeft + w.mouthStretchRight) / 2;
+    const press = (w.mouthPressLeft + w.mouthPressRight) / 2;
+    const roll = (w.mouthRollLower + w.mouthRollUpper) / 2;
+    const upperUp = (w.mouthUpperUpLeft + w.mouthUpperUpRight) / 2;
+    const lowerDown = (w.mouthLowerDownLeft + w.mouthLowerDownRight) / 2;
+    const shrug = (w.mouthShrugUpper + w.mouthShrugLower) / 2;
+
+    const baseW = W * 0.19;
+    let halfW = baseW * (1 + 0.38 * stretch + 0.22 * smile - 0.55 * round - 0.10 * press);
+    halfW = Math.max(W * 0.055, halfW);
+    let open = 0.05 + 0.95 * jaw + 0.35 * lowerDown + 0.12 * upperUp - 0.9 * close * (0.3 + 0.7 * jaw) - 0.25 * press - 0.2 * roll;
+    open = Math.max(0, Math.min(1.2, open));
+    const halfH = Math.max(1.2, open * H * 0.17 + 1.0);
+    const my = H * 0.68 + jaw * H * 0.05;
+    const cornerDy = (frown - smile) * 7;
+    const lipThick = Math.max(2.5, 7 - 3 * stretch + 3 * shrug + 2 * round - 2 * roll);
+
+    const sealed = (close > 0.55 && halfH < 4) || halfH <= 1.6;
+
+    if (sealed) {
+      // Closed / pressed lips
+      ctx.strokeStyle = press > 0.3 || close > 0.8 ? "#e11d74" : "#f472b6";
+      ctx.lineWidth = lipThick * (press > 0.3 ? 0.8 : 1.0) + 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - halfW, my + cornerDy);
+      ctx.quadraticCurveTo(cx, my + 3 + cornerDy * 0.2, cx + halfW, my + cornerDy);
+      ctx.stroke();
+      if (roll > 0.3) { // labiodental: lower lip tucked, upper teeth hint
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(cx - halfW * 0.55, my - 5, halfW * 1.1, 3.5);
+      }
+      return;
+    }
+
+    // Outer lips
+    ctx.fillStyle = "#f472b6";
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW - lipThick * 0.4, my + cornerDy);
+    ctx.quadraticCurveTo(cx, my - halfH - lipThick * 1.6, cx + halfW + lipThick * 0.4, my + cornerDy);
+    ctx.quadraticCurveTo(cx, my + halfH + lipThick * 1.8 + jaw * 4, cx - halfW - lipThick * 0.4, my + cornerDy);
+    ctx.fill();
+
+    // Cavity
+    ctx.fillStyle = "#2b0d17";
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW, my + cornerDy);
+    ctx.quadraticCurveTo(cx, my - halfH * 1.05, cx + halfW, my + cornerDy);
+    ctx.quadraticCurveTo(cx, my + halfH * 1.1, cx - halfW, my + cornerDy);
+    ctx.fill();
+
+    // Teeth: upper (visible when open & not rounded), lower
+    if (halfH > 4 && round < 0.55) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - halfW, my + cornerDy);
+      ctx.quadraticCurveTo(cx, my - halfH * 1.05, cx + halfW, my + cornerDy);
+      ctx.quadraticCurveTo(cx, my + halfH * 1.1, cx - halfW, my + cornerDy);
+      ctx.clip();
+      ctx.fillStyle = "#f8fafc";
+      const uh = Math.min(halfH * 0.55, 5 + upperUp * 4);
+      ctx.fillRect(cx - halfW, my - halfH * 1.05, halfW * 2, uh);
+      if (halfH > 12) {
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(cx - halfW * 0.8, my + halfH * 1.1 - Math.min(4, halfH * 0.25) - lowerDown * 2, halfW * 1.6, 4);
+      }
+      ctx.restore();
+    }
+
+    // Tongue (TH / L)
+    if (w.tongueOut > 0.15 && halfH > 3) {
+      ctx.fillStyle = "#fb7185";
+      ctx.beginPath();
+      ctx.ellipse(cx, my - halfH * 0.15, halfW * 0.32, Math.max(2, halfH * 0.55) * Math.min(1, w.tongueOut + 0.3), 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (halfH > 9) {
+      ctx.fillStyle = "#be185d";
+      ctx.beginPath();
+      ctx.ellipse(cx, my + halfH * 0.7, halfW * 0.6, halfH * 0.38, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function renderArkitBars(container, w, topN) {
+    if (!container) return;
+    const rows = ARKIT_MOUTH_SHAPES.map(k => [k, w[k] || 0]).sort((a, b) => b[1] - a[1]);
+    const shown = rows.filter(r => r[1] > 0.005).slice(0, topN || 8);
+    const list = shown.length ? shown : rows.slice(0, 4);
+    container.innerHTML = list.map(([k, v]) =>
+      '<div class="bs-row"><span class="bs-name">' + k + '</span>' +
+      '<span class="bs-track"><span class="bs-fill" style="width:' + (v * 100).toFixed(1) + '%"></span></span>' +
+      '<span class="bs-val">' + v.toFixed(2) + '</span></div>'
+    ).join("");
+  }
+
+  const MULTI_PH = Object.keys(PHONEME_INFO).filter(k => k.length > 1).sort((a,b) => b.length - a.length);
+
+  const LEXICON = {
+    "a":"ə","about":"əbˈaʊt","above":"əbˈʌv","across":"əkrˈɔːs","after":"ˈæftɚ","again":"əɡˈɛn",
+    "air":"ˈɛɹ","all":"ˈɔːl","alone":"əlˈoʊn","along":"əlˈɔːŋ","always":"ˈɔːlweɪz","am":"æm",
+    "an":"æn","ancient":"ˈeɪnʃənt","and":"ænd","another":"ənˈʌðɚ","any":"ˈɛni","are":"ɑːɹ",
+    "around":"əɹˈaʊnd","as":"æz","ask":"ˈæsk","at":"æt","away":"əwˈeɪ","back":"bˈæk","be":"biː",
+    "beautiful":"bjˈuːtɪfəl","because":"bɪkˈɔːz","been":"bɪn","before":"bɪfˈɔːɹ","began":"bɪɡˈæn",
+    "begin":"bɪɡˈɪn","begins":"bɪɡˈɪnz","behind":"bɪhˈaɪnd","beneath":"bɪnˈiːθ","between":"bɪtwˈiːn",
+    "beyond":"bɪjˈɑːnd","bird":"bˈɜːd","black":"blˈæk","blue":"blˈuː","book":"bˈʊk","brave":"bɹˈeɪv",
+    "breath":"bɹˈɛθ","bridge":"bɹˈɪdʒ","bright":"bɹˈaɪt","but":"bʌt","by":"baɪ","call":"kˈɔːl",
+    "calm":"kˈɑːm","came":"kˈeɪm","can":"kæn","change":"tʃˈeɪndʒ","child":"tʃˈaɪld","city":"sˈɪti",
+    "clear":"klˈɪɹ","close":"klˈoʊz","cloud":"klˈaʊd","cold":"kˈoʊld","come":"kˈʌm","could":"kʊd",
+    "dark":"dˈɑːɹk","dawn":"dˈɔːn","day":"dˈeɪ","deep":"dˈiːp","did":"dɪd","do":"duː","does":"dʌz",
+    "door":"dˈɔːɹ","down":"dˈaʊn","dream":"dɹˈiːm","each":"ˈiːtʃ","earth":"ˈɜːθ","echo":"ˈɛkoʊ",
+    "edge":"ˈɛdʒ","end":"ˈɛnd","english":"ˈɪŋɡlɪʃ","enough":"ɪnˈʌf","even":"ˈiːvən","every":"ˈɛvɹi",
+    "eye":"ˈaɪ","eyes":"ˈaɪz","face":"fˈeɪs","fall":"fˈɔːl","far":"fˈɑːɹ","fear":"fˈɪɹ","feel":"fˈiːl",
+    "field":"fˈiːld","find":"fˈaɪnd","fire":"fˈaɪɚ","first":"fˈɜːst","flame":"flˈeɪm","fly":"flˈaɪ",
+    "fog":"fˈɔːɡ","follow":"fˈɑːloʊ","for":"fɔːɹ","forest":"fˈɔːɹɪst","found":"fˈaʊnd","free":"fɹˈiː",
+    "friend":"fɹˈɛnd","from":"fɹʌm","full":"fˈʊl","garden":"ɡˈɑːɹdən","gate":"ɡˈeɪt","gentle":"dʒˈɛntəl",
+    "glow":"ɡlˈoʊ","go":"ɡˈoʊ","gold":"ɡˈoʊld","golden":"ɡˈoʊldən","good":"ɡˈʊd","great":"ɡɹˈeɪt",
+    "green":"ɡɹˈiːn","ground":"ɡɹˈaʊnd","had":"hæd","hand":"hˈænd","has":"hæz","have":"hæv","he":"hiː",
+    "head":"hˈɛd","hear":"hˈɪɹ","heard":"hˈɜːd","heart":"hˈɑːɹt","hello":"həlˈoʊ","help":"hˈɛlp",
+    "her":"hɚ","here":"hˈɪɹ","hidden":"hˈɪdən","high":"hˈaɪ","hill":"hˈɪl","him":"hɪm","his":"hɪz",
+    "hold":"hˈoʊld","home":"hˈoʊm","hope":"hˈoʊp","house":"hˈaʊs","how":"hˈaʊ","hunter":"hˈʌntɚ",
+    "i":"aɪ","if":"ɪf","in":"ɪn","into":"ˈɪntuː","is":"ɪz","island":"ˈaɪlənd","it":"ɪt","its":"ɪts",
+    "journey":"dʒˈɜːni","joy":"dʒˈɔɪ","just":"dʒʌst","keep":"kˈiːp","key":"kˈiː","kind":"kˈaɪnd",
+    "king":"kˈɪŋ","know":"nˈoʊ","lake":"lˈeɪk","lamp":"lˈæmp","land":"lˈænd","language":"lˈæŋɡwɪdʒ",
+    "lantern":"lˈæntɚn","last":"lˈæst","laugh":"lˈæf","leaf":"lˈiːf","leave":"lˈiːv","left":"lˈɛft",
+    "life":"lˈaɪf","light":"lˈaɪt","like":"lˈaɪk","listen":"lˈɪsən","little":"lˈɪtəl","live":"lˈɪv",
+    "long":"lˈɔːŋ","look":"lˈʊk","lost":"lˈɔːst","love":"lˈʌv","low":"lˈoʊ","made":"mˈeɪd",
+    "magic":"mˈædʒɪk","make":"mˈeɪk","man":"mˈæn","many":"mˈɛni","may":"meɪ","me":"miː","mind":"mˈaɪnd",
+    "mist":"mˈɪst","moment":"mˈoʊmənt","moon":"mˈuːn","moonlight":"mˈuːnlaɪt","more":"mˈɔːɹ",
+    "morning":"mˈɔːɹnɪŋ","mountain":"mˈaʊntən","mouth":"mˈaʊθ","move":"mˈuːv","music":"mjˈuːzɪk",
+    "my":"maɪ","name":"nˈeɪm","near":"nˈɪɹ","net":"nˈɛt","never":"nˈɛvɚ","new":"njˈuː","night":"nˈaɪt",
+    "no":"noʊ","north":"nˈɔːɹθ","not":"nɑːt","nothing":"nˈʌθɪŋ","now":"nˈaʊ","ocean":"ˈoʊʃən","of":"ʌv",
+    "old":"ˈoʊld","on":"ɑːn","once":"wˈʌns","one":"wˈʌn","only":"ˈoʊnli","open":"ˈoʊpən","or":"ɔːɹ",
+    "other":"ˈʌðɚ","our":"aʊɚ","out":"aʊt","over":"ˈoʊvɚ","partridge":"pˈɑːɹtɹɪdʒ","path":"pˈæθ",
+    "pause":"pˈɔːz","paused":"pˈɔːzd","peace":"pˈiːs","people":"pˈiːpəl","phoneme":"fˈoʊniːm",
+    "pitch":"pˈɪtʃ","place":"pˈleɪs","play":"plˈeɪ","please":"plˈiːz","power":"pˈaʊɚ","quiet":"kwˈaɪət",
+    "rain":"ɹˈeɪn","reach":"ɹˈiːtʃ","read":"ɹˈiːd","ready":"ɹˈɛdi","real":"ɹˈiːəl","red":"ɹˈɛd",
+    "remember":"ɹɪmˈɛmbɚ","rest":"ɹˈɛst","return":"ɹɪtˈɜːn","right":"ɹˈaɪt","rise":"ɹˈaɪz","river":"ɹˈɪvɚ",
+    "road":"ɹˈoʊd","rock":"ɹˈɑːk","room":"ɹˈuːm","run":"ɹˈʌn","safe":"sˈeɪf","said":"sˈɛd","save":"sˈeɪv",
+    "saw":"sˈɔː","say":"sˈeɪ","sea":"sˈiː","secret":"sˈiːkɹɪt","see":"sˈiː","shadow":"ʃˈædoʊ","she":"ʃiː",
+    "shine":"ʃˈaɪn","ship":"ʃˈɪp","shore":"ʃˈɔːɹ","should":"ʃʊd","show":"ʃˈoʊ","silence":"sˈaɪləns",
+    "silent":"sˈaɪlənt","silver":"sˈɪlvɚ","sing":"sˈɪŋ","sky":"skˈaɪ","sleep":"slˈiːp","slow":"slˈoʊ",
+    "small":"smˈɔːl","smile":"smˈaɪl","snow":"snˈoʊ","so":"soʊ","soft":"sˈɔːft","some":"sˈʌm",
+    "song":"sˈɔːŋ","soon":"sˈuːn","sound":"sˈaʊnd","spare":"spˈɛɹ","speak":"spˈiːk","speech":"spˈiːtʃ",
+    "spirit":"spˈɪɹɪt","star":"stˈɑːɹ","stars":"stˈɑːɹz","start":"stˈɑːɹt","stay":"stˈeɪ","step":"stˈɛp",
+    "still":"stˈɪl","stone":"stˈoʊn","stop":"stˈɑːp","storm":"stˈɔːɹm","story":"stˈɔːɹi","strange":"stɹˈeɪndʒ",
+    "stream":"stɹˈiːm","strong":"stɹˈɔːŋ","sun":"sˈʌn","sweet":"swˈiːt","syllable":"sˈɪləbəl","take":"tˈeɪk",
+    "tale":"tˈeɪl","tell":"tˈɛl","text":"tˈɛkst","than":"ðæn","that":"ðæt","the":"ðə","their":"ðɛɹ",
+    "them":"ðɛm","then":"ðɛn","there":"ðɛɹ","these":"ðiːz","they":"ðeɪ","thing":"θˈɪŋ","think":"θˈɪŋk",
+    "this":"ðɪs","those":"ðoʊz","thought":"θˈɔːt","three":"θɹˈiː","through":"θɹˈuː","time":"tˈaɪm",
+    "to":"tuː","today":"tədˈeɪ","together":"təɡˈɛðɚ","told":"tˈoʊld","tone":"tˈoʊn","too":"tuː",
+    "toward":"tɔːɹd","tower":"tˈaʊɚ","town":"tˈaʊn","trail":"tɹˈeɪl","traveler":"tɹˈævəlɚ","tree":"tɹˈiː",
+    "true":"tɹˈuː","trust":"tɹˈʌst","truth":"tɹˈuːθ","turn":"tˈɜːn","two":"tˈuː","under":"ˈʌndɚ",
+    "until":"ʌntˈɪl","up":"ʌp","upon":"əpˈɑːn","us":"ʌs","use":"jˈuːz","valley":"vˈæli","very":"vˈɛɹi",
+    "village":"vˈɪlɪdʒ","viseme":"vˈɪziːm","voice":"vˈɔɪs","voxtraml":"vˈɑːkstɹəmɛl","wait":"wˈeɪt",
+    "walk":"wˈɔːk","wall":"wˈɔːl","warm":"wˈɔːɹm","was":"wʌz","watch":"wˈɑːtʃ","water":"wˈɔːtɚ",
+    "wave":"wˈeɪv","way":"wˈeɪ","we":"wiː","weary":"wˈɪɹi","welcome":"wˈɛlkəm","well":"wˈɛl","went":"wˈɛnt",
+    "were":"wɜː","west":"wˈɛst","what":"wʌt","when":"wɛn","where":"wɛɹ","which":"wɪtʃ","while":"wˈaɪl",
+    "whisper":"wˈɪspɚ","white":"wˈaɪt","who":"huː","whole":"hˈoʊl","why":"waɪ","wide":"wˈaɪd","wild":"wˈaɪld",
+    "will":"wɪl","wind":"wˈɪnd","window":"wˈɪndoʊ","wings":"wˈɪŋz","winter":"wˈɪntɚ","wise":"wˈaɪz",
+    "wish":"wˈɪʃ","with":"wɪð","without":"wɪðˈaʊt","wolf":"wˈʊlf","wonder":"wˈʌndɚ","wood":"wˈʊd",
+    "woods":"wˈʊdz","word":"wˈɜːd","words":"wˈɜːdz","work":"wˈɜːk","world":"wˈɜːld","would":"wʊd",
+    "write":"ɹˈaɪt","year":"jˈɪɹ","yes":"jˈɛs","yet":"jɛt","you":"juː","young":"jˈʌŋ","your":"jɔːɹ"
+  };
+
+  function g2p(word) {
+    const w = word.toLowerCase().replace(/[^a-z]/g, "");
+    if (!w) return "ə";
+    if (LEXICON[w]) return LEXICON[w];
+
+    for (const [suf, ipaSuf] of [["ing","ɪŋ"],["ed","d"],["es","ɪz"],["s","z"],["ly","li"],["er","ɚ"]]) {
+      if (w.length > suf.length + 2 && w.endsWith(suf)) {
+        const stem = w.slice(0, -suf.length);
+        if (LEXICON[stem]) return LEXICON[stem] + ipaSuf;
+        if (LEXICON[stem + "e"]) return LEXICON[stem + "e"] + ipaSuf;
+      }
+    }
+
+    const out = [];
+    const n = w.length;
+    const magicE = n >= 4 && w.endsWith("e") && !"aeiouy".includes(w[n-2]) && "aeiou".includes(w[n-3]);
+    let i = 0;
+    while (i < n) {
+      const rem = w.slice(i);
+      if (rem.startsWith("tion")) { out.push("ʃ","ə","n"); i += 4; continue; }
+      if (rem.startsWith("sion")) { out.push("ʒ","ə","n"); i += 4; continue; }
+      if (rem.startsWith("ough")) { out.push("oʊ"); i += 4; continue; }
+      if (rem.startsWith("igh"))  { out.push("aɪ"); i += 3; continue; }
+      if (rem.startsWith("tch"))  { out.push("tʃ"); i += 3; continue; }
+      if (rem.startsWith("dge"))  { out.push("dʒ"); i += 3; continue; }
+      if (rem.startsWith("ing") && i + 3 === n) { out.push("ɪ","ŋ"); i += 3; continue; }
+      if (rem.startsWith("sh"))   { out.push("ʃ"); i += 2; continue; }
+      if (rem.startsWith("ch"))   { out.push("tʃ"); i += 2; continue; }
+      if (rem.startsWith("th"))   { out.push(i === 0 && n <= 4 ? "ð" : "θ"); i += 2; continue; }
+      if (rem.startsWith("ph"))   { out.push("f"); i += 2; continue; }
+      if (rem.startsWith("wh"))   { out.push("w"); i += 2; continue; }
+      if (rem.startsWith("ng"))   { out.push("ŋ"); i += 2; continue; }
+      if (rem.startsWith("ck"))   { out.push("k"); i += 2; continue; }
+      if (rem.startsWith("qu"))   { out.push("k","w"); i += 2; continue; }
+      if (rem.startsWith("ee") || rem.startsWith("ea")) { out.push("iː"); i += 2; continue; }
+      if (rem.startsWith("oo"))   { out.push("uː"); i += 2; continue; }
+      if (rem.startsWith("ou"))   { out.push("aʊ"); i += 2; continue; }
+      if (rem.startsWith("ow"))   { out.push("oʊ"); i += 2; continue; }
+      if (rem.startsWith("ai") || rem.startsWith("ay")) { out.push("eɪ"); i += 2; continue; }
+      if (rem.startsWith("oa"))   { out.push("oʊ"); i += 2; continue; }
+      if (rem.startsWith("oi") || rem.startsWith("oy")) { out.push("ɔɪ"); i += 2; continue; }
+      if (rem.startsWith("au") || rem.startsWith("aw")) { out.push("ɔː"); i += 2; continue; }
+      if (rem.startsWith("ar"))   { out.push("ɑː","ɹ"); i += 2; continue; }
+      if (rem.startsWith("er") || rem.startsWith("ir") || rem.startsWith("ur")) { out.push(i + 2 === n ? "ɚ" : "ɜː"); i += 2; continue; }
+      if (rem.startsWith("or"))   { out.push("ɔː","ɹ"); i += 2; continue; }
+
+      const ch = w[i];
+      if (i + 1 < n && w[i+1] === ch && !"aeiou".includes(ch)) { i++; continue; }
+      if (ch === "e" && i === n - 1 && n > 2) { i++; continue; }
+      const isLong = magicE && i === n - 3;
+      if (ch === "a") out.push(isLong ? "eɪ" : "æ");
+      else if (ch === "e") out.push(isLong ? "iː" : "ɛ");
+      else if (ch === "i") out.push(isLong ? "aɪ" : "ɪ");
+      else if (ch === "o") out.push(isLong ? "oʊ" : "ɑ");
+      else if (ch === "u") out.push(isLong ? "uː" : "ʌ");
+      else if (ch === "y") out.push(i === 0 ? "j" : (i === n - 1 ? "i" : "ɪ"));
+      else if (ch === "c") out.push("eiy".includes(w[i+1] || "") ? "s" : "k");
+      else if (ch === "g") out.push("eiy".includes(w[i+1] || "") ? "dʒ" : "ɡ");
+      else if (ch === "x") out.push("k","s");
+      else if (ch === "r") out.push("ɹ");
+      else if ("bdfhklmnpstvwz".includes(ch)) out.push(ch);
+      else if (ch === "j") out.push("dʒ");
+      else if (ch === "q") out.push("k");
+      i++;
+    }
+    return out.length ? "ˈ" + out.join("") : "ə";
+  }
+
+  function tokenizeIpa(ipa) {
+    const tokens = [];
+    let i = 0, stress = 0;
+    while (i < ipa.length) {
+      const ch = ipa[i];
+      if (ch === "ˈ") { stress = 1; i++; continue; }
+      if (ch === "ˌ") { stress = 2; i++; continue; }
+      let m = null;
+      for (const mc of MULTI_PH) {
+        if (ipa.startsWith(mc, i)) { m = mc; break; }
+      }
+      if (!m && PHONEME_INFO[ch]) m = ch;
+      if (m) { tokens.push([m, stress]); stress = 0; i += m.length; }
+      else i++;
+    }
+    return tokens.length ? tokens : [["ə", 0]];
+  }
+
+  function syllabify(tokens, wordText) {
+    const vIdx = [];
+    tokens.forEach(([ph], idx) => { if (PHONEME_INFO[ph][2]) vIdx.push(idx); });
+    const clean = wordText.replace(/[^A-Za-z']/g, "") || wordText;
+    if (!vIdx.length) {
+      const st = Math.max(0, ...tokens.map(t => t[1]));
+      return [{ phs: tokens.map(t => t[0]), stress: st, text: clean }];
+    }
+    const groups = [];
+    let start = 0;
+    for (let k = 0; k < vIdx.length; k++) {
+      if (k === vIdx.length - 1) groups.push(tokens.slice(start));
+      else {
+        const inter = vIdx[k+1] - vIdx[k] - 1;
+        const split = inter <= 1 ? vIdx[k] + 1 : vIdx[k] + 2;
+        groups.push(tokens.slice(start, split));
+        start = split;
+      }
+    }
+    const totalPh = groups.reduce((s, g) => s + g.length, 0) || 1;
+    let pos = 0;
+    const res = groups.map((g, idx) => {
+      let st = 0;
+      for (const [, sv] of g) { if (sv === 1) { st = 1; break; } if (sv === 2) st = 2; }
+      let txt;
+      if (idx === groups.length - 1) txt = clean.slice(pos) || clean;
+      else {
+        const chunk = Math.max(1, Math.round(clean.length * g.length / totalPh));
+        txt = clean.slice(pos, pos + chunk) || clean.slice(-1);
+        pos = Math.min(clean.length - 1, pos + chunk);
+      }
+      return { phs: g.map(t => t[0]), stress: st, text: txt };
+    });
+    if (res.length && res.every(s => s.stress === 0) && !FUNCTION_WORDS.has(clean.toLowerCase())) {
+      res[0].stress = 1;
+    }
+    return res;
+  }
+
+  function escXml(s) {
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function sanitizeId(name) {
+    let s = name.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "_").replace(/_+/g, "_").replace(/^_+|_+$/g, "");
+    if (!s || !/^[a-z_]/.test(s)) s = s ? "spk_" + s : "narrator";
+    return s;
+  }
+
+
+  // ---- Iteration 4 American English Text Normalizer ----
+  const ONES = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+  const TENS = ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+  function intToWords(n) {
+    n = Math.floor(Math.abs(n));
+    if (n < 20) return ONES[n];
+    if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? " " + ONES[n % 10] : "");
+    if (n < 1000) return ONES[Math.floor(n / 100)] + " hundred" + (n % 100 ? " " + intToWords(n % 100) : "");
+    if (n < 1000000) return intToWords(Math.floor(n / 1000)) + " thousand" + (n % 1000 ? " " + intToWords(n % 1000) : "");
+    return String(n).split("").map(d => ONES[Number(d)] || d).join(" ");
+  }
+
+  function normalizeAmericanEnglish(text) {
+    let s = String(text || "").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2014/g, " — ");
+    // Percentages with decimals: 99.4% -> ninety nine point four percent
+    s = s.replace(/(\d+)\.(\d+)\s*%/g, (_, a, b) => intToWords(Number(a)) + " point " + b.split("").map(d => ONES[Number(d)]).join(" ") + " percent");
+    s = s.replace(/(\d+)\s*%/g, (_, a) => intToWords(Number(a)) + " percent");
+    // Decimals: 3.14 -> three point one four
+    s = s.replace(/\b(\d+)\.(\d+)\b/g, (_, a, b) => intToWords(Number(a)) + " point " + b.split("").map(d => ONES[Number(d)]).join(" "));
+    // Years 1900-2099: 2026 -> twenty twenty six
+    s = s.replace(/\b(19|20)(\d{2})\b/g, (_, c, y) => {
+      const yr = Number(y);
+      if (yr === 0) return intToWords(Number(c)) + " hundred";
+      if (yr < 10) return intToWords(Number(c)) + " oh " + ONES[yr];
+      return intToWords(Number(c)) + " " + intToWords(yr);
+    });
+    // Ordinals
+    s = s.replace(/\b1st\b/gi, "first").replace(/\b2nd\b/gi, "second").replace(/\b3rd\b/gi, "third");
+    // Common technical units
+    const units = { ms: "milliseconds", hz: "hertz", khz: "kilohertz", gb: "gigabytes", mb: "megabytes", km: "kilometers", mph: "miles per hour" };
+    s = s.replace(/\b(\d+)\s*(ms|kHz|Hz|GB|MB|km|mph)\b/g, (_, num, u) => intToWords(Number(num)) + " " + (units[u.toLowerCase()] || u));
+    // Remaining integers
+    s = s.replace(/\b\d+\b/g, m => intToWords(Number(m)));
+    // Common acronyms spelled out naturally
+    const acronyms = { API: "A P I", TTS: "T T S", XML: "X M L", JSON: "jason", CPU: "C P U", GPU: "G P U", USA: "U S A", AI: "A I", WAV: "wave", SDK: "S D K" };
+    s = s.replace(/\b(API|TTS|XML|JSON|CPU|GPU|USA|AI|WAV|SDK)\b/g, m => acronyms[m] || m);
+    return s;
+  }
+
+  // ---- Iteration 4 Prosodic Clause Classifier (ToBI + Inline Breaks + Contrastive Focus) ----
+  function parseProsodicClauses(rawText) {
+    const norm = normalizeAmericanEnglish(rawText);
+    // Split into sentences while keeping terminal punctuation
+    const sentParts = norm.split(/([.!?]+)/).map(s => s.trim()).filter(Boolean);
+    const sentences = [];
+    for (let i = 0; i < sentParts.length; ) {
+      const seg = sentParts[i];
+      let punct = "";
+      if (i + 1 < sentParts.length && /^[.!?]+$/.test(sentParts[i + 1])) {
+        punct = sentParts[i + 1];
+        i += 2;
+      } else {
+        i += 1;
+      }
+      if (seg && /[A-Za-z]/.test(seg)) sentences.push([seg, punct]);
+    }
+
+    const clauses = [];
+    sentences.forEach(([sent, punct]) => {
+      // Split on semicolons / em-dashes as separate phrases, keep commas as inline <break> inside a phrase unless clause is very long
+      const subParts = sent.split(/(?:;|—|--)/).map(s => s.trim()).filter(Boolean);
+      subParts.forEach((sub, sIdx) => {
+        const isLastSub = sIdx === subParts.length - 1;
+        const endPunct = isLastSub ? punct : ";";
+        const lower = sub.toLowerCase().replace(/\*/g, "").trim();
+        const firstWord = (lower.match(/[a-z']+/) || [""])[0];
+
+        let phraseType = "statement";
+        let boundaryTone = "L-L%";
+        let regShift = 0.0;
+        let declSt = -2.2;
+        let preBound = 1.18;
+        let energyDb = 0.0;
+
+        if (endPunct.includes("?")) {
+          if (/,\s*(?:didn't|doesn't|don't|isn't|aren't|wasn't|weren't|won't|wouldn't|can't|couldn't|haven't|hasn't|right)\s+[a-z]+$/i.test(lower)) {
+            phraseType = "tag-question";
+            boundaryTone = "H-H%";
+            regShift = 0.4;
+            declSt = -0.8;
+          } else if (WH_WORDS.has(firstWord)) {
+            phraseType = "wh-question";
+            boundaryTone = "L-L%";
+            regShift = 0.6;
+            declSt = -2.4;
+          } else {
+            phraseType = "yes-no-question";
+            boundaryTone = "H-H%";
+            regShift = 0.5;
+            declSt = 0.8;
+          }
+        } else if (endPunct.includes("!")) {
+          phraseType = "exclamation";
+          boundaryTone = "H-L%";
+          regShift = 1.2;
+          declSt = -1.6;
+          energyDb = 1.5;
+        } else if (!isLastSub) {
+          phraseType = "continuation";
+          boundaryTone = "L-H%";
+          regShift = 0.2;
+          declSt = -1.0;
+        } else if (/\([^)]+\)/.test(sub)) {
+          phraseType = "parenthetical";
+          boundaryTone = "L-L%";
+          regShift = -0.8;
+          energyDb = -1.2;
+        }
+
+        // Tokenize words with *emphasis* markers and mark inline comma breaks
+        const rawTokens = sub.match(/\*[^*]+\*|[A-Za-z]+(?:'[A-Za-z]+)?|[,:]/g) || [];
+        const tokens = [];
+        const inlineBreakAfter = new Set();
+        for (const tk of rawTokens) {
+          if (tk === "," || tk === ":") {
+            if (tokens.length > 0) inlineBreakAfter.add(tokens.length - 1);
+          } else if (tk.startsWith("*") && tk.endsWith("*")) {
+            const inner = tk.slice(1, -1).match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || [];
+            inner.forEach(w => tokens.push({ text: w, starEmph: true, isCaps: false }));
+          } else {
+            const isCaps = tk.length >= 2 && tk === tk.toUpperCase();
+            tokens.push({ text: tk, starEmph: false, isCaps });
+          }
+        }
+        if (tokens.length) {
+          clauses.push({
+            tokens,
+            inlineBreakAfter,
+            punct: endPunct,
+            phraseType,
+            boundaryTone,
+            regShift,
+            declSt,
+            preBound,
+            energyDb,
+          });
+        }
+      });
+    });
+    return clauses;
+  }
+
+  function generateVoxtraml(opts) {
+    const clauses = parseProsodicClauses(opts.text);
+    if (!clauses.length) throw new Error("Please enter an English paragraph.");
+
+    const prof = DELIVERY_PROFILES[opts.delivery] || DELIVERY_PROFILES.neutral;
+    const xsdDelivery = XSD_DELIVERIES.has(opts.delivery) ? opts.delivery : "warm";
+    const voiceId = opts.voiceId || "en-US-AndrewNeural";
+    const vmeta = VOICE_META[voiceId] || { gender: "male", pitch: 118, register: "low" };
+    const rateScale = (168 / Math.max(80, Math.min(260, opts.wpm || 168))) / prof.rate;
+    const baseF0 = Math.max(65, Math.min(400, (opts.pitchHz || vmeta.pitch) * prof.pitch));
+
+    const items = [];
+    let tMs = 0;
+    let phraseCount = 0, wordCount = 0, sylCount = 0, phCount = 0;
+
+    // Gentle leading silence/breath
+    const leadMs = Math.max(90, Math.round(110 * rateScale));
+    items.push({ kind: "pause", startMs: tMs, endMs: tMs + leadMs, breakIndex: "2", strength: "weak" });
+    tMs += leadMs;
+
+    clauses.forEach((cl, cIdx) => {
+      phraseCount++;
+      const isSentEnd = /[.!?]/.test(cl.punct);
+      const breakAfter = isSentEnd ? "4" : (cl.punct ? "3" : "2");
+      const pStart = tMs;
+      const phraseWords = [];
+      const inlineBreaks = {};
+
+      // Check for contrastive focus (*word* or ALL CAPS)
+      let focusIdx = -1;
+      cl.tokens.forEach((tk, idx) => { if (tk.starEmph || tk.isCaps) focusIdx = idx; });
+
+      cl.tokens.forEach((tk, wIdx) => {
+        wordCount++;
+        const wRaw = tk.text;
+        const ipa = g2p(wRaw);
+        const toks = tokenizeIpa(ipa);
+        const sylsRaw = syllabify(toks, wRaw);
+        const isFunc = FUNCTION_WORDS.has(wRaw.toLowerCase());
+        const isFocus = tk.starEmph || tk.isCaps;
+        const isPostFocal = focusIdx >= 0 && wIdx > focusIdx && !isFocus;
+        const isLastWord = wIdx === cl.tokens.length - 1;
+        const isBeforeInlineBreak = cl.inlineBreakAfter.has(wIdx);
+
+        let wEmph = 0.68, emphLevel = "moderate", prom = "secondary", wPitchOff = 0.0, wDurScale = 1.0, wGainDb = 0.0, wAccent = "H*";
+        if (isFocus) {
+          wEmph = 0.95; emphLevel = "strong"; prom = "contrastive"; wPitchOff = 2.6; wDurScale = 1.18; wGainDb = 2.4; wAccent = "L+H*";
+        } else if (isPostFocal) {
+          wEmph = isFunc ? 0.32 : 0.50; emphLevel = "reduced"; prom = "none"; wPitchOff = -0.6; wDurScale = 0.95; wGainDb = -1.2; wAccent = "none";
+        } else if (cl.phraseType === "exclamation" && isLastWord) {
+          wEmph = 0.88; emphLevel = "strong"; prom = "primary"; wPitchOff = 1.8; wDurScale = 1.12; wGainDb = 1.8; wAccent = "L+H*";
+        } else if (!isFunc) {
+          wEmph = isLastWord ? 0.78 : 0.70;
+          emphLevel = isLastWord ? "moderate" : "moderate";
+          prom = isLastWord ? "primary" : "secondary";
+          wPitchOff = isLastWord ? 0.5 : 0.3;
+          wAccent = isLastWord ? "H*" : "!H*";
+        } else {
+          wEmph = 0.38; emphLevel = "reduced"; prom = "none"; wPitchOff = -0.3; wDurScale = 0.88; wGainDb = -1.0; wAccent = "none";
+        }
+
+        const wStart = tMs;
+        const sylSpans = [];
+        sylsRaw.forEach((sr, sIdx) => {
+          sylCount++;
+          const syllabic = sylsRaw.length === 1 ? "single" : (sIdx === 0 ? "begin" : (sIdx === sylsRaw.length - 1 ? "end" : "middle"));
+          const sEmph = Math.min(1, Math.max(0.2, wEmph + (sr.stress === 1 ? 0.10 : (sr.stress === 0 ? -0.10 : 0))));
+          const isFinalSyl = isLastWord && sIdx === sylsRaw.length - 1;
+          let pAccent = "none";
+          if (isFinalSyl) pAccent = cl.boundaryTone;
+          else if (sr.stress === 1 && isFocus) pAccent = "L+H*";
+          else if (sr.stress === 1 && !isFunc && !isPostFocal) pAccent = wAccent;
+
+          const sStart = tMs;
+          const phSpans = [];
+          sr.phs.forEach(ph => {
+            phCount++;
+            const info = PHONEME_INFO[ph] || ["E","C",true,true,false,false,75,0.35];
+            let dur = info[6] * 0.86 * rateScale * wDurScale;
+            if (sr.stress === 1) dur *= 1.15;
+            else if (sr.stress === 0 && isFunc) dur *= 0.82;
+            if ((isFinalSyl || (isBeforeInlineBreak && sIdx === sylsRaw.length - 1)) && info[2]) dur *= cl.preBound;
+            const durMs = Math.max(30, Math.round(dur));
+            const vis = opts.visemeSet === "preston-blair-9" ? info[1] : info[0];
+            const weight = +(Math.min(1, Math.max(0.35, 0.65 + sEmph * 0.32))).toFixed(2);
+            const atk = Math.min(Math.floor(durMs / 3), info[2] ? 22 : 12);
+            const rel = Math.min(Math.floor(durMs / 3), info[2] ? 30 : 14);
+            phSpans.push({
+              ipa: ph, startMs: tMs, endMs: tMs + durMs, viseme: vis, weight,
+              attackMs: atk, releaseMs: rel, seal: info[5], voiced: info[3], nasal: info[4], jaw: info[7], isVowel: info[2]
+            });
+            tMs += durMs;
+          });
+          sylSpans.push({
+            text: sr.text, syllabic, startMs: sStart, endMs: tMs, stress: sr.stress,
+            emphasis: +sEmph.toFixed(2), pitchAccent: pAccent,
+            pitchOffsetSt: +(sr.stress === 1 ? wPitchOff : 0).toFixed(2),
+            durationScale: +wDurScale.toFixed(2),
+            gainDb: +wGainDb.toFixed(2),
+            phonemes: phSpans
+          });
+        });
+
+        phraseWords.push({
+          text: wRaw, startMs: wStart, endMs: tMs,
+          emphasis: +wEmph.toFixed(2), emphasisLevel: emphLevel, prominence: prom,
+          pitchAccent: wAccent, pitchOffsetSt: +wPitchOff.toFixed(2),
+          durationScale: +wDurScale.toFixed(2), gainDb: +wGainDb.toFixed(2),
+          syllables: sylSpans
+        });
+
+        if (isBeforeInlineBreak && !isLastWord) {
+          const bDur = Math.max(120, Math.round(165 * rateScale));
+          inlineBreaks[wIdx] = [tMs, tMs + bDur];
+          tMs += bDur;
+        }
+      });
+
+      items.push({
+        kind: "phrase", id: "p" + phraseCount, startMs: pStart, endMs: tMs,
+        delivery: xsdDelivery, phraseType: cl.phraseType, boundaryTone: cl.boundaryTone,
+        regShift: cl.regShift, declSt: cl.declSt, preBound: cl.preBound, energyDb: cl.energyDb,
+        breakAfter, words: phraseWords, inlineBreaks
+      });
+
+      if (cIdx < clauses.length - 1) {
+        const pDur = isSentEnd ? Math.round(380 * rateScale) : Math.round(210 * rateScale);
+        items.push({
+          kind: "pause", startMs: tMs, endMs: tMs + pDur,
+          breakIndex: isSentEnd ? "4" : "3",
+          strength: isSentEnd ? "strong" : "medium"
+        });
+        tMs += pDur;
+      }
+    });
+
+    const tailMs = Math.max(90, Math.round(110 * rateScale));
+    items.push({ kind: "pause", startMs: tMs, endMs: tMs + tailMs, breakIndex: "2", strength: "weak" });
+    tMs += tailMs;
+
+    // Generate smooth 10 ms ToBI curves
+    const stepMs = 10;
+    const nSamples = Math.max(2, Math.floor(tMs / stepMs) + 1);
+    const f0Arr = new Array(nSamples).fill(0);
+    const rmsArr = new Array(nSamples).fill(0.02);
+    const jawArr = new Array(nSamples).fill(0.05);
+    const brArr  = new Array(nSamples).fill(prof.breathiness);
+
+    items.forEach(it => {
+      if (it.kind !== "phrase") return;
+      const pDur = Math.max(1, it.endMs - it.startMs);
+      it.words.forEach(w => {
+        w.syllables.forEach(s => {
+          s.phonemes.forEach(ph => {
+            const i0 = Math.max(0, Math.floor(ph.startMs / stepMs));
+            const i1 = Math.min(nSamples - 1, Math.floor(ph.endMs / stepMs));
+            for (let i = i0; i <= i1; i++) {
+              const t = i * stepMs;
+              const u = (t - it.startMs) / pDur;
+              const su = (t - ph.startMs) / Math.max(1, ph.endMs - ph.startMs);
+              const env = Math.sin(Math.PI * Math.min(1, Math.max(0, su)));
+              // ToBI declination + phrase register + word accent + boundary tone
+              let st = it.regShift + it.declSt * u + w.pitchOffsetSt * (0.4 + 0.6 * env);
+              if (it.boundaryTone === "H-H%" && u > 0.72) st += 4.5 * ((u - 0.72) / 0.28);
+              else if (it.boundaryTone === "L-H%" && u > 0.78) st += 2.2 * ((u - 0.78) / 0.22);
+              else if (it.boundaryTone === "L-L%" && u > 0.80) st -= 2.4 * ((u - 0.80) / 0.20);
+              const hz = baseF0 * Math.pow(2, st / 12);
+              f0Arr[i] = ph.voiced ? +Math.max(55, Math.min(500, hz)).toFixed(1) : 0;
+              const gainLin = Math.pow(10, (it.energyDb + w.gainDb) / 20);
+              const r = (ph.isVowel ? 0.82 : (ph.voiced ? 0.48 : 0.26)) * prof.rms * (0.55 + 0.45 * env) * gainLin;
+              rmsArr[i] = +Math.min(1, Math.max(0.02, r)).toFixed(3);
+              jawArr[i] = +Math.min(1, Math.max(0, ph.jaw * (0.5 + 0.5 * env))).toFixed(3);
+              brArr[i]  = +Math.min(1, Math.max(0.05, prof.breathiness + (ph.voiced ? 0 : 0.25))).toFixed(3);
+            }
+          });
+        });
+      });
+    });
+
+    const rigMode = (opts.facialRig || "all").toLowerCase();
+    const emitJaliFacs = (rigMode === "all" || rigMode === "jali-facs");
+    const emitArkit = (opts.visemeSet === "arkit-52") && (rigMode === "all" || rigMode === "arkit-52");
+    const jf = emitJaliFacs ? buildJaliFacsCurvesJS(items, rmsArr, f0Arr, stepMs, nSamples, opts.jaliStyle || "conversational") : null;
+    const arkitCurves = emitArkit ? buildArkitCurves(items, jawArr, rmsArr, stepMs, nSamples) : null;
+
+    const spkId = sanitizeId(opts.speaker || "narrator");
+    const docMode = (opts.mode === "prescriptive" || opts.mode === "hybrid") ? opts.mode : "prescriptive";
+    const f0Min = Math.max(55, Math.round(baseF0 * 0.65));
+    const f0Max = Math.min(500, Math.round(baseF0 * 1.85));
+
+    const lines = [];
+    lines.push('<?xml version="1.0" encoding="UTF-8"?>');
+    lines.push('<voxtraml xmlns="' + NS + '" version="1.0" mode="' + docMode + '">');
+    lines.push('  <head>');
+    lines.push('    <title>' + escXml(opts.title || "VoxtraML American English Speech") + '</title>');
+    lines.push('    <creator>text-to-voxtraml.html (VoxtraML 1.0 Studio)</creator>');
+    lines.push('    <timing fps="30" curve-step-ms="' + stepMs + '" timebase="ms"/>');
+    lines.push('    <phoneme-set name="ipa" version="2020"/>');
+    lines.push('    <viseme-set name="' + escXml(opts.visemeSet || "arkit-52") + '"/>');
+    lines.push('  </head>');
+    lines.push('  <speakers>');
+    lines.push('    <speaker id="' + spkId + '" name="' + escXml(opts.speaker || "Narrator") + '" role="speech" lang="en-US" accent="en-US" base-f0-hz="' + baseF0.toFixed(1) + '" pitch-range-hz="' + f0Min + '-' + f0Max + '">');
+    lines.push('      <voice-profile gender="' + vmeta.gender + '" age-group="adult" pitch-register="' + vmeta.register + '" vocal-tract-scale="1.0" breathiness="' + prof.breathiness.toFixed(2) + '" roughness="0.08" brightness="0.05" voice-id="' + escXml(voiceId) + '" engine-hint="neural"/>');
+    lines.push('    </speaker>');
+    lines.push('  </speakers>');
+    lines.push('  <track id="t1" speaker="' + spkId + '" role="speech" lang="en-US" accent="en-US">');
+
+    items.forEach(it => {
+      if (it.kind === "pause") {
+        lines.push('    <break start-ms="' + it.startMs + '" end-ms="' + it.endMs + '" duration-ms="' + (it.endMs - it.startMs) + '" break-index="' + it.breakIndex + '" strength="' + it.strength + '" type="silence" mouth="relaxed" breath="false"/>');
+      } else if (it.kind === "phrase") {
+        lines.push('    <phrase id="' + it.id + '" start-ms="' + it.startMs + '" end-ms="' + it.endMs + '" delivery="' + it.delivery + '" phrase-type="' + it.phraseType + '" boundary-tone="' + it.boundaryTone + '" pitch-register-shift-st="' + it.regShift.toFixed(2) + '" declination-st="' + it.declSt.toFixed(2) + '" pre-boundary-lengthening="' + it.preBound.toFixed(2) + '" energy-db="' + it.energyDb.toFixed(2) + '" break-after="' + it.breakAfter + '">');
+        it.words.forEach((w, wIdx) => {
+          lines.push('      <word text="' + escXml(w.text) + '" start-ms="' + w.startMs + '" end-ms="' + w.endMs + '" emphasis="' + w.emphasis.toFixed(2) + '" emphasis-level="' + w.emphasisLevel + '" prominence="' + w.prominence + '" pitch-accent="' + w.pitchAccent + '" pitch-offset-st="' + w.pitchOffsetSt.toFixed(2) + '" duration-scale="' + w.durationScale.toFixed(2) + '" gain-db="' + w.gainDb.toFixed(2) + '">');
+          w.syllables.forEach(s => {
+            lines.push('        <syllable text="' + escXml(s.text) + '" syllabic="' + s.syllabic + '" start-ms="' + s.startMs + '" end-ms="' + s.endMs + '" stress="' + s.stress + '" emphasis="' + s.emphasis.toFixed(2) + '" pitch-accent="' + s.pitchAccent + '" pitch-offset-st="' + s.pitchOffsetSt.toFixed(2) + '" duration-scale="' + s.durationScale.toFixed(2) + '" gain-db="' + s.gainDb.toFixed(2) + '" sung="false">');
+            s.phonemes.forEach(ph => {
+              lines.push('          <phoneme ipa="' + escXml(ph.ipa) + '" start-ms="' + ph.startMs + '" end-ms="' + ph.endMs + '" viseme="' + ph.viseme + '" weight="' + ph.weight.toFixed(2) + '" attack-ms="' + ph.attackMs + '" release-ms="' + ph.releaseMs + '" seal="' + (ph.seal ? "true" : "false") + '" voiced="' + (ph.voiced ? "true" : "false") + '" nasal="' + (ph.nasal ? "true" : "false") + '"/>');
+            });
+            lines.push('        </syllable>');
+          });
+          lines.push('      </word>');
+          if (it.inlineBreaks && it.inlineBreaks[wIdx]) {
+            const [bs, be] = it.inlineBreaks[wIdx];
+            lines.push('      <break start-ms="' + bs + '" end-ms="' + be + '" duration-ms="' + (be - bs) + '" break-index="2" strength="weak" type="silence" mouth="relaxed" breath="false"/>');
+          }
+        });
+        lines.push('    </phrase>');
+      }
+    });
+
+    lines.push('    <curves start-ms="0" step-ms="' + stepMs + '">');
+    lines.push('      <curve name="f0" unit="hz" interpolation="linear">' + f0Arr.map(v => v.toFixed(1)).join(" ") + '</curve>');
+    lines.push('      <curve name="rms" unit="norm" interpolation="linear">' + rmsArr.map(v => v.toFixed(3)).join(" ") + '</curve>');
+    lines.push('      <curve name="jaw" unit="norm" interpolation="linear">' + jawArr.map(v => v.toFixed(3)).join(" ") + '</curve>');
+    lines.push('      <curve name="breathiness" unit="norm" interpolation="linear">' + brArr.map(v => v.toFixed(3)).join(" ") + '</curve>');
+    if (jf) {
+      JALI_CURVES.forEach(k => {
+        lines.push('      <curve name="custom" custom-name="jali:' + k + '" unit="norm" interpolation="linear">' + jf.jaliCurves[k].map(v => v.toFixed(3)).join(" ") + '</curve>');
+      });
+      FACS_AUS.forEach(k => {
+        lines.push('      <curve name="custom" custom-name="facs:' + k + '" unit="norm" interpolation="linear">' + jf.facsCurves[k].map(v => v.toFixed(3)).join(" ") + '</curve>');
+      });
+    }
+    if (arkitCurves) {
+      ARKIT_MOUTH_SHAPES.forEach(k => {
+        lines.push('      <curve name="custom" custom-name="arkit:' + k + '" unit="norm" interpolation="linear">' + arkitCurves[k].map(v => v.toFixed(3)).join(" ") + '</curve>');
+      });
+    }
+    lines.push('    </curves>');
+    lines.push('  </track>');
+    lines.push('</voxtraml>');
+
+    return {
+      xml: lines.join("\n") + "\n",
+      items,
+      curves: { f0: f0Arr, rms: rmsArr, jaw: jawArr, breathiness: brArr },
+      arkitCurves,
+      jaliCurves: jf ? jf.jaliCurves : null,
+      facsCurves: jf ? jf.facsCurves : null,
+      visemeSet: opts.visemeSet || "arkit-52",
+      hasReconstruction: false,
+      stats: { totalMs: tMs, phraseCount, wordCount, sylCount, phCount, nSamples }
+    };
+  }
+
+  function facialModelFromItems(items, curves, stepMs) {
+    const phonemes = [], pauses = [], events = [], words = [];
+    items.forEach(it => {
+      if (it.kind === "phrase") {
+        it.words.forEach(w => {
+          words.push(w);
+          w.syllables.forEach(s => s.phonemes.forEach(p => phonemes.push(p)));
+        });
+      } else if (it.kind === "pause") pauses.push(it);
+      else if (it.kind === "event") events.push(it);
+    });
+    const dense = arr => arr ? (t => {
+      const pos = t / stepMs;
+      if (pos <= 0) return arr[0];
+      const i = Math.floor(pos);
+      if (i >= arr.length - 1) return arr[arr.length - 1];
+      const f = pos - i;
+      return arr[i] * (1 - f) + arr[i + 1] * f;
+    }) : null;
+    return {
+      phonemes, pauses, events, words, expressions: [], fps: 30,
+      jawAt: curves ? dense(curves.jaw) : null,
+      rmsAt: curves ? dense(curves.rms) : null
+    };
+  }
+
+  function buildArkitCurves(items, jawArr, rmsArr, stepMs, nSamples) {
+    const model = facialModelFromItems(items, { jaw: jawArr, rms: rmsArr }, stepMs);
+    const out = {};
+    ARKIT_MOUTH_SHAPES.forEach(k => out[k] = new Array(nSamples));
+    for (let i = 0; i < nSamples; i++) {
+      const w = evaluateArkit(model, i * stepMs);
+      ARKIT_MOUTH_SHAPES.forEach(k => out[k][i] = Math.round(w[k] * 1000) / 1000);
+    }
+    return out;
+  }
+
+  // ---- Embedded XML Parser & Pure-JS WORLD Vocoder (shared with voxtraml-to-wav.html) ----
+  function makeCurveSampler(curve) {
+    if (!curve) return () => 0;
+    if (curve.kind === "dense") {
+      return (tMs) => {
+        const vals = curve.values;
+        if (!vals.length) return 0;
+        const pos = (tMs - curve.startMs) / Math.max(1, curve.stepMs);
+        if (pos <= 0) return vals[0];
+        const idx = Math.floor(pos);
+        if (idx >= vals.length - 1) return vals[vals.length - 1];
+        const f = pos - idx;
+        return vals[idx] * (1 - f) + vals[idx + 1] * f;
+      };
+    }
+    return (tMs) => {
+      const pts = curve.points;
+      if (!pts.length) return 0;
+      if (tMs <= pts[0][0]) return pts[0][1];
+      if (tMs >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (tMs >= pts[i][0] && tMs <= pts[i + 1][0]) {
+          const f = (tMs - pts[i][0]) / Math.max(1e-5, pts[i + 1][0] - pts[i][0]);
+          return pts[i][1] * (1 - f) + pts[i + 1][1] * f;
+        }
+      }
+      return 0;
+    };
+  }
+
+  function timingFps(head) {
+    if (!head) return 30;
+    const t = Array.from(head.children).find(el => el.localName === "timing");
+    const f = t && t.getAttribute("fps") ? Number(t.getAttribute("fps")) : 30;
+    return f > 0 ? f : 30;
+  }
+
+  function parseVoxtramlXml(xmlStr) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xmlStr, "application/xml");
+    const errNode = doc.querySelector("parsererror");
+    if (errNode) throw new Error("XML parse error: " + errNode.textContent.slice(0, 120));
+
+    const root = doc.documentElement;
+    if (root.localName !== "voxtraml") throw new Error("Root element must be <voxtraml>");
+
+    const byLocal = (parent, name) => Array.from(parent.children).filter(el => el.localName === name);
+    const firstLocal = (parent, name) => byLocal(parent, name)[0] || null;
+
+    const head = firstLocal(root, "head");
+    const title = head && firstLocal(head, "title") ? firstLocal(head, "title").textContent.trim() : "Untitled";
+    const visSet = head && firstLocal(head, "viseme-set") ? (firstLocal(head, "viseme-set").getAttribute("name") || "arkit-52") : "arkit-52";
+    const fps = timingFps(head);
+    const timing = head ? firstLocal(head, "timing") : null;
+    const defaultStep = timing && timing.getAttribute("curve-step-ms") ? Number(timing.getAttribute("curve-step-ms")) : 10;
+
+    const spkMap = {};
+    const spksEl = firstLocal(root, "speakers");
+    if (spksEl) {
+      byLocal(spksEl, "speaker").forEach(s => {
+        spkMap[s.getAttribute("id") || "narrator"] = {
+          name: s.getAttribute("name") || "Narrator",
+          baseF0: Number(s.getAttribute("base-f0-hz") || 165)
+        };
+      });
+    }
+
+    const track = firstLocal(root, "track");
+    if (!track) throw new Error("No <track> element found.");
+    const spkId = track.getAttribute("speaker") || "narrator";
+    const spkInfo = spkMap[spkId] || { name: spkId, baseF0: 165 };
+    const trackGainDb = Number(track.getAttribute("gain-db") || 0);
+    let reconstruction = null;
+
+    const phrases = [];
+    const pauses = [];
+    const expressions = [];
+    const words = [];
+    const phonemes = [];
+    const events = [];
+    const curves = {};
+    let maxEnd = 0;
+
+    Array.from(track.children).forEach(el => {
+      const ln = el.localName;
+      if (ln === "phrase") {
+        const pStart = Number(el.getAttribute("start-ms") || 0);
+        const pEnd = Number(el.getAttribute("end-ms") || 0);
+        const delivery = el.getAttribute("delivery") || "neutral";
+        const pitchRegisterShiftSt = Number(el.getAttribute("pitch-register-shift-st") || 0);
+        const energyDb = Number(el.getAttribute("energy-db") || 0);
+        maxEnd = Math.max(maxEnd, pEnd);
+        const pWords = [];
+        const walk = (node, curWord) => {
+          Array.from(node.children).forEach(ch => {
+            if (ch.localName === "word") {
+              const wt = ch.getAttribute("text") || "";
+              const ws = Number(ch.getAttribute("start-ms") || 0);
+              const we = Number(ch.getAttribute("end-ms") || 0);
+              const pitchOffsetSt = Number(ch.getAttribute("pitch-offset-st") || 0);
+              const gainDb = Number(ch.getAttribute("gain-db") || 0);
+              pWords.push(wt);
+              words.push({ text: wt, startMs: ws, endMs: we, pitchOffsetSt, gainDb });
+              walk(ch, wt);
+            } else if (ch.localName === "syllable") {
+              walk(ch, curWord);
+            } else if (ch.localName === "phoneme") {
+              const ps = Number(ch.getAttribute("start-ms") || 0);
+              const pe = Number(ch.getAttribute("end-ms") || 0);
+              const ipa = ch.getAttribute("ipa") || "ə";
+              const vis = ch.getAttribute("viseme") || (visSet === "preston-blair-9" ? "X" : "sil");
+              const voiced = ch.getAttribute("voiced") !== "false";
+              const seal = ch.getAttribute("seal") === "true";
+              const weight = Number(ch.getAttribute("weight") || 0.85);
+              maxEnd = Math.max(maxEnd, pe);
+              phonemes.push({ ipa, viseme: vis, startMs: ps, endMs: pe, voiced, seal, weight, delivery, word: curWord,
+                attackMs: Number(ch.getAttribute("attack-ms") || 0), releaseMs: Number(ch.getAttribute("release-ms") || 0) });
+            }
+          });
+        };
+        walk(el, "");
+        phrases.push({ startMs: pStart, endMs: pEnd, delivery, pitchRegisterShiftSt, energyDb, text: pWords.join(" ") });
+      } else if (ln === "pause" || ln === "break") {
+        maxEnd = Math.max(maxEnd, Number(el.getAttribute("end-ms") || 0));
+        pauses.push({ startMs: Number(el.getAttribute("start-ms") || 0), endMs: Number(el.getAttribute("end-ms") || 0), mouth: el.getAttribute("mouth") || "relaxed" });
+      } else if (ln === "event") {
+        const es = Number(el.getAttribute("start-ms") || 0);
+        const ee = Number(el.getAttribute("end-ms") || 0);
+        maxEnd = Math.max(maxEnd, ee);
+        events.push({
+          mouth: el.getAttribute("mouth") || "parted",
+          type: el.getAttribute("type") || "breath",
+          startMs: es, endMs: ee,
+          intensity: Number(el.getAttribute("intensity") || 0.4),
+          audible: el.getAttribute("audible") !== "false"
+        });
+      } else if (ln === "expressions") {
+        byLocal(el, "expression").forEach(ex => expressions.push({
+          type: ex.getAttribute("type") || "custom",
+          startMs: Number(ex.getAttribute("start-ms") || 0), endMs: Number(ex.getAttribute("end-ms") || 0),
+          intensity: Number(ex.getAttribute("intensity") || 0.6),
+          attackMs: Number(ex.getAttribute("attack-ms") || 80), releaseMs: Number(ex.getAttribute("release-ms") || 120)
+        }));
+      } else if (ln === "reconstruction") {
+        const af = firstLocal(el, "acoustic-frames");
+        if (af && (af.textContent || "").trim()) {
+          reconstruction = {
+            codec: af.getAttribute("codec") || "world-mgc-bap-v1",
+            encoding: af.getAttribute("encoding") || "zlib+base64",
+            hopMs: Number(af.getAttribute("hop-ms") || 5),
+            frameCount: Number(af.getAttribute("frame-count") || 0),
+            sampleRate: Number(af.getAttribute("sample-rate") || 24000),
+            fftSize: Number(af.getAttribute("fft-size") || 1024),
+            mgcOrder: Number(af.getAttribute("mgc-order") || 36),
+            bapOrder: Number(af.getAttribute("bap-order") || 3),
+            payload: (af.textContent || "").replace(/\s+/g, "")
+          };
+          if (reconstruction.frameCount > 0) {
+            maxEnd = Math.max(maxEnd, Math.round(reconstruction.frameCount * reconstruction.hopMs));
+          }
+        }
+      } else if (ln === "curves") {
+        const cStart = Number(el.getAttribute("start-ms") || 0);
+        const cStep = Number(el.getAttribute("step-ms") || defaultStep);
+        Array.from(el.children).forEach(cel => {
+          let cname = cel.getAttribute("name") || "";
+          if (cname === "custom" && cel.getAttribute("custom-name")) cname = cel.getAttribute("custom-name");
+          if (cel.localName === "curve") {
+            const vals = (cel.textContent || "").trim().split(/\s+/).filter(Boolean).map(Number);
+            curves[cname] = { kind: "dense", startMs: cStart, stepMs: cStep, values: vals };
+            maxEnd = Math.max(maxEnd, cStart + vals.length * cStep);
+          } else if (cel.localName === "keyframe-curve") {
+            const pts = byLocal(cel, "kf").map(kf => [Number(kf.getAttribute("time-ms") || 0), Number(kf.getAttribute("value") || 0)]);
+            pts.sort((a, b) => a[0] - b[0]);
+            curves[cname] = { kind: "keyframe", points: pts };
+            if (pts.length) maxEnd = Math.max(maxEnd, pts[pts.length - 1][0]);
+          }
+        });
+      }
+    });
+
+    return {
+      title, mode: root.getAttribute("mode") || "prescriptive", visSet, fps,
+      pauses, expressions, trackGainDb, reconstruction,
+      speakerName: spkInfo.name, baseF0: spkInfo.baseF0,
+      totalMs: Math.max(maxEnd, 500),
+      phrases, words, phonemes, events, curves
+    };
+  }
+
+  // =====================================================================
+  // Pure-JS Offline WORLD Speech Reconstruction Engine (world-mgc-bap-v1)
+  // Exact WORLD DecodeSpectralEnvelope (3.6e-14) & DecodeAperiodicity (1.15e-13)
+  // + minimum-phase pulse-synchronous periodic/aperiodic vocoder.
+  // =====================================================================
+  function base64ToUint8Array(b64) {
+    const bin = atob(b64);
+    const len = bin.length;
+    const out = new Uint8Array(len);
+    for (let i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function decompressZlibBytes(u8) {
+    if (typeof DecompressionStream === "undefined") {
+      throw new Error("Browser does not support DecompressionStream('deflate') required for zlib+base64.");
+    }
+    const ds = new DecompressionStream("deflate");
+    const writer = ds.writable.getWriter();
+    writer.write(u8);
+    writer.close();
+    const chunks = [];
+    const reader = ds.readable.getReader();
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value) chunks.push(value);
+    }
+    let total = 0;
+    for (const c of chunks) total += c.byteLength;
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for (const c of chunks) { out.set(c, pos); pos += c.byteLength; }
+    return out;
+  }
+
+  function halfToFloat(h) {
+    const s = (h & 0x8000) >> 15;
+    const e = (h & 0x7c00) >> 10;
+    const f = h & 0x03ff;
+    if (e === 0) return (s ? -1 : 1) * Math.pow(2, -14) * (f / 1024);
+    if (e === 31) return f ? NaN : (s ? -Infinity : Infinity);
+    return (s ? -1 : 1) * Math.pow(2, e - 15) * (1 + f / 1024);
+  }
+
+  function makeRadix2FFT(N) {
+    const rev = new Int32Array(N);
+    const logN = Math.round(Math.log2(N));
+    for (let i = 0; i < N; i++) {
+      let x = i, r = 0;
+      for (let j = 0; j < logN; j++) { r = (r << 1) | (x & 1); x >>= 1; }
+      rev[i] = r;
+    }
+    const cosT = new Float64Array(N >> 1);
+    const sinT = new Float64Array(N >> 1);
+    for (let i = 0; i < (N >> 1); i++) {
+      const a = -2 * Math.PI * i / N;
+      cosT[i] = Math.cos(a);
+      sinT[i] = Math.sin(a);
+    }
+    return function fft(re, im, inverse) {
+      for (let i = 0; i < N; i++) {
+        const j = rev[i];
+        if (i < j) {
+          let tr = re[i]; re[i] = re[j]; re[j] = tr;
+          let ti = im[i]; im[i] = im[j]; im[j] = ti;
+        }
+      }
+      const sign = inverse ? -1 : 1;
+      for (let len = 2; len <= N; len <<= 1) {
+        const half = len >> 1;
+        const step = N / len;
+        for (let i = 0; i < N; i += len) {
+          for (let j = 0; j < half; j++) {
+            const wr = cosT[j * step];
+            const wi = sign * sinT[j * step];
+            const uR = re[i + j], uI = im[i + j];
+            const vR = re[i + j + half] * wr - im[i + j + half] * wi;
+            const vI = re[i + j + half] * wi + im[i + j + half] * wr;
+            re[i + j] = uR + vR; im[i + j] = uI + vI;
+            re[i + j + half] = uR - vR; im[i + j + half] = uI - vI;
+          }
+        }
+      }
+      if (inverse) {
+        const invN = 1 / N;
+        for (let i = 0; i < N; i++) { re[i] *= invN; im[i] *= invN; }
+      }
+    };
+  }
+
+  async function synthesizeWorldReconstruction(data) {
+    const rec = data.reconstruction;
+    if (!rec) throw new Error("No <reconstruction><acoustic-frames> block found.");
+    if (rec.codec !== "world-mgc-bap-v1") throw new Error("Unsupported reconstruction codec: " + rec.codec);
+
+    let raw = base64ToUint8Array(rec.payload);
+    if (rec.encoding === "zlib+base64") {
+      raw = await decompressZlibBytes(raw);
+    }
+
+    const T = rec.frameCount;
+    const sr = rec.sampleRate;
+    const fftSize = rec.fftSize;
+    const mOrd = rec.mgcOrder;
+    const bOrd = rec.bapOrder;
+    const hopMs = rec.hopMs;
+
+    const expectedLen = T * 4 + T * mOrd * 2 + T * bOrd * 2;
+    if (raw.byteLength < expectedLen) {
+      throw new Error("Truncated acoustic-frames payload (" + raw.byteLength + " < " + expectedLen + " bytes).");
+    }
+
+    const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+    let off = 0;
+    const f0 = new Float64Array(T);
+    for (let i = 0; i < T; i++, off += 4) f0[i] = dv.getFloat32(off, true);
+    const codedSp = new Float64Array(T * mOrd);
+    for (let i = 0; i < T * mOrd; i++, off += 2) codedSp[i] = halfToFloat(dv.getUint16(off, true));
+    const codedAp = new Float64Array(T * bOrd);
+    for (let i = 0; i < T * bOrd; i++, off += 2) codedAp[i] = halfToFloat(dv.getUint16(off, true));
+
+    // Honor <phrase> and <word> prosody edits (pitch-register-shift-st, energy-db, pitch-offset-st, gain-db)
+    const gainFrames = new Float64Array(T);
+    gainFrames.fill(1.0);
+    let hasGainEdit = false;
+    for (const ph of data.phrases) {
+      if (Math.abs(ph.pitchRegisterShiftSt || 0) > 0.01) {
+        const i0 = Math.max(0, Math.floor(ph.startMs / hopMs));
+        const i1 = Math.min(T, Math.floor(ph.endMs / hopMs));
+        const mult = Math.pow(2, ph.pitchRegisterShiftSt / 12);
+        for (let i = i0; i < i1; i++) if (f0[i] > 40.0) f0[i] *= mult;
+      }
+      if (Math.abs(ph.energyDb || 0) > 0.05) {
+        const i0 = Math.max(0, Math.floor(ph.startMs / hopMs));
+        const i1 = Math.min(T, Math.floor(ph.endMs / hopMs));
+        const g = Math.pow(10, ph.energyDb / 20);
+        for (let i = i0; i < i1; i++) gainFrames[i] *= g;
+        hasGainEdit = true;
+      }
+    }
+    for (const w of data.words) {
+      const i0 = Math.max(0, Math.floor(w.startMs / hopMs));
+      const i1 = Math.min(T, Math.floor(w.endMs / hopMs));
+      if (i1 <= i0) continue;
+      if (Math.abs(w.pitchOffsetSt || 0) > 0.01) {
+        const mult = Math.pow(2, w.pitchOffsetSt / 12);
+        for (let i = i0; i < i1; i++) if (f0[i] > 40.0) f0[i] *= mult;
+      }
+      if (Math.abs(w.gainDb || 0) > 0.05) {
+        const g = Math.pow(10, w.gainDb / 20);
+        for (let i = i0; i < i1; i++) gainFrames[i] *= g;
+        hasGainEdit = true;
+      }
+    }
+
+    // 1. Decode spectral envelope (exact WORLD DecodeSpectralEnvelope)
+    const M = fftSize >> 1;
+    const nBins = M + 1;
+    const melMin = Math.log(1 + 40.0 / 700.0);
+    const melMax = Math.log(1 + (sr / 2) / 700.0);
+    const fGrid = new Float64Array(M);
+    for (let i = 0; i < M; i++) fGrid[i] = 700.0 * (Math.exp(melMin + (melMax - melMin) * (i / M)) - 1.0);
+
+    const binIdx = new Int32Array(nBins);
+    const binFrac = new Float64Array(nBins);
+    let gPtr = 0;
+    for (let b = 0; b < nBins; b++) {
+      const f = b * sr / fftSize;
+      if (f <= fGrid[0]) { binIdx[b] = 0; binFrac[b] = 0; }
+      else if (f >= fGrid[M - 1]) { binIdx[b] = M - 2; binFrac[b] = 1; }
+      else {
+        while (gPtr < M - 2 && fGrid[gPtr + 1] < f) gPtr++;
+        binIdx[b] = gPtr;
+        binFrac[b] = (f - fGrid[gPtr]) / (fGrid[gPtr + 1] - fGrid[gPtr]);
+      }
+    }
+
+    const C = new Float64Array(mOrd * nBins);
+    for (let k = 0; k < mOrd; k++) {
+      const sc = k === 0 ? 1.0 : Math.SQRT2;
+      const vals = new Float64Array(M);
+      for (let i = 0; i < M; i++) vals[i] = sc * Math.cos(Math.PI * k * (i + 0.5) / M);
+      const row = k * nBins;
+      for (let b = 0; b < nBins; b++) {
+        const idx = binIdx[b];
+        C[row + b] = vals[idx] + binFrac[b] * (vals[idx + 1] - vals[idx]);
+      }
+    }
+
+    const sp = new Float64Array(T * nBins);
+    for (let t = 0; t < T; t++) {
+      const spOff = t * nBins;
+      const cOff = t * mOrd;
+      for (let b = 0; b < nBins; b++) {
+        let s = 0;
+        for (let k = 0; k < mOrd; k++) s += codedSp[cOff + k] * C[k * nBins + b];
+        sp[spOff + b] = Math.max(1e-16, Math.exp(s));
+      }
+    }
+
+    // 2. Decode aperiodicity (exact WORLD DecodeAperiodicity)
+    const bandF = new Float64Array(bOrd + 2);
+    bandF[0] = 0;
+    for (let k = 0; k < bOrd; k++) bandF[k + 1] = (k + 1) * 3000.0;
+    bandF[bOrd + 1] = sr / 2;
+
+    const ap = new Float64Array(T * nBins);
+    const bandDb = new Float64Array(bOrd + 2);
+    bandDb[0] = -60.0;
+    bandDb[bOrd + 1] = 0.0;
+    for (let t = 0; t < T; t++) {
+      for (let k = 0; k < bOrd; k++) bandDb[k + 1] = codedAp[t * bOrd + k];
+      const apOff = t * nBins;
+      let seg = 0;
+      for (let b = 0; b < nBins; b++) {
+        const f = b * sr / fftSize;
+        while (seg < bOrd && f > bandF[seg + 1]) seg++;
+        const u = (f - bandF[seg]) / Math.max(1e-9, bandF[seg + 1] - bandF[seg]);
+        const db = bandDb[seg] + u * (bandDb[seg + 1] - bandDb[seg]);
+        ap[apOff + b] = Math.min(1.0, Math.max(0.0, Math.pow(10, db / 20)));
+      }
+    }
+
+    // 3. Pulse locations (WORLD GetTimeBase)
+    const yLen = Math.floor((T - 1) * hopMs / 1000 * sr) + 1;
+    const pulses = [];
+    let phase = 0;
+    let prevWrap = -1;
+    const defaultF0 = 500.0;
+    for (let i = 0; i < yLen; i++) {
+      const fIdx = (i * 1000.0 / sr) / hopMs;
+      const f0i0 = Math.min(T - 1, Math.floor(fIdx));
+      const f0i1 = Math.min(T - 1, f0i0 + 1);
+      const alpha = fIdx - f0i0;
+      const v0 = f0[f0i0] > 40.0;
+      const v1 = f0[f0i1] > 40.0;
+      const vuv = (v0 && v1) ? 1 : ((alpha < 0.5 ? v0 : v1) ? 1 : 0);
+      let curF0;
+      if (v0 && v1) curF0 = f0[f0i0] + alpha * (f0[f0i1] - f0[f0i0]);
+      else if (vuv) curF0 = v0 ? f0[f0i0] : f0[f0i1];
+      else curF0 = defaultF0;
+      const dPhase = 2 * Math.PI * curF0 / sr;
+      phase += dPhase;
+      const wrapCount = Math.floor(phase / (2 * Math.PI));
+      if (wrapCount > prevWrap) {
+        const excess = phase - wrapCount * 2 * Math.PI;
+        const pos = i - excess / dPhase;
+        pulses.push({ pos: Math.max(0, pos), L: sr / curF0, vuv });
+        prevWrap = wrapCount;
+      }
+    }
+
+    // Deterministic Box-Muller PRNG for reproducible browser synthesis
+    let seed = 123456789;
+    function randn() {
+      seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+      const u1 = ((seed >>> 0) + 1) / 4294967297;
+      seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+      const u2 = ((seed >>> 0) + 1) / 4294967297;
+      return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    }
+
+    // 4. Minimum-phase periodic + aperiodic pulse-synchronous synthesis
+    const fft = makeRadix2FFT(fftSize);
+    const y = new Float64Array(yLen);
+    const re = new Float64Array(fftSize);
+    const im = new Float64Array(fftSize);
+    const hRe = new Float64Array(nBins);
+    const hIm = new Float64Array(nBins);
+    const spFrame = new Float64Array(nBins);
+    const apFrame = new Float64Array(nBins);
+    const halfN = fftSize >> 1;
+
+    for (let p = 0; p < pulses.length; p++) {
+      const { pos, L, vuv } = pulses[p];
+      const baseIdx = Math.floor(pos);
+      const frac = pos - baseIdx;
+      const fIdx = (pos * 1000.0 / sr) / hopMs;
+      const i0 = Math.max(0, Math.min(T - 1, Math.floor(fIdx)));
+      const i1 = Math.min(T - 1, i0 + 1);
+      const a = fIdx - i0;
+      const off0 = i0 * nBins, off1 = i1 * nBins;
+
+      for (let b = 0; b < nBins; b++) {
+        spFrame[b] = sp[off0 + b] + a * (sp[off1 + b] - sp[off0 + b]);
+        apFrame[b] = ap[off0 + b] + a * (ap[off1 + b] - ap[off0 + b]);
+      }
+
+      // Minimum-phase complex spectrum H_min via real cepstrum
+      for (let b = 0; b < nBins; b++) re[b] = 0.5 * Math.log(Math.max(1e-16, spFrame[b]));
+      for (let b = 1; b < halfN; b++) re[fftSize - b] = re[b];
+      im.fill(0);
+      fft(re, im, true);
+      for (let b = 1; b < halfN; b++) re[b] *= 2;
+      for (let b = halfN + 1; b < fftSize; b++) re[b] = 0;
+      im.fill(0);
+      fft(re, im, false);
+      for (let b = 0; b < nBins; b++) {
+        const mag = Math.exp(re[b]);
+        hRe[b] = mag * Math.cos(im[b]);
+        hIm[b] = mag * Math.sin(im[b]);
+      }
+
+      // Voiced periodic response with fractional-sample delay
+      if (vuv) {
+        const sc = Math.sqrt(L);
+        const phaseStep = -2 * Math.PI * frac / fftSize;
+        re[0] = 0; im[0] = 0;
+        for (let b = 1; b < halfN; b++) {
+          const pGain = sc * Math.sqrt(Math.max(0, 1 - apFrame[b] * apFrame[b]));
+          const c = Math.cos(phaseStep * b), s = Math.sin(phaseStep * b);
+          const hr = hRe[b] * pGain, hi = hIm[b] * pGain;
+          re[b] = hr * c - hi * s;
+          im[b] = hr * s + hi * c;
+          re[fftSize - b] = re[b];
+          im[fftSize - b] = -im[b];
+        }
+        const nyqG = sc * Math.sqrt(Math.max(0, 1 - apFrame[halfN] * apFrame[halfN]));
+        re[halfN] = hRe[halfN] * nyqG * Math.cos(phaseStep * halfN);
+        im[halfN] = 0;
+        fft(re, im, true);
+        for (let n = 0; n < halfN; n++) {
+          const idx = baseIdx + n;
+          if (idx >= 0 && idx < yLen) y[idx] += re[n];
+        }
+        for (let n = halfN; n < fftSize; n++) {
+          const idx = baseIdx + n - fftSize;
+          if (idx >= 0 && idx < yLen) y[idx] += re[n];
+        }
+      }
+
+      // Aperiodic noise response
+      const noiseLen = Math.max(1, Math.min(halfN, Math.round(L)));
+      re.fill(0); im.fill(0);
+      let mean = 0, sumSq = 0;
+      for (let n = 0; n < noiseLen; n++) { const v = randn(); re[n] = v; mean += v; }
+      mean /= noiseLen;
+      for (let n = 0; n < noiseLen; n++) { re[n] -= mean; sumSq += re[n] * re[n]; }
+      const nScale = Math.sqrt(noiseLen / Math.max(1e-12, sumSq));
+      for (let n = 0; n < noiseLen; n++) re[n] *= nScale;
+      fft(re, im, false);
+      re[0] = 0; im[0] = 0;
+      for (let b = 1; b < halfN; b++) {
+        const aGain = vuv ? apFrame[b] : 1.0;
+        const hr = hRe[b] * aGain, hi = hIm[b] * aGain;
+        const wr = re[b], wi = im[b];
+        re[b] = wr * hr - wi * hi;
+        im[b] = wr * hi + wi * hr;
+        re[fftSize - b] = re[b];
+        im[fftSize - b] = -im[b];
+      }
+      re[halfN] = re[halfN] * hRe[halfN] * (vuv ? apFrame[halfN] : 1.0);
+      im[halfN] = 0;
+      fft(re, im, true);
+      const start = baseIdx - (noiseLen >> 1);
+      for (let n = 0; n < halfN; n++) {
+        const idx = start + n;
+        if (idx >= 0 && idx < yLen) y[idx] += re[n];
+      }
+      for (let n = halfN; n < fftSize; n++) {
+        const idx = start + n - fftSize;
+        if (idx >= 0 && idx < yLen) y[idx] += re[n];
+      }
+    }
+
+    // Apply smooth frame-level gain edits & track gain
+    const trackG = Math.pow(10, (data.trackGainDb || 0) / 20);
+    if (hasGainEdit || Math.abs(trackG - 1.0) > 1e-4) {
+      const denom = Math.max(1, yLen - 1);
+      for (let i = 0; i < yLen; i++) {
+        const pos = (i / denom) * (T - 1);
+        const i0 = Math.floor(pos);
+        const i1 = Math.min(T - 1, i0 + 1);
+        const g = (gainFrames[i0] + (pos - i0) * (gainFrames[i1] - gainFrames[i0])) * trackG;
+        y[i] *= g;
+      }
+    }
+
+    let maxAbs = 0;
+    for (let i = 0; i < yLen; i++) { const a = Math.abs(y[i]); if (a > maxAbs) maxAbs = a; }
+    const norm = maxAbs > 0.98 ? 0.98 / maxAbs : 1.0;
+    const out = new Float32Array(yLen);
+    for (let i = 0; i < yLen; i++) out[i] = Math.max(-1, Math.min(1, y[i] * norm));
+    return { samples: out, sr };
+  }
+
+  function encodeWavPcm16(samples, sr) {
+    const dataLen = samples.length * 2;
+    const buffer = new ArrayBuffer(44 + dataLen);
+    const view = new DataView(buffer);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + dataLen, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sr, true);
+    view.setUint32(28, sr * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, dataLen, true);
+    let offset = 44;
+    for (let i = 0; i < samples.length; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, Math.round(s * 32767), true);
+      offset += 2;
+    }
+    return new Uint8Array(buffer);
+  }
+
+  // Convert parsed XML into the view model expected by drawCurves / renderTimeline / setFaceData
+  function viewModelFromParsedXml(xmlStr) {
+    const parsed = parseVoxtramlXml(xmlStr);
+    const stepMs = (parsed.curves && parsed.curves.f0 && parsed.curves.f0.stepMs) || 10;
+    const f0 = (parsed.curves && parsed.curves.f0 && parsed.curves.f0.values) || [0, 0];
+    const rms = (parsed.curves && parsed.curves.rms && parsed.curves.rms.values) || [0, 0];
+    const jaw = (parsed.curves && parsed.curves.jaw && parsed.curves.jaw.values) || f0.map(() => 0.1);
+    const breathiness = (parsed.curves && parsed.curves.breathiness && parsed.curves.breathiness.values) || f0.map(() => 0.15);
+
+    const arkitCurves = {}, jaliCurves = {}, facsCurves = {};
+    let arkitCount = 0, jaliCount = 0, facsCount = 0;
+    if (parsed.curves) {
+      Object.keys(parsed.curves).forEach(k => {
+        const vals = parsed.curves[k] && parsed.curves[k].values;
+        if (!vals) return;
+        if (k.startsWith("arkit:")) { arkitCurves[k.slice(6)] = vals; arkitCount++; }
+        else if (k.startsWith("jali:")) { jaliCurves[k.slice(5)] = vals; jaliCount++; }
+        else if (k.startsWith("facs:")) { facsCurves[k.slice(5)] = vals; facsCount++; }
+      });
+    }
+
+    // Reconstruct timeline items
+    const items = [];
+    const pauses = (parsed.pauses || []).map(p => ({ kind: "pause", startMs: p.startMs, endMs: p.endMs }));
+    const events = (parsed.events || []).map(e => ({ kind: "event", startMs: e.startMs, endMs: e.endMs, type: e.type }));
+    const phrases = (parsed.phrases || []).map(p => {
+      const pWords = (parsed.words || []).filter(w => w.startMs >= p.startMs - 1 && w.endMs <= p.endMs + 1).map(w => {
+        const wPhs = (parsed.phonemes || []).filter(ph => ph.startMs >= w.startMs - 1 && ph.endMs <= w.endMs + 1);
+        return {
+          text: w.text, startMs: w.startMs, endMs: w.endMs,
+          syllables: [{ text: w.text, stress: w.emphasis >= 0.75 ? 1 : 0, phonemes: wPhs }]
+        };
+      });
+      return { kind: "phrase", id: p.id, startMs: p.startMs, endMs: p.endMs, words: pWords };
+    });
+    items.push(...pauses, ...events, ...phrases);
+    items.sort((a, b) => a.startMs - b.startMs);
+
+    return {
+      xml: xmlStr,
+      parsed,
+      items,
+      curves: { f0, rms, jaw, breathiness },
+      arkitCurves: arkitCount > 0 ? arkitCurves : null,
+      jaliCurves: jaliCount > 0 ? jaliCurves : null,
+      facsCurves: facsCount > 0 ? facsCurves : null,
+      visemeSet: (parsed.head && parsed.head.visemeSet) || "arkit-52",
+      hasReconstruction: Boolean(parsed.reconstruction && parsed.reconstruction.payload),
+      stats: {
+        totalMs: parsed.totalMs || (f0.length * stepMs),
+        phraseCount: (parsed.phrases || []).length,
+        wordCount: (parsed.words || []).length,
+        sylCount: (parsed.phonemes || []).length,
+        phCount: (parsed.phonemes || []).length,
+        nSamples: f0.length,
+        arkitCount
+      }
+    };
+  }
+
+  // ---- UI Wiring ----
+  const $ = id => document.getElementById(id);
+  const inputText = $("inputText");
+  const ctrlEngine = $("ctrlEngine");
+  const ctrlVoice = $("ctrlVoice");
+  const ctrlTitle = $("ctrlTitle");
+  const ctrlSpeaker = $("ctrlSpeaker");
+  const ctrlDelivery = $("ctrlDelivery");
+  const ctrlViseme = $("ctrlViseme");
+  const ctrlJaliStyle = $("ctrlJaliStyle");
+  const ctrlFacialRig = $("ctrlFacialRig");
+  const faceRigMode = $("faceRigMode");
+  const ctrlMode = $("ctrlMode");
+  const ctrlWpm = $("ctrlWpm");
+  const ctrlPitch = $("ctrlPitch");
+  const xmlOutput = $("xmlOutput");
+  const statsBar = $("statsBar");
+  const timelineBox = $("timelineBox");
+  const statusBadge = $("statusBadge");
+  const studioBadge = $("studioBadge");
+  const studioBanner = $("studioBanner");
+  const studioBannerText = $("studioBannerText");
+  const audioPlayer = $("audioPlayer");
+  const audioStatus = $("audioStatus");
+  const btnGenerate = $("btnGenerate");
+  const btnSynthPlay = $("btnSynthPlay");
+  const btnDownloadWav = $("btnDownloadWav");
+  const canvas = $("curveCanvas");
+
+  let studioOnline = false;
+  let lastWavUrl = null;
+  let lastWavBlob = null;
+  let currentRes = null;
+
+  function drawCurves(curves) {
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 1;
+    for (let y = 25; y < H; y += 30) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    const n = curves.rms.length;
+    const plot = (arr, color, maxVal) => {
+      if (!arr || !arr.length) return;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let penDown = false;
+      for (let i = 0; i < arr.length; i++) {
+        const x = (i / Math.max(1, n - 1)) * (W - 12) + 6;
+        const v = arr[i];
+        if (maxVal > 10 && v <= 1) { penDown = false; continue; }
+        const y = H - 10 - (Math.min(maxVal, v) / maxVal) * (H - 22);
+        if (!penDown) { ctx.moveTo(x, y); penDown = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+    plot(curves.jaw, "#ec4899", 1.0);
+    plot(curves.rms, "#f59e0b", 1.0);
+    plot(curves.f0,  "#22d3ee", 340);
+  }
+
+  function renderTimeline(items) {
+    timelineBox.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    items.forEach(it => {
+      if (it.kind === "event") {
+        const el = document.createElement("div");
+        el.className = "syl-chip breath";
+        el.innerHTML = '<span class="syl-txt">breath</span><span class="syl-ipa">' + (it.endMs - it.startMs) + 'ms</span><span class="syl-vis">open</span>';
+        frag.appendChild(el);
+      } else if (it.kind === "pause") {
+        const el = document.createElement("div");
+        el.className = "syl-chip pause";
+        el.innerHTML = '<span class="syl-txt">pause</span><span class="syl-ipa">' + (it.endMs - it.startMs) + 'ms</span><span class="syl-vis">sil</span>';
+        frag.appendChild(el);
+      } else if (it.kind === "phrase") {
+        it.words.forEach(w => (w.syllables || []).forEach(s => {
+          const el = document.createElement("div");
+          el.className = "syl-chip" + (s.stress === 1 ? " stress-1" : "");
+          const ipaStr = (s.phonemes || []).map(p => p.ipa).join("");
+          const visList = [...new Set((s.phonemes || []).map(p => p.viseme))].slice(0, 3).join(" ");
+          el.innerHTML = '<span class="syl-txt">' + escXml(s.text) + '</span><span class="syl-ipa">/' + escXml(ipaStr) + '/</span><span class="syl-vis">' + escXml(visList) + '</span>';
+          frag.appendChild(el);
+        }));
+      }
+    });
+    timelineBox.appendChild(frag);
+  }
+
+  function updateStats(res, modeLabel) {
+    const items = [
+      ["Duration", (res.stats.totalMs / 1000).toFixed(2) + "s"],
+      ["Phrases", res.stats.phraseCount],
+      ["Words", res.stats.wordCount],
+      ["Phonemes", res.stats.phCount],
+      ["Audio", res.hasReconstruction ? "WORLD Neural" : "Prosody Only"],
+      ["Rig", res.visemeSet],
+    ];
+    statsBar.innerHTML = items.map(([k, v]) => '<div class="stat">' + k + '<strong>' + v + '</strong></div>').join("");
+    statusBadge.textContent = modeLabel;
+    statusBadge.className = "badge " + (res.hasReconstruction ? "online" : "");
+  }
+
+  function clearAudio() {
+    if (lastWavUrl) { URL.revokeObjectURL(lastWavUrl); lastWavUrl = null; }
+    lastWavBlob = null;
+    audioPlayer.removeAttribute("src");
+    audioPlayer.load();
+    btnDownloadWav.disabled = true;
+  }
+
+  function runOffline() {
+    $("wpmVal").textContent = ctrlWpm.value + " WPM";
+    $("pitchVal").textContent = ctrlPitch.value + " Hz";
+    clearAudio();
+    try {
+      const res = generateVoxtraml({
+        text: inputText.value,
+        title: ctrlTitle.value,
+        speaker: ctrlSpeaker.value,
+        delivery: ctrlDelivery.value,
+        visemeSet: ctrlViseme.value,
+        jaliStyle: ctrlJaliStyle ? ctrlJaliStyle.value : "conversational",
+        facialRig: ctrlFacialRig ? ctrlFacialRig.value : "all",
+        mode: ctrlMode.value,
+        voiceId: ctrlVoice.value,
+        wpm: Number(ctrlWpm.value),
+        pitchHz: Number(ctrlPitch.value),
+      });
+      currentRes = res;
+      xmlOutput.value = res.xml;
+      updateStats(res, "Offline Prosody (no WORLD audio)");
+      if (ctrlEngine.value === "studio-neural" && !studioOnline) { statusBadge.className = "badge offline"; }
+      audioStatus.textContent = "Offline prosody XML (use Studio for WORLD audio, or Browser Voice Preview)";
+      drawCurves(res.curves);
+      renderTimeline(res.items);
+      setFaceData(res);
+      return res;
+    } catch (err) {
+      statusBadge.textContent = "Error";
+      xmlOutput.value = "<!-- " + err.message + " -->";
+      return null;
+    }
+  }
+
+  async function synthesizeCurrentWorldAudio(autoPlay) {
+    if (!currentRes || !currentRes.hasReconstruction || !currentRes.parsed) {
+      speakBrowserPreview();
+      return null;
+    }
+    audioStatus.textContent = "Synthesizing WORLD audio in browser...";
+    btnSynthPlay.disabled = true;
+    try {
+      const t0 = performance.now();
+      const { samples, sr } = await synthesizeWorldReconstruction(currentRes.parsed);
+      const wavBytes = encodeWavPcm16(samples, sr);
+      const dt = ((performance.now() - t0) / 1000).toFixed(2);
+      clearAudio();
+      lastWavBlob = new Blob([wavBytes], { type: "audio/wav" });
+      lastWavUrl = URL.createObjectURL(lastWavBlob);
+      audioPlayer.src = lastWavUrl;
+      btnDownloadWav.disabled = false;
+      audioStatus.textContent = "WORLD Audio Ready (" + (samples.length / sr).toFixed(2) + "s, " + dt + "s render)";
+      if (autoPlay) {
+        try { await audioPlayer.play(); } catch (_) {}
+      }
+      return { samples, sr, wavBytes };
+    } catch (err) {
+      audioStatus.textContent = "WORLD synth error: " + err.message;
+      throw err;
+    } finally {
+      btnSynthPlay.disabled = false;
+    }
+  }
+
+  async function runStudioNeural(autoSynthAudio) {
+    $("wpmVal").textContent = ctrlWpm.value + " WPM";
+    $("pitchVal").textContent = ctrlPitch.value + " Hz";
+    statusBadge.textContent = "Synthesizing Neural + WORLD...";
+    statusBadge.className = "badge busy";
+    btnGenerate.disabled = true;
+    audioStatus.textContent = "Generating natural en-US neural speech + WORLD frames...";
+    try {
+      const resp = await fetch(STUDIO_BASE + "/api/text-to-voxtraml", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: inputText.value,
+          title: ctrlTitle.value,
+          speaker: ctrlSpeaker.value,
+          voice_id: ctrlVoice.value,
+          delivery: ctrlDelivery.value,
+          viseme_set: ctrlViseme.value,
+          jali_style: ctrlJaliStyle ? ctrlJaliStyle.value : "conversational",
+          facial_rig: ctrlFacialRig ? ctrlFacialRig.value : "all",
+          mode: ctrlMode.value,
+          wpm: Number(ctrlWpm.value),
+          pitch_hz: Number(ctrlPitch.value),
+          include_reconstruction: true,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) throw new Error(data.error || ("HTTP " + resp.status));
+
+      const vm = viewModelFromParsedXml(data.xml);
+      currentRes = vm;
+      xmlOutput.value = data.xml;
+      updateStats(vm, "Valid VoxtraML 1.0 (Neural + WORLD)");
+      drawCurves(vm.curves);
+      renderTimeline(vm.items);
+      setFaceData(vm);
+
+      if (autoSynthAudio) {
+        await synthesizeCurrentWorldAudio(false);
+      } else {
+        audioStatus.textContent = "Embedded WORLD frames ready — click Synthesize & Play Audio";
+      }
+      return vm;
+    } catch (err) {
+      statusBadge.textContent = "Studio Error";
+      statusBadge.className = "badge offline";
+      audioStatus.textContent = "Studio error: " + err.message;
+      throw err;
+    } finally {
+      btnGenerate.disabled = false;
+    }
+  }
+
+  async function runGenerate(autoSynth) {
+    if (ctrlEngine.value === "studio-neural") {
+      if (!studioOnline) await checkStudioHealth(false);
+      if (studioOnline) return await runStudioNeural(autoSynth);
+      const res = runOffline();
+      audioStatus.textContent = "Studio Engine offline — run start_studio.command for Natural Neural Voice + WORLD (generated offline prosody XML)";
+      return res;
+    }
+    return runOffline();
+  }
+
+  async function checkStudioHealth(autoSwitch) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 1800);
+      const resp = await fetch(STUDIO_BASE + "/api/health", { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const info = await resp.json();
+      if (!info.ok) throw new Error("Not ok");
+      studioOnline = true;
+      studioBadge.textContent = "Studio Engine Online (Neural en-US + WORLD)";
+      studioBadge.className = "badge online";
+      studioBanner.className = "studio-banner online";
+      studioBannerText.innerHTML = '<strong>Studio Engine Connected</strong> (' + escXml(STUDIO_BASE) + ') &mdash; Natural American English neural synthesis + WORLD reconstruction + JALI/FACS/ARKit curves active.';
+      if (autoSwitch) ctrlEngine.value = "studio-neural";
+      $("linkPlayer").href = STUDIO_BASE + "/voxtraml-to-wav.html";
+      return true;
+    } catch (_) {
+      studioOnline = false;
+      studioBadge.textContent = "Offline Prosody Mode";
+      studioBadge.className = "badge offline";
+      studioBanner.className = "studio-banner offline";
+      studioBannerText.innerHTML = '<strong>Studio Engine Offline (showing Offline Prosody preview, no WORLD audio)</strong> &mdash; Natural Neural Voice mode requires running <code>./start_studio.command</code> (macOS) or <code>python3 voxtraml_studio.py</code>, then clicking <strong>Reconnect Studio</strong>.';
+      // Keep Natural Neural Voice + WORLD as the default selection; runGenerate falls back cleanly if offline
+      return false;
+    }
+  }
+
+  function speakBrowserPreview() {
+    if (!("speechSynthesis" in window)) {
+      audioStatus.textContent = "Browser speechSynthesis unavailable in this browser.";
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const clean = inputText.value.replace(/\*/g, "");
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = "en-US";
+    const voices = window.speechSynthesis.getVoices() || [];
+    const enUs = voices.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Alex|Ava|Andrew|Aria|Google US/i.test(v.name))
+      || voices.find(v => /en[-_]US/i.test(v.lang));
+    if (enUs) utter.voice = enUs;
+    utter.rate = Math.max(0.7, Math.min(1.5, Number(ctrlWpm.value) / 168));
+    audioStatus.textContent = "Playing Browser Voice Preview (" + (enUs ? enUs.name : "en-US") + ")...";
+    utter.onstart = () => {
+      faceT = 0; facePlaying = true; faceLast = performance.now();
+      $("btnFacePlay").innerHTML = "&#10074;&#10074; Pause";
+      cancelAnimationFrame(faceRaf);
+      faceRaf = requestAnimationFrame(faceTick);
+    };
+    utter.onend = () => {
+      facePlaying = false;
+      $("btnFacePlay").innerHTML = "&#9654; Play Preview";
+      audioStatus.textContent = "Browser Voice Preview finished";
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  // Sync ARKit face preview with <audio> playback when playing WORLD audio!
+  audioPlayer.addEventListener("play", () => {
+    if (!faceRes) return;
+    facePlaying = true;
+    $("btnFacePlay").innerHTML = "&#10074;&#10074; Pause";
+    cancelAnimationFrame(faceRaf);
+    faceRaf = requestAnimationFrame(faceTick);
+  });
+  audioPlayer.addEventListener("pause", () => {
+    facePlaying = false;
+    $("btnFacePlay").innerHTML = "&#9654; Play Preview";
+  });
+  audioPlayer.addEventListener("ended", () => {
+    facePlaying = false;
+    $("btnFacePlay").innerHTML = "&#9654; Play Preview";
+  });
+  audioPlayer.addEventListener("seeked", () => {
+    if (!faceRes) return;
+    faceT = audioPlayer.currentTime * 1000;
+    drawFaceAt(faceT, true);
+  });
+
+  // Preset buttons
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const p = SAMPLE_PRESETS[btn.dataset.preset];
+      if (!p) return;
+      inputText.value = p.text;
+      ctrlTitle.value = p.title;
+      ctrlDelivery.value = p.delivery;
+      if (ctrlEngine.value === "offline-prosody") runOffline();
+    });
+  });
+
+  ctrlVoice.addEventListener("change", () => {
+    const m = VOICE_META[ctrlVoice.value];
+    if (m) {
+      ctrlPitch.value = String(m.pitch);
+      $("pitchVal").textContent = m.pitch + " Hz";
+    }
+    if (ctrlEngine.value === "offline-prosody") runOffline();
+  });
+
+  btnGenerate.addEventListener("click", () => runGenerate(true));
+  btnSynthPlay.addEventListener("click", async () => {
+    if (ctrlEngine.value === "studio-neural" && studioOnline) {
+      if (!currentRes || !currentRes.hasReconstruction) {
+        await runStudioNeural(false);
+      }
+      await synthesizeCurrentWorldAudio(true);
+    } else if (currentRes && currentRes.hasReconstruction) {
+      await synthesizeCurrentWorldAudio(true);
+    } else {
+      speakBrowserPreview();
+    }
+  });
+  $("btnCheckStudio").addEventListener("click", () => checkStudioHealth(true));
+  $("btnBrowserSpeak").addEventListener("click", speakBrowserPreview);
+
+  [ctrlTitle, ctrlSpeaker, ctrlDelivery, ctrlViseme, ctrlJaliStyle, ctrlFacialRig, ctrlMode, ctrlWpm, ctrlPitch].filter(Boolean).forEach(el => {
+    el.addEventListener("input", () => {
+      $("wpmVal").textContent = ctrlWpm.value + " WPM";
+      $("pitchVal").textContent = ctrlPitch.value + " Hz";
+      if (ctrlEngine.value === "offline-prosody") runOffline();
+    });
+    el.addEventListener("change", () => {
+      if (ctrlEngine.value === "offline-prosody") runOffline();
+    });
+  });
+  let typingTimer = null;
+  inputText.addEventListener("input", () => {
+    if (ctrlEngine.value !== "offline-prosody") return;
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(runOffline, 180);
+  });
+
+  $("btnCopy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(xmlOutput.value);
+      $("btnCopy").textContent = "Copied!";
+      setTimeout(() => { $("btnCopy").textContent = "Copy XML"; }, 1400);
+    } catch {
+      xmlOutput.select();
+      document.execCommand("copy");
+    }
+  });
+
+
+  function openInWavPlayer() {
+    const xml = xmlOutput.value || "";
+    if (!xml.trim()) return;
+    try { localStorage.setItem("voxtraml_handoff_xml", xml); } catch (_) {}
+    try { sessionStorage.setItem("voxtraml_handoff_xml", xml); } catch (_) {}
+    const targetBase = studioOnline ? (STUDIO_BASE + "/voxtraml-to-wav.html") : "voxtraml-to-wav.html";
+    window.open(targetBase + "?load=studio", "_blank");
+  }
+  if ($("btnOpenPlayer")) $("btnOpenPlayer").addEventListener("click", openInWavPlayer);
+
+  $("btnDownload").addEventListener("click", () => {
+    const blob = new Blob([xmlOutput.value], { type: "application/xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const slug = (ctrlTitle.value || "speech").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "speech";
+    a.href = url;
+    a.download = slug + ".voxtraml";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  btnDownloadWav.addEventListener("click", () => {
+    if (!lastWavBlob) return;
+    const url = URL.createObjectURL(lastWavBlob);
+    const a = document.createElement("a");
+    const slug = (ctrlTitle.value || "speech").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "speech";
+    a.href = url;
+    a.download = slug + ".wav";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  // ---- 2D JALI + FACS / ARKit facial preview playback ----
+  let faceRes = null, faceModel = null, faceT = 0, facePlaying = false, faceLast = 0, faceRaf = null;
+  let faceMedF0 = 150;
+  const faceSmooth = {}, jaliSmooth = {}, facsSmooth = {};
+  const jaliTrail = [];
+
+  function sampleArr10(arr, t) {
+    if (!arr || !arr.length) return 0;
+    const pos = t / 10;
+    const i = Math.floor(pos);
+    if (i <= 0) return arr[0];
+    if (i >= arr.length - 1) return arr[arr.length - 1];
+    const f = pos - i;
+    return arr[i] * (1 - f) + arr[i + 1] * f;
+  }
+
+  function setFaceData(res) {
+    faceRes = res;
+    faceModel = facialModelFromItems(res.items, res.curves, 10);
+    const vf0 = ((res.curves && res.curves.f0) || []).filter(v => v > 45).sort((a, b) => a - b);
+    faceMedF0 = vf0.length ? vf0[Math.floor(vf0.length / 2)] : 150;
+    jaliTrail.length = 0;
+    if (faceT > res.stats.totalMs) faceT = 0;
+    updateFaceRigBadge();
+    drawFaceAt(faceT, true);
+  }
+
+  function updateFaceRigBadge() {
+    if (!faceRes) return;
+    const rig = faceRigMode ? faceRigMode.value : "jali-facs";
+    const plotEl = $("jaliPlotCanvas");
+    if (plotEl) plotEl.style.display = (rig === "jali-facs") ? "" : "none";
+    if (rig === "jali-facs") {
+      const hasJ = Boolean(faceRes.jaliCurves && Object.keys(faceRes.jaliCurves).length > 0);
+      const hasF = Boolean(faceRes.facsCurves && Object.keys(faceRes.facsCurves).length > 0);
+      $("faceRigBadge").textContent = (hasJ && hasF)
+        ? "JALI + FACS (11 jali:* + 19 facs:*)"
+        : "JALI + FACS (derived 2D)";
+      if ($("faceCurveSource")) $("faceCurveSource").textContent = (hasJ && hasF) ? "Source: explicit jali:* & facs:AU* curves" : "Source: derived from IPA/RMS/F0";
+    } else {
+      const hasExplicit = Boolean(faceRes.arkitCurves && Object.keys(faceRes.arkitCurves).length > 0);
+      $("faceRigBadge").textContent = hasExplicit
+        ? (faceRes.visemeSet + " (" + Object.keys(faceRes.arkitCurves).length + " explicit curves)")
+        : (faceRes.visemeSet + " (derived ARKit 52)");
+      if ($("faceCurveSource")) $("faceCurveSource").textContent = hasExplicit ? "Source: explicit arkit:* curves" : "Source: derived from IPA/RMS";
+    }
+  }
+
+  function faceWeightsAt(t) {
+    if (faceRes && faceRes.arkitCurves) {
+      const out = emptyArkit();
+      const c = faceRes.arkitCurves;
+      Object.keys(c).forEach(k => { out[k] = sampleArr10(c[k], t); });
+      return out;
+    }
+    return evaluateArkit(faceModel, t);
+  }
+
+  function jaliFacsAt(t) {
+    if (faceRes && faceRes.jaliCurves && faceRes.facsCurves) {
+      const j = emptyJali(), f = emptyFacs();
+      JALI_CURVES.forEach(k => { if (faceRes.jaliCurves[k]) j[k] = sampleArr10(faceRes.jaliCurves[k], t); });
+      FACS_AUS.forEach(k => { if (faceRes.facsCurves[k]) f[k] = sampleArr10(faceRes.facsCurves[k], t); });
+      return { jali: j, facs: f };
+    }
+    const rms = sampleArr10(faceRes && faceRes.curves && faceRes.curves.rms, t);
+    const f0 = sampleArr10(faceRes && faceRes.curves && faceRes.curves.f0, t);
+    const style = ctrlJaliStyle ? ctrlJaliStyle.value : "conversational";
+    return jaliFacsFrameAt((faceModel && faceModel.phonemes) || [], rms, f0, faceMedF0, t, style);
+  }
+
+  function drawFaceAt(t, snap) {
+    if (!faceModel) return;
+    const rig = faceRigMode ? faceRigMode.value : "jali-facs";
+    if (rig === "jali-facs") {
+      const target = jaliFacsAt(t);
+      const jShown = {}, fShown = {};
+      JALI_CURVES.forEach(k => {
+        const prev = jaliSmooth[k] || 0;
+        jaliSmooth[k] = snap ? target.jali[k] : prev + (target.jali[k] - prev) * 0.45;
+        jShown[k] = jaliSmooth[k];
+      });
+      FACS_AUS.forEach(k => {
+        const prev = facsSmooth[k] || 0;
+        facsSmooth[k] = snap ? target.facs[k] : prev + (target.facs[k] - prev) * 0.45;
+        fShown[k] = facsSmooth[k];
+      });
+      if (snap) jaliTrail.length = 0;
+      jaliTrail.push({ jaw: jShown.jaw, lip: jShown.lip });
+      if (jaliTrail.length > 26) jaliTrail.shift();
+      drawJaliFacsFace($("faceCanvas"), jShown, fShown);
+      drawJaliSpacePlot($("jaliPlotCanvas"), jShown, jaliTrail);
+      renderFacsBars($("bsBars"), fShown, 8);
+    } else {
+      const target = faceWeightsAt(t);
+      const shown = {};
+      ARKIT_52.forEach(k => {
+        const prev = faceSmooth[k] || 0;
+        faceSmooth[k] = snap ? target[k] : prev + (target[k] - prev) * 0.45;
+        shown[k] = faceSmooth[k];
+      });
+      drawArkitFace($("faceCanvas"), shown);
+      renderArkitBars($("bsBars"), shown, 8);
+    }
+    let ph = null;
+    for (const p of faceModel.phonemes) { if (t >= p.startMs && t <= p.endMs) { ph = p; break; } }
+    const wd = faceModel.words.find(x => t >= x.startMs && t <= x.endMs);
+    $("faceWord").textContent = wd ? wd.text : "—";
+    $("faceIpa").textContent = "IPA: /" + (ph ? ph.ipa : "sil") + "/";
+    $("faceVis").textContent = "Viseme: " + (ph ? ph.viseme : "sil");
+    $("faceTime").textContent = (t / 1000).toFixed(2) + "s / " + (faceRes.stats.totalMs / 1000).toFixed(2) + "s";
+    $("faceScrub").value = String(Math.round(1000 * t / Math.max(1, faceRes.stats.totalMs)));
+  }
+
+  if (faceRigMode) {
+    faceRigMode.addEventListener("change", () => {
+      updateFaceRigBadge();
+      drawFaceAt(faceT, true);
+    });
+  }
+  function faceTick(now) {
+    if (!facePlaying || !faceRes) return;
+    if (!audioPlayer.paused && audioPlayer.src) {
+      faceT = audioPlayer.currentTime * 1000;
+    } else {
+      faceT += Math.min(100, now - faceLast);
+    }
+    faceLast = now;
+    if (faceT >= faceRes.stats.totalMs) { faceT = faceRes.stats.totalMs; facePlaying = false; $("btnFacePlay").innerHTML = "&#9654; Play Preview"; }
+    drawFaceAt(faceT, false);
+    if (facePlaying) faceRaf = requestAnimationFrame(faceTick);
+  }
+  $("btnFacePlay").addEventListener("click", () => {
+    if (!faceRes) return;
+    if (audioPlayer.src) {
+      if (audioPlayer.paused) audioPlayer.play().catch(() => {});
+      else audioPlayer.pause();
+      return;
+    }
+    facePlaying = !facePlaying;
+    $("btnFacePlay").innerHTML = facePlaying ? "&#10074;&#10074; Pause" : "&#9654; Play Preview";
+    if (facePlaying) {
+      if (faceT >= faceRes.stats.totalMs - 1) faceT = 0;
+      faceLast = performance.now();
+      cancelAnimationFrame(faceRaf);
+      faceRaf = requestAnimationFrame(faceTick);
+    }
+  });
+  $("faceScrub").addEventListener("input", () => {
+    if (!faceRes) return;
+    faceT = Number($("faceScrub").value) / 1000 * faceRes.stats.totalMs;
+    if (audioPlayer.src) audioPlayer.currentTime = faceT / 1000;
+    drawFaceAt(faceT, true);
+  });
+
+  // Initial load: detect Studio Engine first; if online & Neural mode is selected, auto-generate natural Neural + WORLD speech immediately!
+  (async () => {
+    const online = await checkStudioHealth(true);
+    if (online && ctrlEngine.value === "studio-neural") {
+      try {
+        await runStudioNeural(true);
+      } catch (_) {
+        runOffline();
+      }
+    } else {
+      runOffline();
+    }
+  })();
+
+  if (typeof window !== "undefined") {
+    window.__voxtramlGenerate = generateVoxtraml;
+    window.__voxtramlRunGenerate = runGenerate;
+    window.__voxtramlCheckStudio = checkStudioHealth;
+    window.__voxtramlSynthWorld = synthesizeCurrentWorldAudio;
+    window.__voxtramlFaceWeightsAt = faceWeightsAt;
+    window.__voxtramlJaliFacsAt = jaliFacsAt;
+    window.__voxtramlDrawFaceAt = drawFaceAt;
+  }
+})();
+</script>
+</body>
+</html>

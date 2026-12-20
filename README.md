@@ -47,6 +47,46 @@ flowchart LR
 
 ---
 
+## Workable webapps
+
+Two browser apps in [`webapps/`](webapps/) are built around the VoxtraML 1.0 format. They author and play `.voxtraml` documents: ToBI prosody, contrastive `*emphasis*`, ARKit 52 blendshape curves, and optional WORLD acoustic reconstruction (`<reconstruction><acoustic-frames codec="world-mgc-bap-v1">`).
+
+| App | What you can do with it |
+| :--- | :--- |
+| [`webapps/text-to-voxtraml.html`](webapps/text-to-voxtraml.html) | Type English, mark contrastive emphasis with `*asterisks*`, and generate a `.voxtraml` file. With the Studio engine running, it uses an American English neural voice and embeds WORLD frames so the file plays back as natural speech, live-synced to an ARKit 52 face. Opened directly as a local file, it runs in Offline Prosody Mode and can preview with the browser voice. |
+| [`webapps/voxtraml-to-wav.html`](webapps/voxtraml-to-wav.html) | Drop in a `.voxtraml` file. When the file contains reconstruction frames, a built-in pure-JS WORLD vocoder plays the speech offline and drives the ARKit 52 rig in time with the audio. |
+
+### Start the Studio engine
+
+On macOS, double-click `start_studio.command` or run:
+
+```bash
+./start_studio.command
+```
+
+The first run creates a `.venv`, installs [`requirements.txt`](requirements.txt), starts the engine at `http://127.0.0.1:8765`, and opens the text-to-VoxtraML webapp. Confirm the badge **Studio Engine Online (Neural en-US + WORLD)**. Neural voices include `en-US-AndrewNeural`, `en-US-GuyNeural`, `en-US-AriaNeural`, `en-US-AvaNeural`, `en-US-BrianNeural`, and `en-US-EmmaNeural`.
+
+You can also start the server yourself and open `webapps/text-to-voxtraml.html`:
+
+```bash
+python3 voxtraml_studio.py
+```
+
+### Studio CLI
+
+These tools read and write the same format the webapps use:
+
+| Command | Role |
+| :--- | :--- |
+| [`voxtraml_studio.py`](voxtraml_studio.py) | Local Studio HTTP server (`GET /api/health`, `POST /api/text-to-voxtraml`, `POST /api/wav-to-voxtraml`). |
+| [`voxtraml_tts.py`](voxtraml_tts.py) | English text to an American English prosody `.voxtraml` file. |
+| [`voxtraml_render.py`](voxtraml_render.py) | `.voxtraml` to 24 kHz mono WAV (`--backend auto\|reconstruct\|neural\|espeak\|formant`). |
+| [`voxtraml_reconstruct.py`](voxtraml_reconstruct.py) | WAV to a reconstructable ARKit-52 `.voxtraml` with WORLD acoustic frames. |
+
+Samples produced by the text webapp are in [`examples/natural_from_webapp/`](examples/natural_from_webapp/), along with [`examples/default_natural_welcome.voxtraml`](examples/default_natural_welcome.voxtraml) and [`examples/story_sample.voxtraml`](examples/story_sample.voxtraml).
+
+---
+
 ## Minimal Snippet
 
 ```xml
@@ -89,11 +129,17 @@ flowchart LR
 | :--- | :--- |
 | [`SPECIFICATION.md`](SPECIFICATION.md) | Complete formal **VoxtraML 1.0** specification: rationale, use cases, element/attribute reference, IPA→viseme tables, rendering semantics, and conformance levels. |
 | [`docs/UNIX_CLI_AND_AI_TOOLING.md`](docs/UNIX_CLI_AND_AI_TOOLING.md) | Unix CLI composability contract, standard `voxtraml-*` tool suite spec, pipe recipes, and AI-agent implementation guide. |
-| [`schema/voxtraml-1.0.xsd`](schema/voxtraml-1.0.xsd) | Strict W3C XSD 1.0 schema for `https://voxtraml.org/ns/1.0`. |
+| [`schema/voxtraml-1.0.xsd`](schema/voxtraml-1.0.xsd) | Strict W3C XSD 1.0 schema for `https://voxtraml.org/ns/1.0`, including the voice-profile, break, and WORLD reconstruction extensions used by the Studio. |
 | [`tools/validate_voxtraml.py`](tools/validate_voxtraml.py) | Reference Python CLI validator (`voxtraml-validate`) checking XML, XSD, and semantic/timing invariants. |
+| [`webapps/text-to-voxtraml.html`](webapps/text-to-voxtraml.html) | Workable webapp that compiles English text into a `.voxtraml` document and can synthesize it through the Studio engine. |
+| [`webapps/voxtraml-to-wav.html`](webapps/voxtraml-to-wav.html) | Workable webapp that plays `.voxtraml` reconstruction frames offline and drives an ARKit 52 rig. |
+| [`start_studio.command`](start_studio.command) | macOS launcher for the local Studio engine and the text-to-VoxtraML webapp. |
+| [`requirements.txt`](requirements.txt) | Python dependencies for the Studio engine. |
+| [`voxtraml_studio.py`](voxtraml_studio.py), [`voxtraml_tts.py`](voxtraml_tts.py), [`voxtraml_render.py`](voxtraml_render.py), [`voxtraml_reconstruct.py`](voxtraml_reconstruct.py) | Studio server and Unix-composable TTS, render, and reconstruct CLIs. |
 | [`examples/01_storytelling_multi_speaker.voxtraml`](examples/01_storytelling_multi_speaker.voxtraml) | Multi-speaker storytelling example (narrator + character, inhales, whispers, plosive seals, 10 ms curves, expressions). |
 | [`examples/02_singing_vocal_stem.voxtraml`](examples/02_singing_vocal_stem.voxtraml) | Isolated singing vocal stem (sustained vowels, MusicXML-style syllabic splits, musical notes, vibrato, F0 curve). |
 | [`examples/03_tts_prescriptive_target.voxtraml`](examples/03_tts_prescriptive_target.voxtraml) | Prescriptive TTS intermediate file (voice profile, emphasis, Preston Blair visemes, sparse prosody keyframes). |
+| [`examples/natural_from_webapp/`](examples/natural_from_webapp/) | Natural-speech `.voxtraml` samples generated from the text webapp. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Guidelines for proposing schema or tooling updates. |
 | [`LICENSE`](LICENSE) | MIT License. |
 

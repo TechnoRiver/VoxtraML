@@ -1,0 +1,7 @@
+edge-tts>=6.1.0
+pyworld>=0.3.4
+praat-parselmouth>=0.4.3
+soundfile>=0.12.1
+librosa>=0.10.0
+numpy>=1.24.0
+lxml>=4.9.0
