@@ -2,6 +2,14 @@
 
 **An open, vendor-neutral XML intermediate representation (IR) for spoken and sung vocal performance, TTS synthesis planning, acoustic alignment, and 2D/3D viseme lip-sync rigging.**
 
+**VoxtraML** is a phonetic markup format designed to streamline the development of speech and audio applications, including speech-to-text, transcription, captioning, and lip-sync rendering. It also supports optional viseme data to facilitate accurate facial animation.
+Tools that produce VoxtraML
+• Audio Analysis: Tools can analyze existing audio files and output structured phonetic data in the VoxtraML format.
+• Text-to-Speech (TTS): TTS engines can convert raw text into VoxtraML for downstream processing and rendering by other applications.
+Tools that consume VoxtraML
+• Audio Synthesis: Rendering engines can convert VoxtraML files directly into standard audio formats (such as WAV).
+• Animation & Captioning: Applications can leverage the format's precise syllable-level timing to drive lip-sync animations or generate accurately timed captions.
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Spec Version](https://img.shields.io/badge/VoxtraML-1.0-brightgreen.svg)](SPECIFICATION.md)
 [![Schema](https://img.shields.io/badge/Schema-W3C%20XSD%201.0-orange.svg)](schema/voxtraml-1.0.xsd)
