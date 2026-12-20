@@ -51,6 +51,10 @@ flowchart LR
 
 Two browser apps in [`webapps/`](webapps/) are built around the VoxtraML 1.0 format. They author and play `.voxtraml` documents: ToBI prosody, contrastive `*emphasis*`, ARKit 52 blendshape curves, and optional WORLD acoustic reconstruction (`<reconstruction><acoustic-frames codec="world-mgc-bap-v1">`).
 
+![Screenshot of the sample application for Text to Speech with viseme rendering](images/ttsapp.png)
+
+Screenshot of the sample application for Text to Speech with viseme rendering.
+
 | App | What you can do with it |
 | :--- | :--- |
 | [`webapps/text-to-voxtraml.html`](webapps/text-to-voxtraml.html) | Type English, mark contrastive emphasis with `*asterisks*`, and generate a `.voxtraml` file. With the Studio engine running, it uses an American English neural voice and embeds WORLD frames so the file plays back as natural speech, live-synced to an ARKit 52 face. Opened directly as a local file, it runs in Offline Prosody Mode and can preview with the browser voice. |
@@ -133,6 +137,7 @@ Samples produced by the text webapp are in [`examples/natural_from_webapp/`](exa
 | [`tools/validate_voxtraml.py`](tools/validate_voxtraml.py) | Reference Python CLI validator (`voxtraml-validate`) checking XML, XSD, and semantic/timing invariants. |
 | [`webapps/text-to-voxtraml.html`](webapps/text-to-voxtraml.html) | Workable webapp that compiles English text into a `.voxtraml` document and can synthesize it through the Studio engine. |
 | [`webapps/voxtraml-to-wav.html`](webapps/voxtraml-to-wav.html) | Workable webapp that plays `.voxtraml` reconstruction frames offline and drives an ARKit 52 rig. |
+| [`images/ttsapp.png`](images/ttsapp.png) | Screenshot of the sample application for Text to Speech with viseme rendering. |
 | [`start_studio.command`](start_studio.command) | macOS launcher for the local Studio engine and the text-to-VoxtraML webapp. |
 | [`requirements.txt`](requirements.txt) | Python dependencies for the Studio engine. |
 | [`voxtraml_studio.py`](voxtraml_studio.py), [`voxtraml_tts.py`](voxtraml_tts.py), [`voxtraml_render.py`](voxtraml_render.py), [`voxtraml_reconstruct.py`](voxtraml_reconstruct.py) | Studio server and Unix-composable TTS, render, and reconstruct CLIs. |
