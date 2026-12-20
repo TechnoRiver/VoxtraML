@@ -1,6 +1,7 @@
 # VoxtraML 1.0
 
 **An open, vendor-neutral XML intermediate representation (IR) for spoken and sung vocal performance, TTS synthesis planning, acoustic alignment, and 2D/3D viseme lip-sync rigging.**
+---
 
 **VoxtraML** is a phonetic markup format designed to streamline the development of speech and audio applications, including speech-to-text, transcription, captioning, and lip-sync rendering. It also supports optional viseme data to facilitate accurate facial animation.
 
