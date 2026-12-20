@@ -1,6 +1,7 @@
 # VoxtraML 1.0
 
 **An open, vendor-neutral XML intermediate representation (IR) for spoken and sung vocal performance, TTS synthesis planning, acoustic alignment, and 2D/3D viseme lip-sync rigging.**
+
 ---
 
 **VoxtraML** is a phonetic markup format designed to streamline the development of speech and audio applications, including speech-to-text, transcription, captioning, and lip-sync rendering. It also supports optional viseme data to facilitate accurate facial animation.
@@ -17,6 +18,36 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Spec Version](https://img.shields.io/badge/VoxtraML-1.0-brightgreen.svg)](SPECIFICATION.md)
 [![Schema](https://img.shields.io/badge/Schema-W3C%20XSD%201.0-orange.svg)](schema/voxtraml-1.0.xsd)
+
+---
+
+## Hear sample TTS output
+
+Press play to hear sample text-to-speech results. Each clip is the WAV rendered from a `.voxtraml` file in [`examples/`](examples/).
+
+**Conversational** — corner bakery story. [`examples/natural_from_webapp/01_conversational.voxtraml`](examples/natural_from_webapp/01_conversational.voxtraml) · [WAV](examples/natural_from_webapp/01_conversational.wav)
+
+> So yesterday afternoon I walked down to the corner bakery, hoping they still had those warm cinnamon rolls.
+
+https://github.com/user-attachments/assets/b6d31e7d-7be3-4bc8-a64e-ef5681704dd1
+
+**Contrastive emphasis.** [`examples/natural_from_webapp/02_contrastive.voxtraml`](examples/natural_from_webapp/02_contrastive.voxtraml) · [WAV](examples/natural_from_webapp/02_contrastive.wav)
+
+> I didn't say he took the keys. I said she grabbed the blue jacket, not the red one.
+
+https://github.com/user-attachments/assets/bfac99f5-af2e-4fdf-a352-1cb2e6247d53
+
+**Questions.** [`examples/natural_from_webapp/03_questions.voxtraml`](examples/natural_from_webapp/03_questions.voxtraml) · [WAV](examples/natural_from_webapp/03_questions.wav)
+
+> Did you actually finish the report before midnight? Where did you put the backup drive? You checked the second drawer, didn't you?
+
+https://github.com/user-attachments/assets/06521066-45ee-45bb-8c54-5d111ead2407
+
+**Story — The Lighthouse Keeper.** [`examples/story_sample.voxtraml`](examples/story_sample.voxtraml) · [WAV](examples/story_sample.wav)
+
+> The lighthouse keeper paused at the top of the spiral stairs, listening to the wind howl across the bay.
+
+https://github.com/user-attachments/assets/ddf58b9c-2ba9-4d6f-b9b0-a5f2bebef209
 
 ---
 
@@ -99,7 +130,7 @@ These tools read and write the same format the webapps use:
 | [`voxtraml_render.py`](voxtraml_render.py) | `.voxtraml` to 24 kHz mono WAV (`--backend auto\|reconstruct\|neural\|espeak\|formant`). |
 | [`voxtraml_reconstruct.py`](voxtraml_reconstruct.py) | WAV to a reconstructable ARKit-52 `.voxtraml` with WORLD acoustic frames. |
 
-Samples produced by the text webapp are in [`examples/natural_from_webapp/`](examples/natural_from_webapp/), along with [`examples/default_natural_welcome.voxtraml`](examples/default_natural_welcome.voxtraml) and [`examples/story_sample.voxtraml`](examples/story_sample.voxtraml).
+Playable renders of the webapp samples are in [Hear sample TTS output](#hear-sample-tts-output). The matching documents are in [`examples/natural_from_webapp/`](examples/natural_from_webapp/), [`examples/default_natural_welcome.voxtraml`](examples/default_natural_welcome.voxtraml), and [`examples/story_sample.voxtraml`](examples/story_sample.voxtraml).
 
 ---
 
@@ -156,7 +187,8 @@ Samples produced by the text webapp are in [`examples/natural_from_webapp/`](exa
 | [`examples/01_storytelling_multi_speaker.voxtraml`](examples/01_storytelling_multi_speaker.voxtraml) | Multi-speaker storytelling example (narrator + character, inhales, whispers, plosive seals, 10 ms curves, expressions). |
 | [`examples/02_singing_vocal_stem.voxtraml`](examples/02_singing_vocal_stem.voxtraml) | Isolated singing vocal stem (sustained vowels, MusicXML-style syllabic splits, musical notes, vibrato, F0 curve). |
 | [`examples/03_tts_prescriptive_target.voxtraml`](examples/03_tts_prescriptive_target.voxtraml) | Prescriptive TTS intermediate file (voice profile, emphasis, Preston Blair visemes, sparse prosody keyframes). |
-| [`examples/natural_from_webapp/`](examples/natural_from_webapp/) | Natural-speech `.voxtraml` samples generated from the text webapp. |
+| [`examples/natural_from_webapp/`](examples/natural_from_webapp/) | Natural-speech `.voxtraml` samples and WAV renders from the text webapp (conversational, contrastive emphasis, questions). |
+| [`examples/story_sample.voxtraml`](examples/story_sample.voxtraml), [`examples/story_sample.wav`](examples/story_sample.wav) | The Lighthouse Keeper story, with its rendered WAV. |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Guidelines for proposing schema or tooling updates. |
 | [`LICENSE`](LICENSE) | MIT License. |
 

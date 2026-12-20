@@ -17,4 +17,6 @@ dist/
 build/
 *.wav
 *.mp3
+# Sample TTS renders linked from the README stay in the repo.
+!examples/**/*.wav
 *.tmp
