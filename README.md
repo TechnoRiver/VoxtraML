@@ -1,6 +1,9 @@
 # VoxtraML Studio • Offline Neural Edition
 
-**Start here** — Extract the whole ZIP and double-click START.html. Choose Heart or Michael and click Synthesize & Play. The default engine runs offline in your browser. No Python setup is needed for this mode.
+**What this app does** — VoxtraML Studio is a text-to-speech and 3D talking-head web app. Enter any text, click **Synthesize & Play**, and the 3D human head speaks out loud with lips, jaw, and facial expressions synchronized to the synthesized speech.
+
+**Start here** — Extract the whole ZIP and double-click START.html. Choose Heart or Michael and click Synthesize & Play. The default engine runs offline in your browser. No Python setup is needed for this mode.# VoxtraML Studio • Offline Neural Edition
+
 
 See [local speech and playback](docs/LOCAL-SPEECH.md) for the two neural examples, tests, licenses, and compatibility notes. The Python launcher below is optional.
 
