@@ -1,9 +1,10 @@
 # VoxtraML Studio • Offline Neural Edition
 
-**What this app does** — VoxtraML Studio is a text-to-speech and 3D talking-head web app. Enter any text, click **Synthesize & Play**, and the 3D human head speaks out loud with lips, jaw, and facial expressions synchronized to the synthesized speech.
+**VoxtraML Studio** is a text-to-speech and 3D talking-head web app. Enter any text, click **Synthesize & Play**, and the 3D human head speaks out loud with lips, jaw, and facial expressions synchronized to the synthesized speech.
 
 **Start here** — Extract the whole ZIP and double-click START.html. Choose Heart or Michael and click Synthesize & Play. The default engine runs offline in your browser. No Python setup is needed for this mode.# VoxtraML Studio • Offline Neural Edition
 
+**About** — This app is built on top of the **VoxtraML 1.0** specification (`https://voxtraml.org/ns/1.0`), an open, XSD-validated XML standard for vocal performance, prosody, text-to-speech, and facial lip-sync markup. A single `.voxtraml` document captures millisecond-timed phrases, words, syllables, and IPA phonemes alongside ToBI prosody, emphasis, pauses, time-dependent articulatory gestures (viseme posture families with onset/apex/release dynamics and coarticulation), continuous facial animation curves (`jali:*`, `facs:AU*`, and `arkit:*`), and optional embedded acoustic reconstruction frames (`world-mgc-bap-v1`) for deterministic offline playback. Designed for descriptive, prescriptive, and hybrid workflows—and backed by a formal W3C XSD 1.0 schema, reference validator, and Unix-composable CLI tools—VoxtraML keeps synthesized speech and 3D facial animation portable, inspectable, and tightly synchronized from a single source file.
 
 See [local speech and playback](docs/LOCAL-SPEECH.md) for the two neural examples, tests, licenses, and compatibility notes. The Python launcher below is optional.
 
