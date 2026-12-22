@@ -562,6 +562,15 @@ def shape_phrase_prosody_psola(
 
 def render_with_reconstruct(tracks: List[TrackData], sr: int) -> List[float]:
     import numpy as np
+    if len(tracks) == 1 and tracks[0].reconstruction and tracks[0].reconstruction.codec == "custom":
+        rec = tracks[0].reconstruction
+        if rec.encoding != "base64" or rec.hop_ms != 0.5 or rec.sample_rate != 24000:
+            raise ValueError("Unsupported custom audio profile")
+        data = base64.b64decode(rec.payload)
+        audio, source_sr = read_wav_mono_float(data)
+        if source_sr != 24000 or len(audio) != rec.frame_count * 12:
+            raise ValueError("Embedded audio length mismatch")
+        return audio if sr == source_sr else resample_linear(audio, source_sr, sr)
     import pyworld as pw
 
     total_ms = max(t.total_ms for t in tracks) + 200

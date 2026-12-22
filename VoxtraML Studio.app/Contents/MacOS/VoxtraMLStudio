@@ -1,0 +1,93 @@
+#!/bin/bash
+# VoxtraML Studio.app launcher (macOS)
+# - Double-click: starts voxtraml_studio.py in the background (if not already running)
+#   and opens the unified VoxtraML Studio webapp in the default browser.
+# - Browser button "Start Studio Engine" opens voxtraml-studio://start, which launches
+#   this app; the server is started and the already-open page detects it via /api/health.
+# Works no matter how the URL is delivered (Apple Event), because any launch starts the engine.
+
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
+
+HOST="127.0.0.1"
+PORT="8765"
+HEALTH="http://${HOST}:${PORT}/api/health"
+APP_URL="http://${HOST}:${PORT}/voxtraml-studio.html"
+LOG="/tmp/voxtraml_studio.log"
+
+# Resolve the folder that contains this .app (…/VoxtraML Studio.app/Contents/MacOS/VoxtraMLStudio)
+SELF="$0"
+MACOS_DIR="$(cd "$(dirname "$SELF")" && pwd)"
+STUDIO_DIR="$(cd "$MACOS_DIR/../../.." && pwd)"
+
+FROM_BROWSER=0
+for arg in "$@"; do
+  case "$arg" in
+    voxtraml-studio:*) FROM_BROWSER=1 ;;
+  esac
+done
+
+notify() {
+  command -v osascript >/dev/null 2>&1 && osascript -e "display notification \"$1\" with title \"VoxtraML Studio\"" >/dev/null 2>&1 || true
+}
+alert() {
+  command -v osascript >/dev/null 2>&1 && osascript -e "display alert \"VoxtraML Studio\" message \"$1\"" >/dev/null 2>&1 || true
+}
+healthy() { curl -fsS --max-time 2 "$HEALTH" >/dev/null 2>&1; }
+
+if [ ! -f "$STUDIO_DIR/voxtraml_studio.py" ]; then
+  alert "Could not find voxtraml_studio.py next to VoxtraML Studio.app (looked in $STUDIO_DIR). Keep the app inside the unzipped voxtraml-studio folder."
+  exit 1
+fi
+
+if ! healthy; then
+  # Choose Python: local .venv from start_studio.command, otherwise system python3
+  PY=""
+  if [ -x "$STUDIO_DIR/.venv/bin/python3" ] && "$STUDIO_DIR/.venv/bin/python3" -c "import edge_tts, pyworld, numpy, lxml" >/dev/null 2>&1; then
+    PY="$STUDIO_DIR/.venv/bin/python3"
+  else
+    for cand in /opt/homebrew/bin/python3 /usr/local/bin/python3 "$(command -v python3 || true)" /usr/bin/python3; do
+      if [ -n "$cand" ] && [ -x "$cand" ] && "$cand" -c "import edge_tts, pyworld, numpy, lxml" >/dev/null 2>&1; then PY="$cand"; break; fi
+    done
+  fi
+
+  if [ -z "$PY" ]; then
+    # First run / dependencies missing: do the install in Terminal via start_studio.command
+    if [ -f "$STUDIO_DIR/start_studio.command" ] && command -v open >/dev/null 2>&1; then
+      chmod +x "$STUDIO_DIR/start_studio.command" 2>/dev/null || true
+      open -a Terminal "$STUDIO_DIR/start_studio.command"
+      notify "First run: installing dependencies in Terminal…"
+    else
+      alert "Python 3 with the Studio dependencies was not found. Run start_studio.command once first."
+    fi
+    exit 0
+  fi
+
+  cd "$STUDIO_DIR" || exit 1
+  nohup "$PY" "$STUDIO_DIR/voxtraml_studio.py" --host "$HOST" --port "$PORT" >"$LOG" 2>&1 &
+  disown 2>/dev/null || true
+
+  READY=0
+  for _ in $(seq 1 40); do
+    if healthy; then READY=1; break; fi
+    sleep 0.3
+  done
+  if [ "$READY" -ne 1 ]; then
+    alert "The Studio Engine did not start within 12 seconds. See $LOG for details."
+    exit 1
+  fi
+  notify "Studio Engine started on port ${PORT}."
+fi
+
+# Register the voxtraml-studio:// URL scheme with LaunchServices (enables the in-app button)
+LSREG="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+[ -x "$LSREG" ] && "$LSREG" -f "$STUDIO_DIR/VoxtraML Studio.app" >/dev/null 2>&1 || true
+
+# When launched from the browser button, the page is already open and reconnects by itself;
+# only open a browser window when double-clicked (or if explicitly asked with ?open).
+OPEN_BROWSER=1
+[ "$FROM_BROWSER" -eq 1 ] && OPEN_BROWSER=0
+for arg in "$@"; do case "$arg" in *open*) OPEN_BROWSER=1 ;; esac; done
+if [ "$OPEN_BROWSER" -eq 1 ] && command -v open >/dev/null 2>&1; then
+  open "$APP_URL"
+fi
+exit 0

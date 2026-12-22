@@ -308,6 +308,15 @@ BUILTIN_LEXICON: Dict[str, str] = {
     "wrong": "ɹˈɔːŋ", "year": "jˈɪɹ", "years": "jˈɪɹz", "yellow": "jˈɛloʊ",
     "yes": "jˈɛs", "yet": "jɛt", "you": "juː", "young": "jˈʌŋ", "your": "jɔːɹ",
     "zero": "zˈɪɹoʊ",
+    "baby": "bˈeɪbi",
+    "maybe": "mˈeɪbi",
+    "pop": "pˈɑp",
+    "bubble": "bˈʌbəl",
+    "feathers": "fˈɛðɚz",
+    "moons": "mˈuːnz",
+    "sells": "sˈɛlz",
+    "shiny": "ʃˈaɪni",
+    "shoes": "ʃˈuːz",
 }
 
 MULTI_CHAR_PHONEMES = sorted(

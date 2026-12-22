@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<voxtraml xmlns="https://voxtraml.org/ns/1.0" version="1.0" mode="prescriptive" conformance="3" lang="en-US">
+  <head>
+    <title>Seal</title>
+    <creator>voxtraml_tts.py (VoxtraML 1.0 Natural Prosody Frontend)</creator>
+    <created>2026-12-22T07:43:27Z</created>
+    <timing fps="30" curve-step-ms="10" timebase="ms" />
+    <phoneme-set name="ipa" version="2020" />
+    <viseme-set name="oculus-15" />
+    <meta name="wpm" value="135" />
+    <meta name="accent" value="en-US" />
+    <meta name="delivery-requested" value="neutral" />
+    <meta name="ipa-backend" value="builtin-g2p" />
+  </head>
+  <speakers>
+    <speaker id="narrator" name="narrator" role="narrator" lang="en-US" accent="en-US" base-f0-hz="118.0">
+      <voice-profile gender="male" age-group="adult" pitch-register="low" vocal-tract-scale="1.0" breathiness="0.14" roughness="0.05" brightness="0.05" voice-id="en-US-AndrewNeural" engine-hint="auto" />
+    </speaker>
+  </speakers>
+  <track id="t1" speaker="narrator" role="narrator" lang="en-US" accent="en-US">
+    <phrase id="p1" start-ms="0" end-ms="1461" delivery="neutral" phrase-type="statement" boundary-tone="L-L%" break-after="4" tempo-scale="1.00" pitch-register-shift-st="0.00" declination-st="-2.40" pre-boundary-lengthening="1.24" energy-db="0.00">
+      <word text="Baby" start-ms="0" end-ms="405" emphasis="0.68" emphasis-level="moderate" prominence="secondary" pitch-accent="H*" pitch-offset-st="0.80" duration-scale="1.00" gain-db="0.20">
+        <syllable text="Ba" syllabic="begin" start-ms="0" end-ms="242" stress="1" emphasis="0.76" pitch-accent="H*" pitch-offset-st="0.80" duration-scale="1.00" gain-db="0.20" sung="false">
+          <phoneme ipa="b" start-ms="0" end-ms="75" viseme="PP" weight="0.93" attack-ms="12" release-ms="14" seal="true" voiced="true" nasal="false" />
+          <phoneme ipa="eɪ" start-ms="75" end-ms="242" viseme="E" weight="0.93" attack-ms="18" release-ms="22" seal="false" voiced="true" nasal="false" />
+        </syllable>
+        <syllable text="by" syllabic="end" start-ms="242" end-ms="405" stress="0" emphasis="0.58" pitch-accent="none" pitch-offset-st="0.00" duration-scale="1.00" gain-db="0.00" sung="false">
+          <phoneme ipa="b" start-ms="242" end-ms="317" viseme="PP" weight="0.88" attack-ms="12" release-ms="14" seal="true" voiced="true" nasal="false" />
+          <phoneme ipa="i" start-ms="317" end-ms="405" viseme="ih" weight="0.88" attack-ms="18" release-ms="22" seal="false" voiced="true" nasal="false" />
+        </syllable>
+      </word>
+      <break start-ms="405" end-ms="548" duration-ms="143" break-index="2" strength="weak" type="silence" mouth="relaxed" breath="false" />
+      <word text="pop" start-ms="548" end-ms="857" emphasis="0.68" emphasis-level="moderate" prominence="secondary" pitch-accent="!H*" pitch-offset-st="0.30" duration-scale="1.00" gain-db="0.20">
+        <syllable text="pop" syllabic="single" start-ms="548" end-ms="857" stress="1" emphasis="0.76" pitch-accent="!H*" pitch-offset-st="0.30" duration-scale="1.00" gain-db="0.20" sung="false">
+          <phoneme ipa="p" start-ms="548" end-ms="628" viseme="PP" weight="0.93" attack-ms="12" release-ms="14" seal="true" voiced="false" nasal="false" />
+          <phoneme ipa="ɑ" start-ms="628" end-ms="777" viseme="aa" weight="0.93" attack-ms="18" release-ms="22" seal="false" voiced="true" nasal="false" />
+          <phoneme ipa="p" start-ms="777" end-ms="857" viseme="PP" weight="0.93" attack-ms="12" release-ms="14" seal="true" voiced="false" nasal="false" />
+        </syllable>
+      </word>
+      <word text="a" start-ms="869" end-ms="919" emphasis="0.38" emphasis-level="reduced" prominence="none" pitch-accent="none" pitch-offset-st="-0.40" duration-scale="0.85" gain-db="-1.80">
+        <syllable text="a" syllabic="single" start-ms="869" end-ms="919" stress="0" emphasis="0.28" pitch-accent="none" pitch-offset-st="-0.40" duration-scale="0.85" gain-db="-1.80" sung="false">
+          <phoneme ipa="ə" start-ms="869" end-ms="919" viseme="E" weight="0.80" attack-ms="16" release-ms="16" seal="false" voiced="true" nasal="false" />
+        </syllable>
+      </word>
+      <word text="bubble" start-ms="931" end-ms="1461" emphasis="0.82" emphasis-level="strong" prominence="primary" pitch-accent="H*" pitch-offset-st="1.50" duration-scale="1.10" gain-db="1.00">
+        <syllable text="bu" syllabic="begin" start-ms="931" end-ms="1145" stress="1" emphasis="0.90" pitch-accent="H*" pitch-offset-st="1.50" duration-scale="1.10" gain-db="1.00" sung="false">
+          <phoneme ipa="b" start-ms="931" end-ms="1013" viseme="PP" weight="0.97" attack-ms="12" release-ms="14" seal="true" voiced="true" nasal="false" />
+          <phoneme ipa="ʌ" start-ms="1013" end-ms="1145" viseme="aa" weight="0.97" attack-ms="18" release-ms="22" seal="false" voiced="true" nasal="false" />
+        </syllable>
+        <syllable text="bble" syllabic="end" start-ms="1145" end-ms="1461" stress="0" emphasis="0.72" pitch-accent="none" pitch-offset-st="0.00" duration-scale="1.36" gain-db="0.00" sung="false">
+          <phoneme ipa="b" start-ms="1145" end-ms="1253" viseme="PP" weight="0.92" attack-ms="12" release-ms="14" seal="true" voiced="true" nasal="false" />
+          <phoneme ipa="ə" start-ms="1253" end-ms="1345" viseme="E" weight="0.92" attack-ms="18" release-ms="22" seal="false" voiced="true" nasal="false" />
+          <phoneme ipa="l" start-ms="1345" end-ms="1461" viseme="nn" weight="0.92" attack-ms="12" release-ms="14" seal="false" voiced="true" nasal="false" />
+        </syllable>
+      </word>
+    </phrase>
+    <curves start-ms="0" step-ms="10">
+      <curve name="f0" unit="hz" interpolation="linear">121.4 121.5 121.7 121.8 122.0 122.1 122.2 122.3 122.3 122.3 122.3 122.3 122.2 122.1 121.9 121.7 121.4 121.2 120.9 120.5 120.2 119.8 119.4 119.1 115.3 115.2 115.1 115.0 114.9 114.8 114.7 114.6 114.5 114.4 114.3 114.1 114.0 113.9 113.8 113.7 113.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 112.9 112.9 112.8 112.8 112.7 112.6 112.5 112.4 112.3 112.2 112.1 112.0 111.9 111.7 111.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 107.8 107.1 106.4 106.0 105.9 106.2 0.0 113.8 114.3 114.7 115.1 115.5 115.9 116.2 116.4 116.6 116.7 116.7 116.6 116.4 116.2 115.8 115.4 114.9 114.4 113.8 113.2 112.5 105.9 105.6 105.3 105.0 104.6 104.2 103.8 103.4 102.9 102.5 102.0 101.5 101.1 100.6 100.1 99.6 99.1 98.6 98.0 97.5 97.0 96.5 95.9 95.4 94.9 94.3 93.8 93.3 92.7 92.2 91.6 91.1 90.5</curve>
+      <curve name="rms" unit="norm" interpolation="linear">0.208 0.364 0.425 0.456 0.462 0.444 0.398 0.341 0.455 0.548 0.611 0.660 0.697 0.725 0.744 0.755 0.758 0.753 0.739 0.718 0.687 0.646 0.594 0.524 0.208 0.346 0.415 0.452 0.463 0.449 0.410 0.341 0.463 0.609 0.692 0.740 0.758 0.746 0.705 0.629 0.502 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.122 0.159 0.219 0.251 0.267 0.271 0.262 0.240 0.341 0.414 0.536 0.609 0.663 0.704 0.732 0.750 0.758 0.755 0.743 0.719 0.685 0.638 0.576 0.122 0.168 0.223 0.253 0.268 0.271 0.261 0.237 0.195 0.271 0.343 0.530 0.597 0.589 0.506 0.000 0.228 0.382 0.452 0.491 0.507 0.500 0.470 0.414 0.374 0.544 0.648 0.719 0.771 0.806 0.826 0.831 0.823 0.800 0.762 0.707 0.631 0.228 0.325 0.402 0.451 0.484 0.502 0.508 0.500 0.479 0.443 0.390 0.374 0.581 0.703 0.778 0.820 0.831 0.814 0.766 0.683 0.228 0.321 0.396 0.444 0.477 0.498 0.507 0.505 0.491 0.466 0.427 0.371 0.267</curve>
+      <curve name="jaw" unit="norm" interpolation="linear">0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.190 0.267 0.330 0.374 0.407 0.432 0.451 0.464 0.472 0.474 0.470 0.461 0.446 0.425 0.398 0.362 0.314 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.098 0.142 0.193 0.223 0.240 0.246 0.242 0.227 0.200 0.155 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.362 0.458 0.616 0.712 0.782 0.835 0.872 0.896 0.906 0.902 0.886 0.855 0.810 0.749 0.668 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.134 0.178 0.292 0.332 0.328 0.277 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.260 0.405 0.494 0.554 0.598 0.628 0.645 0.650 0.643 0.623 0.590 0.544 0.479 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.154 0.258 0.319 0.357 0.378 0.384 0.375 0.351 0.309 0.094 0.141 0.179 0.203 0.220 0.230 0.235 0.234 0.227 0.214 0.194 0.166 0.113</curve>
+      <curve name="breathiness" unit="norm" interpolation="linear">0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140 0.140</curve>
+    </curves>
+  </track>
+</voxtraml>

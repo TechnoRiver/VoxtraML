@@ -2,7 +2,7 @@
 """
 voxtraml_studio.py — Local Studio Engine for VoxtraML 1.0 Webapps.
 
-Serves text-to-voxtraml.html & voxtraml-to-wav.html and exposes local REST APIs
+Serves voxtraml-studio.html (unified 3D studio, default at /), text-to-voxtraml.html & voxtraml-to-wav.html and exposes local REST APIs
 so the browser webapps can generate genuinely natural American English speech
 with embedded WORLD reconstruction frames (<reconstruction><acoustic-frames>)
 and ARKit-52 blendshape curves (23 arkit:* curves).
@@ -385,9 +385,42 @@ class StudioHandler(BaseHTTPRequestHandler):
             })
             return
 
-        if route in {"/", "/index.html", "/text-to-voxtraml.html"}:
+        if route in {"/", "/index.html", "/voxtraml-studio.html"}:
+            self._send_file(WEBAPPS_DIR / "voxtraml-studio.html", "text/html; charset=utf-8")
+            return
+
+        if route == "/text-to-voxtraml.html":
             self._send_file(WEBAPPS_DIR / "text-to-voxtraml.html", "text/html; charset=utf-8")
             return
+
+        if route.startswith("/assets/"):
+            rel = route[len("/assets/"):]
+            if rel and "/" not in rel and ".." not in rel:
+                if rel.endswith(".js"):
+                    ctype = "application/javascript; charset=utf-8"
+                elif rel.endswith(".glb"):
+                    ctype = "model/gltf-binary"
+                elif rel.endswith(".png"):
+                    ctype = "image/png"
+                elif rel.endswith(".json"):
+                    ctype = "application/json"
+                else:
+                    ctype = "application/octet-stream"
+                self._send_file(WEBAPPS_DIR / "assets" / rel, ctype)
+                return
+
+        if route.startswith("/neural/"):
+            rel = route[len("/neural/"):]
+            if "/" not in rel and ".." not in rel and rel.endswith(".js"):
+                self._send_file(WEBAPPS_DIR / "neural" / rel, "application/javascript; charset=utf-8")
+                return
+
+        if route.startswith("/vendor/"):
+            rel = route[len("/vendor/"):]
+            if rel and "/" not in rel and ".." not in rel:
+                ctype = "application/javascript; charset=utf-8" if rel.endswith(".js") else "text/plain; charset=utf-8"
+                self._send_file(WEBAPPS_DIR / "vendor" / rel, ctype)
+                return
 
         if route == "/favicon.ico":
             self.send_response(204)

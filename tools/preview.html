@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>Studio articulation checks</title>
+<style>body{background:#121925;color:white;font:16px system-ui}iframe{position:absolute;left:-1300px;width:1200px;height:900px}figure{display:inline-block;margin:4px}canvas{display:block}</style>
+<iframe src="../webapps/voxtraml-studio.html"></iframe><div id="log">Loading Studio…</div>
+<script>
+const w=document.querySelector('iframe').contentWindow;
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function check(){
+ while(!w.__studioReady)await wait(150);
+ const log=document.querySelector('#log');
+ log.textContent='WebGL '+w.__threeOk;
+ if(!w.__threeOk)return;
+ while(!w.__head3d.loaded)await wait(150);
+ w.__head3d.setPreset('mouth');
+ const stage=w.document.querySelector('#stage3d');
+ for(const [label,xml] of Object.entries(w.voxDrills)){
+  const d=w.document.querySelector('#drills');
+  d.value=label;
+  await d.onchange({target:d});
+  w.document.querySelector('audio').pause();
+  if(!w.__studio.samples.some(x=>Math.abs(x)>.001))throw Error(label);
+  const phones=[...new DOMParser().parseFromString(xml,'application/xml').querySelectorAll('phoneme')];
+  for(const i of [[0,1],[0,1],[1,3],[1,5],[0,1]][Object.keys(w.voxDrills).indexOf(label)]){
+   const ph=phones[i], t=(+ph.getAttribute('start-ms')+ +ph.getAttribute('end-ms'))/2;
+   w.__studio.seekTo(t);
+   const fig=document.createElement('figure'), c=document.createElement('canvas');
+   c.width=215;c.height=145;
+   const size=Math.min(stage.width,stage.height);
+   c.getContext('2d').drawImage(stage,(stage.width-size)/2,(stage.height-size*.675)/2,size,size*.675,0,0,215,145);
+   fig.append(c,ph.getAttribute('ipa')+' · jaw '+w.__rigState.params.open.toFixed(2));
+   document.body.append(fig);
+   await wait(35);
+  }
+ }
+ for(const name of ['01_conversational','02_contrastive','03_questions']){
+  const res=await fetch('../examples/natural_from_webapp/'+name+'.voxtraml');
+  if(!res.ok)throw Error(name);
+  w.__studio.loadXml(await res.text(),name);
+  w.__studio.seekTo(950);
+  log.textContent+=' · '+name;
+ }
+ log.textContent+=' · Complete';
+}
+check().catch(e=>document.querySelector('#log').textContent=e.stack);
+</script>

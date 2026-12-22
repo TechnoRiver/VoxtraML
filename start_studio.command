@@ -55,7 +55,7 @@ fi
 
 HOST="127.0.0.1"
 PORT="8765"
-URL="http://${HOST}:${PORT}/text-to-voxtraml.html"
+URL="http://${HOST}:${PORT}/voxtraml-studio.html"
 
 echo ""
 echo "Starting VoxtraML Studio at ${URL} ..."

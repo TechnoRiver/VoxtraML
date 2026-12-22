@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>VoxtraML Studio</string>
+	<key>CFBundleDisplayName</key>
+	<string>VoxtraML Studio</string>
+	<key>CFBundleIdentifier</key>
+	<string>org.voxtraml.studio</string>
+	<key>CFBundleExecutable</key>
+	<string>VoxtraMLStudio</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleSignature</key>
+	<string>VXTR</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1.0.2</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>10.13</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>org.voxtraml.studio.start</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>voxtraml-studio</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
