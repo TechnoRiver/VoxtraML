@@ -24,6 +24,11 @@ Generate, reconstruct, validate, and render **natural American English** VoxtraM
    - Click **Synthesize & Play Audio** to hear the natural WORLD-reconstructed speech live-synced with the ARKit 52 facial rig, or click **Download .voxtraml** and drop it into **`voxtraml-to-wav.html`** for identical natural playback offline.
 
 ## Unified 3D VoxtraML Studio (`webapps/voxtraml-studio.html`)
+
+![Screenshot of VoxtraML Studio with the 3D talking head and viseme readout](images/ttsapp.png)
+
+Screenshot of VoxtraML Studio: offline neural speech driving the 3D head, with the live viseme readout.
+
 - Combines `text-to-voxtraml.html` and `voxtraml-to-wav.html` into one app (the legacy apps remain available).
 - Served by default at `http://127.0.0.1:8765/` (also `/voxtraml-studio.html`); also works from `file://`, with Three.js r149 bundled locally at `webapps/vendor/three.min.js`.
 - Main **Studio** tab: 3D facial performance stage (drag to rotate, scroll to zoom, double-click to reset), audio transport, a text box, the **Synthesis Engine** selector and **Synthesize & Play**.
