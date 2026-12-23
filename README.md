@@ -1,6 +1,5 @@
 # VoxtraML Studio • Talking Head with TTS
 
---
 
 **VoxtraML** is a phonetic markup format designed to streamline the development of speech and audio applications, including speech-to-text, transcription, captioning, and lip-sync rendering. It also supports optional viseme data to facilitate accurate facial animation.
 
