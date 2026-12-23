@@ -1,10 +1,10 @@
 # VoxtraML Studio • Talking Head with TTS
 
 --
-**VoxtraML** is a phonetic markup format designed to streamline the development of speech and audio applications, including speech-to-text, transcription, captioning, and lip-sync rendering. It also supports optional viseme data to facilitate accurate facial animation.
---
 
-Built on the VoxtraML specification, VoxtraML Studio is a talking head application that runs entirely offline right inside your desktop browser. You can generate speech directly from a text file to make the avatar speak, or upload your own WAV and MP3 audio tracks to drive the animation. Beyond exporting standard WAV files, the app lets you create and immediately play back VoxtraML phonetic files, as well as record your animated talking head directly into a WebP video.
+**VoxtraML** is a phonetic markup format designed to streamline the development of speech and audio applications, including speech-to-text, transcription, captioning, and lip-sync rendering. It also supports optional viseme data to facilitate accurate facial animation.
+
+Built on the VoxtraML specification, **VoxtraML Studio** is a talking head application that runs entirely offline right inside your desktop browser. You can generate speech directly from a text file to make the avatar speak, or upload your own WAV and MP3 audio tracks to drive the animation. Beyond exporting standard WAV files, the app lets you create and immediately play back VoxtraML phonetic files, as well as record your animated talking head directly into a WebP video.
                    
 
 [Specification](SPECIFICATION.md) · [PDF edition](VoxtraML-1.0-Specification.pdf) · [Three worked examples](examples/specification/)
