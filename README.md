@@ -1,8 +1,15 @@
-# VoxtraML Studio • Offline speech and frame export
+# VoxtraML Studio • Talking Head with TTS
+
+--
+**VoxtraML** is a phonetic markup format designed to streamline the development of speech and audio applications, including speech-to-text, transcription, captioning, and lip-sync rendering. It also supports optional viseme data to facilitate accurate facial animation.
+--
+
+Built on the VoxtraML specification, VoxtraML Studio is a talking head application that runs entirely offline right inside your desktop browser. You can generate speech directly from a text file to make the avatar speak, or upload your own WAV and MP3 audio tracks to drive the animation. Beyond exporting standard WAV files, the app lets you create and immediately play back VoxtraML phonetic files, as well as record your animated talking head directly into a WebP video.
+                   
 
 [Specification](SPECIFICATION.md) · [PDF edition](VoxtraML-1.0-Specification.pdf) · [Three worked examples](examples/specification/)
 
-For document maintenance, run `python3 tools/test_specification.py` to check the example blocks. Rebuild the PDF with `python3 tools/build_specification_pdf.py` using Pandoc and Playwright Chromium. The source uses HTML page comments for section breaks.
+**Running VoxtraML Studio**
 
 Extract the **entire folder**. Double-click **START.html** in a current desktop Chrome or Edge browser with WebGL enabled. The bundled voices, word timing and video encoder run locally. No installation, network or Python service is needed for these features.
 
