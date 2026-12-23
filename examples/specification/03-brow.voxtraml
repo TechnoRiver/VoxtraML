@@ -1,0 +1,37 @@
+<voxtraml xmlns="https://voxtraml.org/ns/1.0"
+          version="1.0" mode="hybrid" conformance="3">
+  <head>
+    <title>Oh with a raised brow</title>
+    <timing fps="60" curve-step-ms="100"/>
+    <phoneme-set name="ipa"/>
+    <viseme-set name="arkit-52"/>
+  </head>
+  <speakers>
+    <speaker id="s1" name="Reader"/>
+  </speakers>
+  <track id="t1" speaker="s1">
+    <phrase start-ms="0" end-ms="500">
+      <word text="oh" start-ms="0" end-ms="500">
+        <syllable text="oh" start-ms="0" end-ms="500" stress="1">
+          <phoneme ipa="oʊ" start-ms="0" end-ms="500"/>
+        </syllable>
+      </word>
+    </phrase>
+    <pause start-ms="500" end-ms="800"/>
+    <curves>
+      <curve name="custom" custom-name="jali:jaw" unit="norm">
+        0.12 0.35 0.30 0.22 0.10 0 0 0
+      </curve>
+      <keyframe-curve name="custom" custom-name="facs:AU01"
+                      unit="norm" interpolation="linear">
+        <kf time-ms="0" value="0"/>
+        <kf time-ms="200" value="0.65"/>
+        <kf time-ms="500" value="0"/>
+      </keyframe-curve>
+      <curve name="custom" custom-name="arkit:mouthPucker"
+             unit="norm" interpolation="step">
+        0.10 0.18 0.22 0.40 0.52 0 0 0
+      </curve>
+    </curves>
+  </track>
+</voxtraml>

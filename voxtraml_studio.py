@@ -409,6 +409,16 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._send_file(WEBAPPS_DIR / "assets" / rel, ctype)
                 return
 
+        if route == "/export.js":
+            self._send_file(WEBAPPS_DIR / "export.js", "application/javascript; charset=utf-8")
+            return
+
+        if route.startswith("/speech/"):
+            rel = route[len("/speech/"):]
+            if rel in {"align.js", *(f"acoustic{i}.js" for i in range(6))}:
+                self._send_file(WEBAPPS_DIR / "speech" / rel, "application/javascript; charset=utf-8")
+                return
+
         if route.startswith("/neural/"):
             rel = route[len("/neural/"):]
             if "/" not in rel and ".." not in rel and rel.endswith(".js"):

@@ -21,14 +21,14 @@
     <phrase id="p1" start-ms="0" end-ms="1547" delivery="neutral" phrase-type="statement" boundary-tone="L-L%" break-after="4" tempo-scale="1.00" pitch-register-shift-st="0.00" declination-st="-2.40" pre-boundary-lengthening="1.24" energy-db="0.00">
       <word text="Five" start-ms="0" end-ms="321" emphasis="0.68" emphasis-level="moderate" prominence="secondary" pitch-accent="H*" pitch-offset-st="0.80" duration-scale="1.00" gain-db="0.20">
         <syllable text="Five" syllabic="single" start-ms="0" end-ms="321" stress="1" emphasis="0.76" pitch-accent="H*" pitch-offset-st="0.80" duration-scale="1.00" gain-db="0.20" sung="false">
-          <phoneme ipa="f" start-ms="0" end-ms="87" viseme="FF" weight="0.93" attack-ms="12" release-ms="14" seal="true" voiced="false" nasal="false" />
+          <phoneme ipa="f" start-ms="0" end-ms="87" viseme="FF" weight="0.93" attack-ms="12" release-ms="14" seal="false" voiced="false" nasal="false" />
           <phoneme ipa="aɪ" start-ms="87" end-ms="244" viseme="aa" weight="0.93" attack-ms="18" release-ms="22" seal="false" voiced="true" nasal="false" />
-          <phoneme ipa="v" start-ms="244" end-ms="321" viseme="FF" weight="0.93" attack-ms="12" release-ms="14" seal="true" voiced="true" nasal="false" />
+          <phoneme ipa="v" start-ms="244" end-ms="321" viseme="FF" weight="0.93" attack-ms="12" release-ms="14" seal="false" voiced="true" nasal="false" />
         </syllable>
       </word>
       <word text="very" start-ms="333" end-ms="673" emphasis="0.68" emphasis-level="moderate" prominence="secondary" pitch-accent="!H*" pitch-offset-st="0.30" duration-scale="1.00" gain-db="0.20">
         <syllable text="ve" syllabic="begin" start-ms="333" end-ms="521" stress="1" emphasis="0.76" pitch-accent="!H*" pitch-offset-st="0.30" duration-scale="1.00" gain-db="0.20" sung="false">
-          <phoneme ipa="v" start-ms="333" end-ms="410" viseme="FF" weight="0.93" attack-ms="12" release-ms="14" seal="true" voiced="true" nasal="false" />
+          <phoneme ipa="v" start-ms="333" end-ms="410" viseme="FF" weight="0.93" attack-ms="12" release-ms="14" seal="false" voiced="true" nasal="false" />
           <phoneme ipa="ɛ" start-ms="410" end-ms="521" viseme="E" weight="0.93" attack-ms="18" release-ms="22" seal="false" voiced="true" nasal="false" />
         </syllable>
         <syllable text="ry" syllabic="end" start-ms="521" end-ms="673" stress="0" emphasis="0.58" pitch-accent="none" pitch-offset-st="0.00" duration-scale="1.00" gain-db="0.00" sung="false">
@@ -38,14 +38,14 @@
       </word>
       <word text="fine" start-ms="685" end-ms="998" emphasis="0.68" emphasis-level="moderate" prominence="secondary" pitch-accent="!H*" pitch-offset-st="0.30" duration-scale="1.00" gain-db="0.20">
         <syllable text="fine" syllabic="single" start-ms="685" end-ms="998" stress="1" emphasis="0.76" pitch-accent="!H*" pitch-offset-st="0.30" duration-scale="1.00" gain-db="0.20" sung="false">
-          <phoneme ipa="f" start-ms="685" end-ms="772" viseme="FF" weight="0.93" attack-ms="12" release-ms="14" seal="true" voiced="false" nasal="false" />
+          <phoneme ipa="f" start-ms="685" end-ms="772" viseme="FF" weight="0.93" attack-ms="12" release-ms="14" seal="false" voiced="false" nasal="false" />
           <phoneme ipa="aɪ" start-ms="772" end-ms="929" viseme="aa" weight="0.93" attack-ms="18" release-ms="22" seal="false" voiced="true" nasal="false" />
           <phoneme ipa="n" start-ms="929" end-ms="998" viseme="nn" weight="0.93" attack-ms="12" release-ms="14" seal="false" voiced="true" nasal="true" />
         </syllable>
       </word>
       <word text="feathers" start-ms="1010" end-ms="1547" emphasis="0.82" emphasis-level="strong" prominence="primary" pitch-accent="H*" pitch-offset-st="1.50" duration-scale="1.10" gain-db="1.00">
         <syllable text="fea" syllabic="begin" start-ms="1010" end-ms="1228" stress="1" emphasis="0.90" pitch-accent="H*" pitch-offset-st="1.50" duration-scale="1.10" gain-db="1.00" sung="false">
-          <phoneme ipa="f" start-ms="1010" end-ms="1105" viseme="FF" weight="0.97" attack-ms="12" release-ms="14" seal="true" voiced="false" nasal="false" />
+          <phoneme ipa="f" start-ms="1010" end-ms="1105" viseme="FF" weight="0.97" attack-ms="12" release-ms="14" seal="false" voiced="false" nasal="false" />
           <phoneme ipa="ɛ" start-ms="1105" end-ms="1228" viseme="E" weight="0.97" attack-ms="18" release-ms="22" seal="false" voiced="true" nasal="false" />
         </syllable>
         <syllable text="thers" syllabic="end" start-ms="1228" end-ms="1547" stress="0" emphasis="0.72" pitch-accent="none" pitch-offset-st="0.00" duration-scale="1.36" gain-db="0.00" sung="false">

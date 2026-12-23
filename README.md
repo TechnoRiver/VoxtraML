@@ -1,12 +1,17 @@
-# VoxtraML Studio • Offline Neural Edition
+# VoxtraML Studio • Offline speech and frame export
 
-**VoxtraML Studio** is a text-to-speech and 3D talking-head web app. Enter any text, click **Synthesize & Play**, and the 3D human head speaks out loud with lips, jaw, and facial expressions synchronized to the synthesized speech.
+[Specification](SPECIFICATION.md) · [PDF edition](VoxtraML-1.0-Specification.pdf) · [Three worked examples](examples/specification/)
 
-**Start here** — Extract the whole ZIP and double-click START.html. Choose Heart or Michael and click Synthesize & Play. The default engine runs offline in your browser. No Python setup is needed for this mode.# VoxtraML Studio • Offline Neural Edition
+For document maintenance, run `python3 tools/test_specification.py` to check the example blocks. Rebuild the PDF with `python3 tools/build_specification_pdf.py` using Pandoc and Playwright Chromium. The source uses HTML page comments for section breaks.
 
-**About** — This app is built on top of the **VoxtraML 1.0** specification , an open, XSD-validated XML standard for vocal performance, prosody, text-to-speech, and facial lip-sync markup. A single `.voxtraml` document captures millisecond-timed phrases, words, syllables, and IPA phonemes alongside ToBI prosody, emphasis, pauses, time-dependent articulatory gestures (viseme posture families with onset/apex/release dynamics and coarticulation), continuous facial animation curves (`jali:*`, `facs:AU*`, and `arkit:*`), and optional embedded acoustic reconstruction frames (`world-mgc-bap-v1`) for deterministic offline playback. Designed for descriptive, prescriptive, and hybrid workflows—and backed by a formal W3C XSD 1.0 schema, reference validator, and Unix-composable CLI tools—VoxtraML keeps synthesized speech and 3D facial animation portable, inspectable, and tightly synchronized from a single source file.
+Extract the **entire folder**. Double-click **START.html** in a current desktop Chrome or Edge browser with WebGL enabled. The bundled voices, word timing and video encoder run locally. No installation, network or Python service is needed for these features.
 
-See [local speech and playback](docs/LOCAL-SPEECH.md) for the two neural examples, tests, licenses, and compatibility notes. The Python launcher below is optional.
+- **Animate a recording** — Open **Synthesize from Audio File**, choose a WAV or MP3 and try a 5–10 second excerpt. Use **English speech** for narration over music. The transcript box can stay empty. Preview, check **Review detected words**, then correct any spelling or timing problems and preview again.
+- **Open an existing performance** — Drop a VoxtraML file with embedded audio on the Studio page. Press Play, then **Record current performance** to export it directly.
+- **Create speech** — Choose one of the eight Kokoro voices. **Hear voice** plays a short bundled sample. **Compare CPU and WebGPU** runs a local benchmark.
+- **Save video** — Choose aspect, frame rate and frame size. Start with **30 fps** and **720p**. Use **60 fps** for more temporal detail. Use **360p** when testing. These controls apply to all recording buttons.
+
+[Audio timing, skin shading, video settings and known limits](docs/RECORDING.md) · [Voice and model information](docs/LOCAL-SPEECH.md) · [Articulation guide](docs/ARTICULATION.md)
 
 # VoxtraML 1.0 Studio & TTS Tools
  
@@ -28,11 +33,6 @@ Generate, reconstruct, validate, and render **natural American English** VoxtraM
    - Click **Synthesize & Play Audio** to hear the natural WORLD-reconstructed speech live-synced with the ARKit 52 facial rig, or click **Download .voxtraml** and drop it into **`voxtraml-to-wav.html`** for identical natural playback offline.
 
 ## Unified 3D VoxtraML Studio (`webapps/voxtraml-studio.html`)
-
-![Screenshot of VoxtraML Studio with the 3D talking head and viseme readout](images/ttsapp.png)
-
-Screenshot of VoxtraML Studio: offline neural speech driving the 3D head, with the live viseme readout.
-
 - Combines `text-to-voxtraml.html` and `voxtraml-to-wav.html` into one app (the legacy apps remain available).
 - Served by default at `http://127.0.0.1:8765/` (also `/voxtraml-studio.html`); also works from `file://`, with Three.js r149 bundled locally at `webapps/vendor/three.min.js`.
 - Main **Studio** tab: 3D facial performance stage (drag to rotate, scroll to zoom, double-click to reset), audio transport, a text box, the **Synthesis Engine** selector and **Synthesize & Play**.
@@ -41,7 +41,7 @@ Screenshot of VoxtraML Studio: offline neural speech driving the 3D head, with t
 - The 3D head is driven by the 11 `jali:*` curves and 19 `facs:AU*` Action Units, with ARKit 52 fallback for older documents.
 - **Realistic 3D head:** a bundled, anatomically realistic human head GLB (Avaturn avatar distributed with the MIT-licensed TalkingHead project) with 72 ARKit/Oculus morph targets, rendered with multi-map PBR: albedo, micro-pore/lip-striation normal map, roughness map (glossier lips/T-zone), AO/cavity map, skin sheen and clearcoat eyes, under studio image-based lighting (PMREM `RoomEnvironment`) with ACES filmic tone mapping. The JALI + FACS rig drives `jawOpen`, `mouthPucker/Funnel/Stretch/Press/Roll*`, `mouthUpperUp*`, `mouthLowerDown*`, `mouthSmile*`, brow and cheek/eye Action Units, plus natural blinking, saccades and prosodic head motion. Model data is embedded as base64 in `webapps/assets/head_model.js`, so it loads over both `http://` and `file://`. **License note:** Avaturn models are free for non-commercial use; for commercial use check Avaturn's terms or swap the model.
 - **Start Studio Engine button:** when the Studio Engine is offline, a **Start Studio Engine** button appears beside the `Studio Offline` badge (and in a helper bar). It opens `voxtraml-studio://start` through a hidden iframe (the page stays put) and polls `/api/health` every 600 ms for up to 10 s, switching to `Studio Online: Neural en-US + WORLD` as soon as the engine responds. If it is still offline, a tip offers **Copy Terminal Command** (`python3 voxtraml_studio.py`) and notes that double-clicking `VoxtraML Studio.app` once enables one-click browser launch on macOS. Browsers cannot launch local programs without such a registered URL handler.
-- **Advanced Options** also has a **3D Rendering Quality** toggle (Multi-Map PBR + Studio IBL vs Basic Lighting) and a wireframe view.
+- **Advanced Options** also has a **3D Rendering Quality** toggle (Skin, Multi-Map PBR + Studio IBL or Basic Lighting) and a wireframe view.
 
 ## Offline Mode (No Local Server)
 - Opening `webapps/text-to-voxtraml.html` directly from `file://` without the Studio server automatically runs in **Offline Prosody Mode**:

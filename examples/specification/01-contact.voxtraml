@@ -1,0 +1,22 @@
+<voxtraml xmlns="https://voxtraml.org/ns/1.0"
+          version="1.0" mode="prescriptive" conformance="1">
+  <head>
+    <title>Press, open, touch</title>
+    <timing fps="30"/>
+    <phoneme-set name="ipa"/>
+    <viseme-set name="oculus-15"/>
+  </head>
+  <speakers>
+    <speaker id="s1" name="Reader"/>
+  </speakers>
+  <track speaker="s1">
+    <phrase start-ms="0" end-ms="580">
+      <phoneme ipa="m" viseme="PP" start-ms="0" end-ms="150"
+               seal="true" nasal="true"/>
+      <phoneme ipa="ɑ" viseme="aa" start-ms="150" end-ms="400"/>
+      <phoneme ipa="f" viseme="FF" start-ms="400" end-ms="580"
+               voiced="false" seal="false"/>
+    </phrase>
+    <pause start-ms="580" end-ms="800" mouth="relaxed"/>
+  </track>
+</voxtraml>

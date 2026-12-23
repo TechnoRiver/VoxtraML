@@ -1,0 +1,38 @@
+<voxtraml xmlns="https://voxtraml.org/ns/1.0"
+          version="1.0" mode="prescriptive" lang="en-US">
+  <head>
+    <title>Five</title>
+    <timing fps="30" curve-step-ms="100"/>
+    <phoneme-set name="ipa"/>
+    <viseme-set name="preston-blair-9"/>
+  </head>
+  <speakers>
+    <speaker id="s1" name="Alex" base-f0-hz="170">
+      <voice-profile engine-hint="formant" breathiness="0.10"/>
+    </speaker>
+  </speakers>
+  <track speaker="s1">
+    <phrase start-ms="0" end-ms="500" boundary-tone="L-L%">
+      <word text="five" start-ms="0" end-ms="500" emphasis="0.8">
+        <syllable text="five" start-ms="0" end-ms="500" stress="1">
+          <phoneme ipa="f" viseme="G" start-ms="0" end-ms="100"
+                   voiced="false"/>
+          <phoneme ipa="aɪ" viseme="D" start-ms="100" end-ms="380"
+                   attack-ms="35" release-ms="40"/>
+          <phoneme ipa="v" viseme="G" start-ms="380" end-ms="500"/>
+        </syllable>
+      </word>
+    </phrase>
+    <break start-ms="500" end-ms="700" duration-ms="200"/>
+    <curves>
+      <curve name="rms" unit="norm">0.1 0.5 0.8 0.6 0.3 0 0</curve>
+      <keyframe-curve name="f0" unit="hz" interpolation="cubic">
+        <kf time-ms="0" value="0"/>
+        <kf time-ms="100" value="170"/>
+        <kf time-ms="240" value="195"/>
+        <kf time-ms="490" value="155"/>
+        <kf time-ms="500" value="0"/>
+      </keyframe-curve>
+    </curves>
+  </track>
+</voxtraml>

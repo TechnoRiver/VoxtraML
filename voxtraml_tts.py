@@ -74,12 +74,12 @@ FUNCTION_WORDS = {
 # Canonical IPA phoneme properties:
 # ipa -> (oculus_15, preston_blair_9, is_vowel, voiced, nasal, seal, base_ms, jaw_open)
 PHONEME_INFO: Dict[str, Tuple[str, str, bool, bool, bool, bool, int, float]] = {
-    # Bilabials & labiodentals (seal=True)
+    # Bilabials seal both lips. Labiodentals keep an airflow gap.
     "p":   ("PP", "A", False, False, False, True,  75, 0.00),
     "b":   ("PP", "A", False, True,  False, True,  70, 0.00),
     "m":   ("PP", "A", False, True,  True,  True,  80, 0.02),
-    "f":   ("FF", "G", False, False, False, True,  90, 0.08),
-    "v":   ("FF", "G", False, True,  False, True,  80, 0.08),
+    "f":   ("FF", "G", False, False, False, False,  90, 0.08),
+    "v":   ("FF", "G", False, True,  False, False,  80, 0.08),
     # Dentals
     "θ":   ("TH", "H", False, False, False, False, 85, 0.14),
     "ð":   ("TH", "H", False, True,  False, False, 70, 0.14),

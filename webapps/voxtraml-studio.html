@@ -11,6 +11,10 @@
 <script src="neural/runtime.js"></script>
 <script src="neural/dictionary.js"></script>
 <script src="neural/local.js"></script>
+<script src="neural/previews.js"></script>
+<script src="vendor/webm-muxer.js"></script>
+<script src="export.js"></script>
+<script src="speech/align.js"></script>
 <script src="assets/drills.js"></script>
 <script src="assets/head_model.js"></script>
 <style>
@@ -134,6 +138,28 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
 .synth-progress.done .synth-progress-fill::after,.synth-progress.error .synth-progress-fill::after{animation:none;display:none}
 .synth-progress.error .synth-progress-fill{background:#b91c1c}
 @keyframes spShine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+/* ---- Record From Text + audio-file synthesis ---- */
+.rec-group{display:flex;align-items:flex-end;gap:8px;flex:none}
+.rec-group label{display:flex;flex-direction:column;gap:6px;font-size:.8rem;color:var(--muted);font-weight:600;flex:none;min-width:0}
+.rec-group select{padding:10px 10px}
+.btn.record{background:linear-gradient(135deg,#e11d48,#be123c);border-color:#e11d48;color:#fff;font-size:1rem;padding:11px 18px;box-shadow:0 8px 24px rgba(190,18,60,.30);white-space:nowrap}
+.btn.record:hover{filter:brightness(1.08);background:linear-gradient(135deg,#e11d48,#be123c)}
+.btn.record.recording{background:#7f1d1d;border-color:#ef4444}
+.rec-pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:999px;border:1px solid #166534;background:#052e16;color:#86efac;font-size:.82rem;font-weight:600;text-decoration:none}
+.rec-pill[hidden]{display:none}
+.rec-pill:hover{filter:brightness(1.15)}
+.audio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 18px;margin-top:10px}
+.audio-grid label,.audio-file-label{display:flex;flex-direction:column;gap:6px;font-size:.8rem;color:var(--muted);font-weight:600}
+.audio-grid .pair{display:flex;gap:10px;align-items:center}
+.audio-grid input[type=number]{width:92px;background:#0a1020;color:var(--text);border:1px solid #2a3a5e;border-radius:10px;padding:8px 9px;font-size:.9rem;font-family:inherit}
+.audio-grid input[type=range]{flex:1;min-width:80px}
+.audio-file-label input[type=file]{color:var(--muted);font-size:.84rem}
+#audioFileInfo{font-size:.82rem;color:var(--muted);margin-top:8px}
+#audioSelReadout{font-size:.84rem;color:#a5b4fc;margin-top:8px;font-variant-numeric:tabular-nums}
+#audioFileTranscript{width:100%;min-height:54px;resize:vertical;background:#0a1020;color:var(--text);border:1px solid #2a3a5e;border-radius:10px;padding:9px 11px;font-size:.92rem;font-family:inherit;margin-top:6px}
+#editWords[hidden],#audioCancel[hidden]{display:none}
+#recHint{color:var(--muted);flex:1 1 210px;line-height:1.45}
+#audioFileStatus{font-size:.84rem;color:var(--muted);margin-left:4px}
 </style>
 </head>
 <body>
@@ -187,13 +213,58 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
         </select>
       </label>
       <label id="localVoices">English voice
-        <select id="localVoice"><option value="af_heart">Heart · US</option><option value="am_michael">Michael · US</option></select>
+        <select id="localVoice">
+          <optgroup label="Female · American English">
+            <option value="af_heart">Heart</option><option value="af_bella">Bella</option>
+            <option value="af_nicole">Nicole</option><option value="af_sarah">Sarah</option>
+          </optgroup>
+          <optgroup label="Male · American English">
+            <option value="am_michael">Michael</option><option value="am_adam">Adam</option>
+            <option value="am_fenrir">Fenrir</option><option value="am_puck">Puck</option>
+          </optgroup>
+        </select>
+      </label>
+      <label id="computeLabel">Speech processing
+        <select id="compute">
+          <option value="auto">Auto · GPU or CPU</option>
+          <option value="webgpu">WebGPU · experimental</option>
+          <option value="cpu" selected>CPU · WebAssembly</option>
+        </select>
       </label>
       <button id="btnSynthesize" class="btn primary">&#9654; Synthesize &amp; Play</button>
+      <div class="rec-group">
+        <label>Video format
+          <select id="recAspect" title="Aspect ratio of the recorded video">
+            <option value="16:9" selected>16:9</option>
+            <option value="9:16">9:16</option>
+          </select>
+        </label>
+        <button id="btnRecordText" class="btn record" type="button" title="Synthesize the text, then record the talking head (current 3D orientation) to an MP4 / WebM video">&#9210; Record From Text</button>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:12px;align-items:end">
+      <label>Recording
+        <select id="exportFPS">
+          <option value="30">Frame by frame · 30 fps</option>
+          <option value="60">Frame by frame · 60 fps</option>
+          <option value="24">Frame by frame · 24 fps</option>
+          <option value="live">Live · compatibility</option>
+        </select>
+      </label>
+      <label>Frame size
+        <select id="exportSize"><option value="720">720p</option><option value="360">360p · draft</option><option value="1080">1080p</option></select>
+      </label>
+      <small id="recHint">WebM with sound · all Record buttons use these settings. Rendering can take longer than playback.</small>
+    </div>
+    <div class="btn-row" id="speedRow">
+      <button class="btn" id="hearVoice" title="Play a bundled sample of the selected voice">Hear voice</button>
+      <button class="btn" id="speedTest">Compare CPU and WebGPU</button>
+      <span id="speedStatus" role="status" style="font-size:.82rem;color:var(--muted)">Optional speed test · Auto uses the faster result for this tab.</span>
     </div>
     <div class="btn-row" id="localSave" style="display:none;margin-top:12px">
       <button class="btn success" id="saveLocalWav">Save WAV</button>
       <button class="btn" id="saveLocalXml">Save VoxtraML with audio</button>
+      <button class="btn record" id="recordLoaded" title="Record the current animation with its rendered audio">Record current performance</button>
     </div>
     <div id="localProgress" role="status" aria-live="polite" style="margin-top:10px;font-size:.9rem"></div>
     <div id="synthProgress" class="synth-progress" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="synthProgressLabel">
@@ -203,6 +274,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       </div>
       <div class="synth-progress-track"><div id="synthProgressFill" class="synth-progress-fill"></div></div>
     </div>
+    <a id="recDownload" class="rec-pill" hidden download>&#11015; Download recorded video</a>
     <div class="btn-row" style="margin-top:12px">
 <select aria-label="Articulation examples" id="drills"><option value="">Choose a speech example</option></select>
 <button class="btn" id="mouthCam">Lip close-up</button>
@@ -212,6 +284,41 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
   </section>
 
   <section class="inspector">
+    <details id="detAudioFile">
+      <summary>Synthesize from Audio File (WAV / MP3) <span class="sub" id="audioFileSummary">Select .wav or .mp3 &middot; trim &amp; lip-sync</span></summary>
+      <div class="details-body">
+        <label class="audio-file-label">Audio file
+          <input id="audioFileInput" type="file" accept=".wav,.mp3,audio/wav,audio/mpeg,audio/*">
+        </label>
+        <div id="audioFileInfo">No audio file loaded.</div>
+        <div class="audio-grid">
+          <label>Start time (s)
+            <span class="pair"><input id="audioStartNum" type="number" min="0" step="0.001" value="0.0"><input id="audioStartRange" type="range" min="0" max="1" step="0.001" value="0"></span>
+          </label>
+          <label>Duration (s)
+            <span class="pair"><input id="audioDurNum" type="number" min="0.1" step="0.001" value="0.0"><input id="audioDurRange" type="range" min="0.1" max="1" step="0.001" value="1"></span>
+          </label>
+        </div>
+        <label class="audio-file-label">Lip sync
+          <select id="audioMode">
+            <option value="neural">English speech · offline word timing</option>
+            <option value="fast">Fast acoustic · any language</option>
+          </select>
+          <small>Use English timing for narration over music. The first analysis may take a few minutes. Preview and record reuse the same timing.</small>
+        </label>
+        <div id="audioSelReadout">Selected: &mdash;</div>
+        <label class="audio-file-label" style="margin-top:10px">Optional transcript (improves consonant accuracy)
+          <textarea id="audioFileTranscript" spellcheck="true" placeholder="Leave blank for automatic timing, or paste the words in the selected passage."></textarea>
+        </label>
+        <div class="btn-row">
+          <button class="btn primary" id="btnAudioSynth" type="button" style="font-size:.9rem;padding:9px 16px" disabled>&#9654; Synthesize from Audio &amp; Play</button>
+          <button class="btn record" id="btnAudioRecord" type="button" style="font-size:.9rem;padding:9px 16px" disabled>&#9210; Record from Audio</button>
+          <button class="btn" type="button" id="editWords" hidden>Review detected words</button>
+          <button class="btn" id="audioCancel" hidden>Cancel analysis</button>
+          <span id="audioFileStatus"></span>
+        </div>
+      </div>
+    </details>
     <details id="detXml">
       <summary>VoxtraML 1.0 XML <span class="sub" id="xmlSummary">&mdash;</span></summary>
       <div class="details-body">
@@ -336,7 +443,8 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       </label>
       <label>3D Rendering Quality
         <select id="ctrlQuality">
-          <option value="pbr" selected>Multi-Map PBR + Studio IBL</option>
+          <option value="skin" selected>Skin · soft scatter + baked AO</option>
+          <option value="pbr">Multi-Map PBR + Studio IBL</option>
           <option value="basic">Basic Lighting (albedo only)</option>
         </select>
       </label>
@@ -440,8 +548,8 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     "p":   ["PP","A",false,false,false,true,  75,0.00],
     "b":   ["PP","A",false,true, false,true,  70,0.00],
     "m":   ["PP","A",false,true, true, true,  80,0.02],
-    "f":   ["FF","G",false,false,false,true,  90,0.08],
-    "v":   ["FF","G",false,true, false,true,  80,0.08],
+    "f":   ["FF","G",false,false,false,false,  90,0.08],
+    "v":   ["FF","G",false,true, false,false,  80,0.08],
     "θ":   ["TH","H",false,false,false,false, 85,0.14],
     "ð":   ["TH","H",false,true, false,false, 70,0.14],
     "t":   ["DD","B",false,false,false,false, 72,0.12],
@@ -674,6 +782,15 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     return { jali, facs };
   }
 
+  // Generated segments are chronological. Advance the local overlap range once per sample.
+  function overlapWindow(phones,pad){
+    let lo=0,hi=0;
+    return time=>{
+      while(lo<phones.length&&phones[lo].endMs<time-pad)lo++;
+      while(hi<phones.length&&phones[hi].startMs<=time+pad)hi++;
+      return phones.slice(lo,hi);
+    };
+  }
   function buildJaliFacsCurvesJS(items, rmsArr, f0Arr, stepMs, nSamples, styleName) {
     const phonemes = [];
     items.forEach(it => {
@@ -691,6 +808,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     voiced.sort((a, b) => a - b);
     const medF0 = voiced.length ? voiced[Math.floor(voiced.length / 2)] : 150;
 
+    const windowAt=overlapWindow(phonemes,42);
     const jaliCurves = {};
     const facsCurves = {};
     JALI_CURVES.forEach(k => jaliCurves[k] = new Array(nSamples).fill(0));
@@ -700,44 +818,25 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       const tMs = i * stepMs;
       const rms = rmsArr && i < rmsArr.length ? rmsArr[i] : 0;
       const f0 = f0Arr && i < f0Arr.length ? f0Arr[i] : 0;
-      const fr = jaliFacsFrameAt(phonemes, rms, f0, medF0, tMs, styleName || "conversational");
+      const fr = jaliFacsFrameAt(windowAt(tMs), rms, f0, medF0, tMs, styleName || "conversational");
       JALI_CURVES.forEach(k => jaliCurves[k][i] = fr.jali[k]);
       FACS_AUS.forEach(k => facsCurves[k][i] = fr.facs[k]);
     }
     return { jaliCurves, facsCurves };
   }
 
-  function extractPrefixedCurves(parsedCurves, prefix) {
-    const found = {};
-    let n = 0;
-    if (!parsedCurves) return null;
-    Object.keys(parsedCurves).forEach(k => {
-      if (k.startsWith(prefix) && parsedCurves[k]) {
-        const vals = Array.isArray(parsedCurves[k]) ? parsedCurves[k] : parsedCurves[k].values;
-        if (vals && vals.length) {
-          found[k.slice(prefix.length)] = {
-            values: vals,
-            stepMs: parsedCurves[k].stepMs || 10,
-            startMs: parsedCurves[k].startMs || 0
-          };
-          n++;
-        }
-      }
-    });
-    return n > 0 ? found : null;
+  function extractPrefixedCurves(parsedCurves,prefix){
+    const map={};
+    for(const [name,raw] of Object.entries(parsedCurves||{})){
+      if(!name.startsWith(prefix)||!raw)continue;
+      const c=Array.isArray(raw)?{kind:"dense",values:raw}:raw;
+      if(c.values?.length||c.points?.length)map[name.slice(prefix.length)]=makeCurveSampler(c);
+    }
+    return Object.keys(map).length?map:null;
   }
-
-  function samplePrefixedCurves(curveMap, keys, tMs) {
-    const out = {};
-    keys.forEach(k => {
-      const c = curveMap && curveMap[k];
-      if (!c || !c.values || !c.values.length) { out[k] = 0; return; }
-      const pos = (tMs - (c.startMs || 0)) / (c.stepMs || 10);
-      const i = Math.floor(pos);
-      if (i <= 0) out[k] = c.values[0];
-      else if (i >= c.values.length - 1) out[k] = c.values[c.values.length - 1];
-      else { const f = pos - i; out[k] = c.values[i] * (1 - f) + c.values[i + 1] * f; }
-    });
+  function samplePrefixedCurves(map,keys,tMs){
+    const out={};
+    for(const k of keys)out[k]=map[k]?.(tMs)??0;
     return out;
   }
 
@@ -1363,7 +1462,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       // "hold" keeps previous posture: approximated by coarticulation release tails already blended above.
     });
 
-    // Seal enforcement: bilabial/labiodental closure wins (spec 6.1 steps 2 & 5)
+    // Seal enforcement: bilabial closure takes priority
     if (sealW > 0.5) {
       const k = Math.min(1, (sealW - 0.5) / 0.4);
       jaw *= (1 - 0.9 * k);
@@ -1907,16 +2006,24 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     return clauses;
   }
 
+  // Keep individual XML text nodes below common parser limits. Use textContent
+  // or itertext() when reading. Comments do not change the base64 payload.
+  function audioPayload(binary){
+    const encoded=btoa(binary),chunks=[];
+    for(let i=0;i<encoded.length;i+=4194304)chunks.push(encoded.slice(i,i+4194304));
+    return chunks.join("<!-- audio continuation -->");
+  }
   function generateVoxtraml(opts) {
-    const clauses = parseProsodicClauses(opts.text);
-    if (!clauses.length) throw new Error("Please enter an English paragraph.");
+    const clauses = opts.aligned ? [] : parseProsodicClauses(opts.text);
+    if (!opts.aligned && !clauses.length) throw new Error("Please enter an English paragraph.");
 
     const prof = DELIVERY_PROFILES[opts.delivery] || DELIVERY_PROFILES.neutral;
     const xsdDelivery = XSD_DELIVERIES.has(opts.delivery) ? opts.delivery : "warm";
     const voiceId = opts.voiceId || "en-US-AndrewNeural";
-    const vmeta = VOICE_META[voiceId] || { gender: "male", pitch: 118, register: "low" };
+    const vmeta = (opts.local ? VOICE_META[voiceId.startsWith("af_")?"af_heart":"am_michael"] : VOICE_META[voiceId]) || { gender: "male", pitch: 118, register: "low" };
     const rateScale = (168 / Math.max(80, Math.min(260, opts.wpm || 168))) / prof.rate;
-    const baseF0 = Math.max(65, Math.min(400, (opts.pitchHz || vmeta.pitch) * prof.pitch));
+    const pitches=opts.measured?.f0.filter(x=>x>45).sort((a,b)=>a-b);
+    const baseF0 = Math.max(65, Math.min(400, pitches?.[Math.floor(pitches.length/2)] || (opts.pitchHz || vmeta.pitch) * prof.pitch));
 
     const items = [];
     let tMs = 0;
@@ -2100,6 +2207,13 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
         rmsArr[i]=Math.min(1,4*Math.sqrt(power/Math.max(1,hi-lo)));
       }
     }
+    if (opts.measured) {
+      // Measured prosody (audio-file lip-sync): real RMS loudness and F0 pitch at the 10 ms curve step.
+      for (let i = 0; i < nSamples; i++) {
+        if (opts.measured.rms) rmsArr[i] = +Math.min(1, Math.max(0, opts.measured.rms[Math.min(opts.measured.rms.length - 1, i)] || 0)).toFixed(3);
+        if (opts.measured.f0) f0Arr[i] = +Math.max(0, opts.measured.f0[Math.min(opts.measured.f0.length - 1, i)] || 0).toFixed(1);
+      }
+    }
     const rigMode = (opts.facialRig || "all").toLowerCase();
     const emitJaliFacs = (rigMode === "all" || rigMode === "jali-facs");
     const emitArkit = (opts.visemeSet === "arkit-52") && (rigMode === "all" || rigMode === "arkit-52");
@@ -2107,7 +2221,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     const arkitCurves = emitArkit ? buildArkitCurves(items, jawArr, rmsArr, stepMs, nSamples) : null;
 
     const spkId = sanitizeId(opts.speaker || "narrator");
-    const docMode = (opts.mode === "prescriptive" || opts.mode === "hybrid") ? opts.mode : "prescriptive";
+    const docMode = (["descriptive","prescriptive","hybrid"].includes(opts.mode)) ? opts.mode : "prescriptive";
     const f0Min = Math.max(55, Math.round(baseF0 * 0.65));
     const f0Max = Math.min(500, Math.round(baseF0 * 1.85));
 
@@ -2124,7 +2238,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     lines.push('  </head>');
     lines.push('  <speakers>');
     lines.push('    <speaker id="' + spkId + '" name="' + escXml(opts.speaker || "Narrator") + '" role="speech" lang="en-US" accent="en-US" base-f0-hz="' + baseF0.toFixed(1) + '" pitch-range-hz="' + f0Min + '-' + f0Max + '">');
-    lines.push('      <voice-profile gender="' + vmeta.gender + '" age-group="adult" pitch-register="' + vmeta.register + '" vocal-tract-scale="1.0" breathiness="' + prof.breathiness.toFixed(2) + '" roughness="0.08" brightness="0.05" voice-id="' + escXml(voiceId) + '" engine-hint="neural"/>');
+    if(!opts.measured)lines.push('      <voice-profile gender="' + vmeta.gender + '" age-group="adult" pitch-register="' + vmeta.register + '" vocal-tract-scale="1.0" breathiness="' + prof.breathiness.toFixed(2) + '" roughness="0.08" brightness="0.05" voice-id="' + escXml(voiceId) + '" engine-hint="neural"/>');
     lines.push('    </speaker>');
     lines.push('  </speakers>');
     lines.push('  <track id="t1" speaker="' + spkId + '" role="speech" lang="en-US" accent="en-US">');
@@ -2178,7 +2292,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       for(let i=0;i<wav.length;i+=16384)binary+=String.fromCharCode(...wav.subarray(i,i+16384));
       lines.push('    <reconstruction>');
       lines.push('      <source-audio sample-rate="24000" channels="1" duration-ms="'+tMs+'" codec="wav-pcm16"/>');
-      lines.push('      <acoustic-frames codec="custom" hop-ms="0.5" frame-count="'+(opts.aligned.samples.length/12)+'" sample-rate="24000" encoding="base64">'+btoa(binary)+'</acoustic-frames>');
+      lines.push('      <acoustic-frames codec="custom" hop-ms="0.5" frame-count="'+(opts.aligned.samples.length/12)+'" sample-rate="24000" encoding="base64">'+audioPayload(binary)+'</acoustic-frames>');
       lines.push('    </reconstruction>');
     }
     lines.push('  </track>');
@@ -2192,7 +2306,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       jaliCurves: jf ? jf.jaliCurves : null,
       facsCurves: jf ? jf.facsCurves : null,
       visemeSet: opts.visemeSet || "arkit-52",
-      hasReconstruction: false,
+      hasReconstruction: !!opts.aligned,
       stats: { totalMs: tMs, phraseCount, wordCount, sylCount, phCount, nSamples }
     };
   }
@@ -2226,41 +2340,46 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
   function buildArkitCurves(items, jawArr, rmsArr, stepMs, nSamples) {
     const model = facialModelFromItems(items, { jaw: jawArr, rms: rmsArr }, stepMs);
     const out = {};
+    const windowAt=overlapWindow(model.phonemes,model.phonemes.reduce((d,p)=>Math.max(d,p.attackMs||0,p.releaseMs||0),50));
     ARKIT_MOUTH_SHAPES.forEach(k => out[k] = new Array(nSamples));
     for (let i = 0; i < nSamples; i++) {
-      const w = evaluateArkit(model, i * stepMs);
+      const w = evaluateArkit({...model,phonemes:windowAt(i*stepMs)}, i * stepMs);
       ARKIT_MOUTH_SHAPES.forEach(k => out[k][i] = Math.round(w[k] * 1000) / 1000);
     }
     return out;
   }
 
   // ---- Embedded XML Parser & Pure-JS WORLD Vocoder (shared with voxtraml-to-wav.html) ----
+  // Cubic Hermite interpolation with tangents limited to preserve extrema.
   function makeCurveSampler(curve) {
-    if (!curve) return () => 0;
-    if (curve.kind === "dense") {
-      return (tMs) => {
-        const vals = curve.values;
-        if (!vals.length) return 0;
-        const pos = (tMs - curve.startMs) / Math.max(1, curve.stepMs);
-        if (pos <= 0) return vals[0];
-        const idx = Math.floor(pos);
-        if (idx >= vals.length - 1) return vals[vals.length - 1];
-        const f = pos - idx;
-        return vals[idx] * (1 - f) + vals[idx + 1] * f;
-      };
-    }
-    return (tMs) => {
-      const pts = curve.points;
-      if (!pts.length) return 0;
-      if (tMs <= pts[0][0]) return pts[0][1];
-      if (tMs >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
-      for (let i = 0; i < pts.length - 1; i++) {
-        if (tMs >= pts[i][0] && tMs <= pts[i + 1][0]) {
-          const f = (tMs - pts[i][0]) / Math.max(1e-5, pts[i + 1][0] - pts[i][0]);
-          return pts[i][1] * (1 - f) + pts[i + 1][1] * f;
-        }
+    if(!curve)return ()=>0;
+    const dense=curve.kind==="dense",nodes=dense?curve.values:curve.points;
+    if(!nodes?.length)return ()=>0;
+    const n=nodes.length, step=curve.stepMs||10, start=curve.startMs||0;
+    const time=i=>dense?start+i*step:nodes[i][0],value=i=>dense?nodes[i]:nodes[i][1];
+    const slope=i=>(value(i+1)-value(i))/Math.max(1e-8,time(i+1)-time(i));
+    const tangent=i=>{
+      if(i===0||i===n-1)return 0;
+      const left=slope(i-1),right=slope(i);
+      return left*right<=0?0:2*left*right/(left+right);
+    };
+    return t=>{
+      if(t<=time(0))return value(0);
+      if(t>=time(n-1))return value(n-1);
+      let i=0;
+      if(dense)i=Math.min(n-2,Math.floor((t-start)/step));
+      else{
+        let hi=n-1;
+        while(hi-i>1){const mid=(hi+i)>>1;if(time(mid)<=t)i=mid;else hi=mid;}
       }
-      return 0;
+      const a=value(i),b=value(i+1);
+      if(curve.interpolation==="step")return a;
+      const d=time(i+1)-time(i), u=(t-time(i))/Math.max(d,1e-8);
+      if(curve.interpolation==="cubic"){
+        const v=1-u;
+        return a+(b-a)*u*u*(3-2*u)+d*u*v*(v*tangent(i)-u*tangent(i+1));
+      }
+      return a+(b-a)*u;
     };
   }
 
@@ -2278,6 +2397,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     if (errNode) throw new Error("XML parse error: " + errNode.textContent.slice(0, 120));
 
     const root = doc.documentElement;
+    if (root.namespaceURI!==NS||root.getAttribute("version")!=="1.0") throw Error("Expected VoxtraML 1.0 in "+NS);
     if (root.localName !== "voxtraml") throw new Error("Root element must be <voxtraml>");
 
     const byLocal = (parent, name) => Array.from(parent.children).filter(el => el.localName === name);
@@ -2345,9 +2465,10 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
               const pe = Number(ch.getAttribute("end-ms") || 0);
               const ipa = ch.getAttribute("ipa") || "";
               const vis = ch.getAttribute("viseme") || (visSet === "preston-blair-9" ? "X" : "sil");
-              const voiced = ch.getAttribute("voiced") !== "false";
-              const seal = ["true","1"].includes(ch.getAttribute("seal"));
-              const weight = Number(ch.getAttribute("weight") || 0.85);
+              const voiced = !["false","0"].includes(ch.getAttribute("voiced"));
+              // A legacy FF/G contact is labiodental, even when marked as sealed.
+              const seal = !/^[fv]$/.test(ipa.replace(/[ˈˌ]/g,"")) && ["true","1"].includes(ch.getAttribute("seal"));
+              const weight = Number(ch.getAttribute("weight") || 1);
               maxEnd = Math.max(maxEnd, pe);
               phonemes.push({ ipa, visSet, viseme: vis, startMs: ps, endMs: pe, voiced, seal, weight, delivery, emphasis, word: curWord,
                 attackMs: Number(ch.getAttribute("attack-ms") || 0), releaseMs: Number(ch.getAttribute("release-ms") || 0) });
@@ -2367,8 +2488,8 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
           mouth: el.getAttribute("mouth") || "parted",
           type: el.getAttribute("type") || "breath",
           startMs: es, endMs: ee,
-          intensity: Number(el.getAttribute("intensity") || 0.4),
-          audible: el.getAttribute("audible") !== "false"
+          intensity: Number(el.getAttribute("intensity") || 0.5),
+          audible: !["false","0"].includes(el.getAttribute("audible"))
         });
       } else if (ln === "expressions") {
         byLocal(el, "expression").forEach(ex => expressions.push({
@@ -2403,12 +2524,12 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
           if (cname === "custom" && cel.getAttribute("custom-name")) cname = cel.getAttribute("custom-name");
           if (cel.localName === "curve") {
             const vals = (cel.textContent || "").trim().split(/\s+/).filter(Boolean).map(Number);
-            curves[cname] = { kind: "dense", startMs: cStart, stepMs: cStep, values: vals };
+            curves[cname] = { kind: "dense", interpolation:cel.getAttribute("interpolation")||"linear", startMs: cStart, stepMs: cStep, values: vals };
             maxEnd = Math.max(maxEnd, cStart + vals.length * cStep);
           } else if (cel.localName === "keyframe-curve") {
             const pts = byLocal(cel, "kf").map(kf => [Number(kf.getAttribute("time-ms") || 0), Number(kf.getAttribute("value") || 0)]);
             pts.sort((a, b) => a[0] - b[0]);
-            curves[cname] = { kind: "keyframe", points: pts };
+            curves[cname] = { kind: "keyframe", interpolation:cel.getAttribute("interpolation")||"linear", points: pts };
             if (pts.length) maxEnd = Math.max(maxEnd, pts[pts.length - 1][0]);
           }
         });
@@ -2925,11 +3046,11 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     let renderer, scene, camera, canvas;
     let modelRoot = null, headBone = null, neckBone = null;
     let ok = false, modelLoaded = false;
-    const cam = { theta: 0, phi: 0.02, dist: 0.62, target: null };
-    const DEF_CAM = { theta: 0.0, phi: 0.02, dist: 0.62 };
+    const cam = { theta: 0, phi: -0.012, dist: 0.73, target: null };
+    const DEF_CAM = { theta: 0.0, phi: -0.012, dist: 0.73 };
     let blinkT = -1, nextBlink = 2.2, lastNow = performance.now();
     const gaze = { x: 0, y: 0, tx: 0, ty: 0, next: 1.5 };
-    let wire = false, quality = "pbr";
+    let wire = false, quality = "skin";
     const morphMeshes = [];   // meshes with morph targets
     const allMats = [];       // {mesh, mat, orig}
     let envTex = null, backdropTex = null;
@@ -2968,29 +3089,47 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
           if (o.name === "Head_Mesh") {
             nm = new THREE.MeshPhysicalMaterial();
             THREE.MeshStandardMaterial.prototype.copy.call(nm, m);
-            nm.sheen = 0.35; nm.sheenRoughness = 0.6; nm.sheenColor = new THREE.Color(0xffc4a6);
+            nm.sheen = 0.24; nm.sheenRoughness = 0.6; nm.sheenColor = new THREE.Color(0xffc4a6);
             nm.envMapIntensity = 0.85;
-            nm.normalScale = new THREE.Vector2(0.85, 0.85);
-            nm.aoMapIntensity = 0.8;
+            nm.normalScale = new THREE.Vector2(0.75, 0.75);
+            nm.aoMapIntensity = 0.94;
+            // A single pass approximates short-range diffusion around the terminator.
+            // Use the existing baked AO and normals, without a screen-space blur.
+            nm.customProgramCacheKey=()=>"vox-skin-"+quality;
+            nm.onBeforeCompile=shader=>{
+              if(quality!=="skin")return;
+              // Apply a small direct-light correction to the deepest cavities
+              // using the existing glTF occlusion channel, with no new texture fetch.
+              shader.fragmentShader=shader.fragmentShader.replace("#include <aomap_fragment>",`
+                #include <aomap_fragment>
+                #ifdef USE_AOMAP
+                  float shelter=smoothstep(0.15,0.94,ambientOcclusion);
+                  reflectedLight.directDiffuse *= mix(vec3(.76,.66,.63),vec3(1.),shelter);
+                  reflectedLight.directSpecular *= mix(.35,1.,shelter);
+                #endif
+              `);
+              shader.fragmentShader=shader.fragmentShader.replace("#include <lights_fragment_end>",`
+                #include <lights_fragment_end>
+                #if NUM_DIR_LIGHTS > 2
+                  float voxNL = dot(normal,directionalLights[0].direction);
+                  float voxWrap = max(0.0,(voxNL+0.36)/1.36)-max(voxNL,0.0);
+                  float voxEdge = 1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0);
+                  float voxBack = max(0.0,-dot(normal,directionalLights[2].direction));
+                  vec3 voxScatter = vec3(.32,.135,.082)*voxWrap + vec3(.24,.058,.027)*voxEdge*voxEdge*voxBack;
+                  reflectedLight.directDiffuse += diffuseColor.rgb*voxScatter;
+                #endif
+              `);
+            };
             headMats.push(nm);
           } else if (o.name === "Teeth_Mesh") {
-            // Sparkling, clean pearly-white enamel: the baked AO (lifted on the front teeth in head.glb)
-            // still shades the back molars and oral cavity for depth, while a soft clearcoat gives
-            // healthy enamel a gentle glossy highlight.
-            nm = new THREE.MeshPhysicalMaterial();
-            THREE.MeshStandardMaterial.prototype.copy.call(nm, m);
-            nm.color.setRGB(1, 1, 1);
-            nm.envMapIntensity = 0.9;
-            nm.roughness = Math.min(nm.roughness, 0.72);
-            nm.clearcoat = 0.55;
-            nm.clearcoatRoughness = 0.12;
-            nm.aoMapIntensity = 1.0;
+            nm=m.clone();
+            nm.color.setRGB(.80,.77,.725);
+            nm.aoMapIntensity=1;
+            oralMaterial(nm,o);
           } else if (o.name === "Tongue_Mesh") {
-            // Reduce highlights on sheltered surfaces inside the oral cavity.
-            nm = m.clone();
-            nm.envMapIntensity = 0.32;
-            nm.color.multiplyScalar(0.65);
-            nm.roughness = Math.max(nm.roughness, 0.48);
+            nm=m.clone();
+            nm.color.multiplyScalar(.52);
+            oralMaterial(nm,o);
           } else if (o.name === "Eye_Mesh") {
             nm = new THREE.MeshPhysicalMaterial();
             THREE.MeshStandardMaterial.prototype.copy.call(nm, m);
@@ -3014,6 +3153,29 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
         o.castShadow = false; o.receiveShadow = false;
         if (/hair_1/.test(o.name)) { o.renderOrder = 2; }
       });
+    }
+
+    // The GLB contains two per-vertex coefficients for oral light transport.
+    // The first attenuates sheltered surfaces. The second sets their closed-jaw floor.
+    const oralOpen={value:0};
+    function oralMaterial(mat,mesh) {
+      mat.metalness=0;
+      mat.envMapIntensity=.50;
+      mat.roughness=.68;mat.roughnessMap=null;
+      mat.normalScale?.set(.48,.48);
+      if(!mesh.geometry.getAttribute('_voxao'))return;
+      mat.customProgramCacheKey=()=>"vox-oral-2";
+      mat.onBeforeCompile=shader=>{
+        shader.uniforms.voxOpen=oralOpen;
+        shader.vertexShader='attribute vec2 _voxao; varying vec2 vOral;\n'+
+          shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vOral=_voxao;');
+        shader.fragmentShader='varying vec2 vOral;uniform float voxOpen;\n'+
+          shader.fragmentShader.replace('#include <output_fragment>',`
+            float oralLight = vOral.x * mix(vOral.y,1.0,voxOpen);
+            outgoingLight *= vec3(1.,.96,.92)*oralLight;
+            #include <output_fragment>
+          `);
+      };
     }
 
     // Natural relaxed standing posture (replaces the bind-pose T-pose): rotate each shoulder,
@@ -3052,6 +3214,20 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       try { applyRelaxedStandingPose(modelRoot); } catch (e) { console.warn("Standing pose failed", e); }
       headBone = modelRoot.getObjectByName("Head") || null;
       neckBone = modelRoot.getObjectByName("Neck") || null;
+      // Open-front oral lining. Its back and sides intercept rays through gaps
+      // behind the dental arches without covering the moving incisors.
+      if(headBone){
+        const shell=new THREE.SphereGeometry(1,32,12,0,Math.PI*2,0,Math.PI/2);
+        shell.rotateX(-Math.PI/2);
+        shell.scale(.023,.013,.055);
+        shell.translate(0,1.668,.051);
+        const lining=new THREE.Mesh(shell,new THREE.MeshBasicMaterial({
+          color:0x080102,side:THREE.BackSide,toneMapped:false
+        }));
+        lining.name="Oral_Lining";
+        modelRoot.add(lining);modelRoot.updateMatrixWorld(true);
+        headBone.attach(lining);
+      }
       scene.add(modelRoot);
       modelLoaded = true;
       window.__headModelLoaded = true;
@@ -3110,6 +3286,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     }
 
     function resize() {
+      if(window.voxExporting)return;
       if (!renderer) return;
       const w = canvas.clientWidth || 800, h = canvas.clientHeight || 470;
       renderer.setSize(w, h, false);
@@ -3145,6 +3322,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
 
     function applyQuality() {
       allMats.forEach(({ mat }) => {
+        if(headMats.includes(mat))mat.aoMapIntensity=quality==="skin"?.94:.8;
         mat.wireframe = wire;
         if (mat.userData.voxEnv === undefined) mat.userData.voxEnv = mat.envMapIntensity === undefined ? 1 : mat.envMapIntensity;
         if (quality === "basic") {
@@ -3160,7 +3338,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       scene.environment = quality === "basic" ? null : envTex;
     }
     function setWireframe(on) { wire = !!on; applyQuality(); }
-    function setQuality(q) { quality = (q === "basic") ? "basic" : "pbr"; applyQuality(); }
+    function setQuality(q) { quality = ["basic","skin"].includes(q)?q:"pbr"; applyQuality(); }
 
     // ---------------- Natural 3D JALI + FACS speech engine ----------------
     // Drives the Avaturn model's sculpted Oculus visemes (viseme_PP/FF/TH/DD/kk/CH/SS/nn/RR/aa/E/I/O/U)
@@ -3177,8 +3355,8 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     const SM = {};       // dynamically smoothed articulation
     const POSES = {
       sil:  { jawOpen: 0.0 },
-      PP:   { jawOpen: 0.0, viseme_PP: 0.9, mouthPressLeft: 0.30, mouthPressRight: 0.30, mouthRollUpper: 0.10, mouthRollLower: 0.12 },
-      FF:   { jawOpen: 0.06, viseme_FF: 1.0, mouthRollLower: 0.50, mouthUpperUpLeft: 0.18, mouthUpperUpRight: 0.18 },
+      PP:   { jawOpen: 0.0, viseme_PP: 0.9, mouthPressLeft: 0.135, mouthPressRight: 0.135, mouthRollUpper: 0.018, mouthRollLower: 0.025 },
+      FF:   { jawOpen: 0.06, viseme_FF: 1.0, mouthRollLower: 0.32, mouthUpperUpLeft: 0.095, mouthUpperUpRight: 0.095 },
       TH:   { jawOpen: 0.065, viseme_TH: 0.74 },
       DD:   { jawOpen: 0.12, viseme_DD: 0.60, mouthStretchLeft: 0.14, mouthStretchRight: 0.14 },
       nn:   { jawOpen: 0.12, viseme_nn: 0.70, mouthStretchLeft: 0.10, mouthStretchRight: 0.10 },
@@ -3243,7 +3421,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       if (!n) { n = poseNameFor(p); poseCache.set(p, n); }
       return n;
     }
-    function isBilabial(p) { return !!p.seal || BILABIAL.has(cleanIpa(p.ipa)) || poseOf(p) === "PP"; }
+    function isBilabial(p) { if(poseOf(p)==="FF")return false; return !!p.seal || BILABIAL.has(cleanIpa(p.ipa)) || poseOf(p) === "PP"; }
     function isRounded(p) {
       const ipa = cleanIpa(p.ipa);
       return ROUND_IPA.has(ipa) || ROUND_IPA.has(ipa.replace(/ː/g, "")) || ["O","U"].includes(poseOf(p));
@@ -3413,12 +3591,26 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
         const local = phs.filter(p => p.startMs <= tMs+182 && p.endMs >= tMs-122);
         const early = {...articulationTarget(local,tMs-22,o.style)};
         const late = {...articulationTarget(local,tMs+32,o.style)};
+        const before = {...articulationTarget(local,tMs-11,o.style)};
+        const after = {...articulationTarget(local,tMs+16,o.style)};
         articulationTarget(local,tMs,o.style);
         for (const k in TGT) {
           const jaw = k === "jawOpen";
           const a = jaw ? .22 : .15, b = jaw ? .36 : .18;
-          const smooth = a*(early[k]||0) + b*(late[k]||0) + (1-a-b)*TGT[k];
+          const smooth = a*(early[k]||0) + b*(late[k]||0) + .14*(before[k]||0) + .17*(after[k]||0) + (.69-a-b)*TGT[k];
           W[k] = smooth + speech.bilabial*(TGT[k]-smooth);
+        }
+        // Preserve sub-frame closures on the closest sampled instant.
+        const frameMs=1000/(o.fps||30);
+        if(local.some(p=>isBilabial(p)&&p.endMs-p.startMs<frameMs&&
+          Math.abs(tMs-(p.startMs+p.endMs)*.5)<=frameMs*.5+1e-6)){
+          for(const k in TGT)W[k]=0;
+          Object.assign(W,POSES.PP);speech.bilabial=1;
+        }
+        if(o.energy!=null){
+          const gain=.80+.28*Math.sqrt(clamp(o.energy*1.6,0,1));
+          for(const key of ["jawOpen","viseme_aa","viseme_E","viseme_O","mouthLowerDownLeft","mouthLowerDownRight"])
+            if(W[key])W[key]*=gain;
         }
         lastAnimT = null;
       } else {
@@ -3488,10 +3680,20 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       const now = performance.now();
       const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
 
+      let blink=0;
+      if(opts?.playing){
+        // Anchor eyelids and gaze to the same media clock at any export speed.
+        const t=opts.time,cycle=Math.floor((t+1.6)/4.25);
+        const phase=t-(cycle*4.25+1.7+.57*Math.sin(cycle*5.23));
+        if(phase>=0 && phase<.205)blink=Math.sin(Math.PI*.5*Math.min(phase/.075,(.205-phase)/.13))**2;
+        const index=Math.floor(t/2.17),u=clamp((t-index*2.17)/.145,0,1),mix=u*u*(3-2*u);
+        const glance=f=>Math.sin(index*f)*(1-mix)+Math.sin((index+1)*f)*mix;
+        gaze.x=.105*glance(4.73);gaze.y=.055*glance(2.37);
+      }else{
       // blinking
       nextBlink -= dt;
       if (nextBlink <= 0 && blinkT < 0) { blinkT = 0; nextBlink = 2.5 + Math.random() * 3.5; }
-      let blink = 0;
+      
       if (blinkT >= 0) {
         blinkT += dt;
         const bd = 0.16;
@@ -3503,7 +3705,9 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       if (gaze.next <= 0) { gaze.tx = (Math.random() - 0.5) * 0.5; gaze.ty = (Math.random() - 0.5) * 0.25; gaze.next = 1.2 + Math.random() * 2.5; }
       gaze.x += (gaze.tx - gaze.x) * 0.08; gaze.y += (gaze.ty - gaze.y) * 0.08;
 
+      }
       computeMorphs(J || {}, F || {}, blink, opts);
+      oralOpen.value=sm(.015,.37,(W.jawOpen||0)+.20*(W.viseme_aa||0)+.23*(W.viseme_TH||0));
       if (modelLoaded) applyMorphs();
 
       // prosodic head motion (pitch/yaw driven by emphasis from F0 & RMS)
@@ -3527,7 +3731,8 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       const cz = cam.target.z + cam.dist * Math.cos(cam.theta) * Math.cos(cam.phi);
       camera.position.set(cx, cy, cz);
       camera.lookAt(cam.target);
-      renderer.render(scene, camera);
+      if (window.__voxRecordPass) window.__voxRecordPass(renderer, scene, camera);
+      else renderer.render(scene, camera);
       lastParams = { jawAngle: (W._jaw || 0) * 0.30, open: W.jawOpen || 0, widthScale: 1, protrude: 0, morphs: Object.assign({}, W), loaded: modelLoaded };
     }
 
@@ -3875,7 +4080,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       ["Duration", (vm.stats.totalMs / 1000).toFixed(2) + "s"],
       ["Words", (vm.parsed.words || []).length],
       ["Phonemes", (vm.parsed.phonemes || []).length],
-      ["Audio", vm.hasReconstruction ? "WORLD frames" : "Formant (from curves)"],
+      ["Audio", vm.hasReconstruction ? (vm.parsed.reconstruction.codec==="custom"?"Embedded WAV":"WORLD frames") : "Formant (from curves)"],
       ["JALI / FACS / ARKit", jc + " / " + fc + " / " + ac],
       ["Mode", vm.parsed.mode || ""],
     ];
@@ -3935,10 +4140,10 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
 
   function loadXml(xml, label) {
     $("localProgress").textContent="";
-    const vm = viewModelFromParsedXml(xml);
+    const vm = viewModelFromParsedXml(xml);vm.parsed.multipleTracks=(xml.match(/<track(?=[\s>])/g)||[]).length>1;vm.parsed.fromRecording=xml.includes("audio-file acoustic lip-sync");
     xmlEditor.value = xml;
     buildRigModel(vm);
-    updateStats(vm, label);
+    updateStats(vm, label+(vm.parsed.multipleTracks?" · first track only":""));
     renderTimeline();
     curT = 0;
     drawFrame(0, true);
@@ -4077,7 +4282,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
   function updateEngineNote() {
     const n = $("engineNote");
     const local=ctrlEngine.value==="local-neural";
-    $("localVoices").style.display=local?"":"none";
+    for(const key of ["localVoices","computeLabel","speedRow"])$(key).style.display=local?"":"none";
     if(ctrlEngine.value!=="studio-neural"){
       studioBadge.textContent=local?"On-device speech":"Standalone";
       studioBadge.className="badge online";
@@ -4285,8 +4490,8 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     function stage(label, floorPct, ceilPct, tauMs) {
       if (!active) return;
       if (label) $("synthProgressLabel").textContent = label;
-      floor = Math.max(floor, floorPct);
-      ceil = Math.max(floor, ceilPct);
+      floor = Math.max(floor, floorPct * scale);
+      ceil = Math.max(floor, ceilPct * scale);
       if (tauMs) tau = tauMs;
       if (shown < floor) shown = floor;
       paint();
@@ -4295,14 +4500,14 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     function fromReport(msg) {
       if (!active || !msg) return;
       let m;
-      if ((m = /Loading the bundled voice\s*\u00b7\s*(\d+)\s*\/\s*(\d+)/.exec(msg))) {
+      if ((m = /Loading (?:WebGPU|CPU)\s*\u00b7\s*(\d+)\s*\/\s*(\d+)/.exec(msg))) {
         const k = +m[1], n = +m[2] || 6;
         stage("Loading neural voice model\u2026 (" + k + " / " + n + ")", 3 + 27 * (k - 1) / n, 3 + 27 * k / n, 2500);
       } else if (/Loading the bundled voice/.test(msg)) {
         stage("Loading neural voice model\u2026", 3, 30, 6000);
-      } else if (/Preparing the local voice/.test(msg)) {
+      } else if (/Preparing (?:WebGPU|CPU)/.test(msg)) {
         stage("Loading neural voice model\u2026 (preparing)", 30, 40, 5000);
-      } else if ((m = /Generating speech\s*\u00b7\s*(\d+)\s*\/\s*(\d+)/.exec(msg))) {
+      } else if ((m = /Generating · (?:WebGPU|CPU)\s*\u00b7\s*(\d+)\s*\/\s*(\d+)/.exec(msg))) {
         const k = +m[1], n = +m[2] || 1;
         stage("Generating speech audio\u2026 (" + k + " / " + n + ")", 40 + 42 * (k - 1) / n, 40 + 42 * k / n - 1, 7000);
       } else if (/Generation stopped/.test(msg)) {
@@ -4313,6 +4518,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     }
     function finish(label) {
       const box = el(); if (!box || !active) return;
+      if (hold) { setExact(null, 40); return; }
       active = false; clearInterval(timer);
       shown = 100; floor = 100; ceil = 100;
       box.classList.add("done");
@@ -4328,11 +4534,63 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
       paint();
       hideTimer = setTimeout(() => { box.style.opacity = "0"; setTimeout(() => { box.hidden = true; box.style.opacity = "1"; box.classList.remove("error"); }, 360); }, 2600);
     }
-    return { start, stage, fromReport, finish, fail, get active() { return active; } };
+    // Recording support: keep the bar open after synthesis and drive it with exact percentages.
+    let hold = false, scale = 1;
+    function setExact(label, pct) {
+      const box = el(); if (!box) return;
+      if (!active) { clearTimeout(hideTimer); active = true; box.hidden = false; box.style.opacity = "1"; timer = setInterval(tick, 100); }
+      box.classList.remove("done", "error");
+      if (label) $("synthProgressLabel").textContent = label;
+      shown = floor = ceil = Math.max(0, Math.min(100, pct));
+      paint();
+    }
+    return { start, stage, fromReport, finish, fail, setExact,
+      set hold(v) { hold = !!v; }, get hold() { return hold; },
+      set scale(v) { scale = v; }, get scale() { return scale; },
+      get active() { return active; } };
   })();
 
   let localJob=null;
+  const audition=new Audio();
+  function stopPreview(){
+    audition.pause();
+    $("hearVoice").textContent="Hear voice";
+  }
+  audition.onended=stopPreview;
+  $("localVoice").addEventListener("change",stopPreview);
+  ctrlEngine.addEventListener("change",stopPreview);
+  audioPlayer.addEventListener("play",stopPreview);
+  $("hearVoice").onclick=async()=>{
+    if(!audition.paused){stopPreview();return;}
+    audioPlayer.pause();stopBrowserSpeech();
+    audition.src="data:audio/wav;base64,"+window.voxPreviews[$("localVoice").value];
+    try{await audition.play();$("hearVoice").textContent="Stop sample";}
+    catch(_){stopPreview();}
+  };
+  const localControls=(disabled)=>{
+    stopPreview();$("hearVoice").disabled=disabled;
+    for(const k of ["localVoice","compute","drills","btnRenderEdited","ctrlAudioEngine"])$(k).disabled=disabled;
+  };
+  $("speedTest").onclick=async()=>{
+    if(window.voxAnalyzing||VoxRecord.busy)return;
+    if(localJob){localJob.abort();return;}
+    const job=localJob=new AbortController(),btn=$("speedTest");
+    const report=msg=>$("speedStatus").textContent=msg;
+    stopBrowserSpeech();audioPlayer.pause();localControls(true);
+    $("btnSynthesize").disabled=true;btn.textContent="Stop speed test";
+    try{
+      const {rates,preferred,reason}=await voxNeural.benchmark($("localVoice").value,report,job.signal);
+      const speed=v=>v.toFixed(2)+"× real time";
+      report("CPU "+speed(rates.cpu)+" · "+(rates.webgpu?"WebGPU "+speed(rates.webgpu):reason)+" · Auto selects "+preferred);
+      $("compute").value="auto";
+    }catch(e){report(job.signal.aborted?"Speed test stopped":e.message);}
+    finally{
+      localJob=null;btn.textContent="Compare CPU and WebGPU";
+      $("btnSynthesize").disabled=false;localControls(false);
+    }
+  };
   async function runLocal(){
+    stopPreview();
     const text=inputText.value.trim();
     if(!text || !/[A-Za-z0-9]/.test(text))throw Error("Enter English text.");
     const voice=$("localVoice").value;
@@ -4344,29 +4602,30 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     job.signal.addEventListener("abort", () => SynthProgress.fail("Generation stopped"), {once:true});
     const btn=$("btnSynthesize"), progress=$("localProgress");
     const report=msg=>{progress.textContent=msg;setStatus(msg);SynthProgress.fromReport(msg);};
-    btn.textContent="Stop generation";btn.disabled=false;
+    localControls(true);$("speedTest").disabled=true;btn.textContent="Stop generation";btn.disabled=false;
     clearAudio();
     try{
       const plan=generateVoxtraml({...opts,planOnly:true});
-      const aligned=await window.voxNeural.synth(plan.items,voice,Math.max(.65,Math.min(1.4,opts.wpm/168)),report,job.signal);
+      const aligned=await window.voxNeural.synth(plan.items,voice,Math.max(.65,Math.min(1.4,opts.wpm/168)),report,job.signal,$("compute").value);
       if(seq!==renderSeq||job.signal.aborted)return;
       SynthProgress.stage("Aligning phonemes & articulatory gestures\u2026", 84, 91, 1500);
       const xml=generateVoxtraml({...opts,aligned}).xml;
       SynthProgress.stage("Finalizing WAV\u2026", 91, 96, 1200);
-      const label="Kokoro · "+(voice==="af_heart"?"Heart":"Michael");
+      const label="Kokoro · "+window.voxNeural.voices[voice]+" · "+aligned.device;
       loadXml(xml,label);
       $("xmlStatus").textContent="Neural timing";
-      report(label+" · "+(aligned.totalMs/1000).toFixed(2)+" s · WAV and XML ready");
+      report(label+" · "+(aligned.totalMs/1000).toFixed(2)+" s · WAV and XML ready"+(aligned.note?" · "+aligned.note:""));
       $("stageWrap").scrollIntoView({block:"start"});
       await presentAudio(aligned.samples,aligned.sr,label,true,started);
     }catch(e){
       if(job.signal.aborted){progress.textContent="Generation stopped";setStatus("Generation stopped");SynthProgress.fail("Generation stopped");$("xmlStatus").textContent="Stopped";}
       else {report("Local speech failed. "+e.message+" Try Browser Voice Preview.");throw e;}
     }finally{
-      localJob=null;btn.innerHTML="&#9654; Synthesize &amp; Play";
+      localControls(false);$("speedTest").disabled=false;localJob=null;btn.innerHTML="&#9654; Synthesize &amp; Play";
     }
   }
   async function synthesizeAndPlay() {
+    if(window.voxAnalyzing||VoxRecord.busy)return;
     if(localJob){localJob.abort();return;}
     const btn = $("btnSynthesize");
     btn.disabled = true;
@@ -4436,6 +4695,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
   }
 
   function seekTo(tMs) {
+    if(window.voxExporting)return;
     curT = tMs;
     if (audioPlayer.src && isFinite(audioPlayer.duration)) audioPlayer.currentTime = tMs / 1000;
     drawFrame(tMs, true);
@@ -4452,15 +4712,18 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     const J = {}, F = {};
     JALI_CURVES.forEach(k => { const p = jaliSmooth[k] === undefined ? target.jali[k] : jaliSmooth[k]; jaliSmooth[k] = p + (target.jali[k] - p) * alpha; J[k] = jaliSmooth[k]; });
     FACS_AUS.forEach(k => { const p = facsSmooth[k] === undefined ? target.facs[k] : facsSmooth[k]; facsSmooth[k] = p + (target.facs[k] - p) * alpha; F[k] = facsSmooth[k]; });
-    const playing = (!audioPlayer.paused && !!audioPlayer.src) || !!browserClock;
+    const playing = !!window.voxExporting || (!audioPlayer.paused && !!audioPlayer.src) || !!browserClock;
     const rmsAt = currentData.curves.rms ? makeCurveSampler(currentData.curves.rms) : null;
     const f0At = currentData.curves.f0 ? makeCurveSampler(currentData.curves.f0) : null;
+    const smoothAt=(fn,d)=>(fn(tMs-2*d)+3*fn(tMs-d)+4*fn(tMs)+3*fn(tMs+d)+fn(tMs+2*d))/12;
+    const level=rmsAt?smoothAt(rmsAt,20):0;
     let emph = 0;
     if (playing) {
-      emph = clamp01(((rmsAt ? rmsAt(tMs) : 0) - 0.35) * 1.4) * 0.7 + clamp01(((f0At ? f0At(tMs) : 0) - medF0) / 80) * 0.3;
+      emph = clamp01(((rmsAt ? smoothAt(rmsAt,55) : 0) - 0.35) * 1.4) * 0.7 + clamp01(((f0At ? smoothAt(f0At,55) : 0) - medF0) / 80) * 0.3;
     }
-    Head3D.update(J, F, { emphasis: clamp01(emph), time: now / 1000, playing, tMs: tMs + Number($("lead").value), snap, phonemes: currentData.phonemes || [], style: ctrlJaliStyle.value || "conversational" });
+    Head3D.update(J, F, { emphasis: clamp01(emph), time: (playing?tMs:now)/1000, playing, fps:window.voxExporting?Number($("exportFPS").value):currentData.fps, energy:currentData.fromRecording && rmsAt ? level : null, tMs: tMs + Number($("lead").value), snap, phonemes: currentData.phonemes || [], style: ctrlJaliStyle.value || "conversational" });
 
+    if(window.voxExporting)return;
     let ph = null;
     const phs = currentData.phonemes || [];
     for (let i = 0; i < phs.length; i++) { if (tMs >= phs[i].startMs && tMs <= phs[i].endMs) { ph = phs[i]; break; } }
@@ -4488,7 +4751,7 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
 
   function loop() {
     requestAnimationFrame(loop);
-    if(localJob && audioPlayer.paused)return;
+    if(window.voxExporting || window.voxAnalyzing || (localJob && audioPlayer.paused))return;
     if (!audioPlayer.paused && audioPlayer.src) curT = audioPlayer.currentTime * 1000;
     drawFrame(curT, false);
   }
@@ -4600,11 +4863,12 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
   $("btnBrowserSpeak").addEventListener("click", () => { clearAudio(); speakBrowser(inputText.value); });
 
   async function loadXmlFile(file) {
+    if(VoxRecord.busy||window.voxAnalyzing||localJob)return;
     const txt = await file.text();
     xmlEditor.value = txt;
-    $("detXml").open = true;
+    $("detXml").open = txt.length < 1500000;
     await renderEditedXml(false);
-    $("xmlStatus").textContent = "Loaded " + file.name;
+    if($("xmlStatus").textContent==="Rendered")$("xmlStatus").textContent = "Loaded " + file.name;
   }
   $("btnLoadDefault").addEventListener("click", async () => { xmlEditor.value = SAMPLE_XML; await renderEditedXml(false); });
   const dropzone = $("dropzone"), fileInput = $("fileInput");
@@ -4667,10 +4931,939 @@ footer{margin-top:22px;color:#5d6f92;font-size:.74rem;text-align:center}
     if(ctrlEngine.value==="studio-neural")await checkStudioHealth();
   })();
 
+
+  // =====================================================================
+  // Record From Text / Record from Audio  +  Synthesize from Audio File
+  // =====================================================================
+  const VoxRecord = (() => {
+    let recording = false, cancelFlag = false, recSession = null, lastVideoUrl = null, busy = false;
+    const FPS = 30;
+
+    function pickMime() {
+      const mp4 = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1.4D401E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a", "video/mp4;codecs=h264,aac", "video/mp4"];
+      const webm = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+      if (typeof MediaRecorder === "undefined") return null;
+      for (const m of mp4) { try { if (MediaRecorder.isTypeSupported(m)) return { mime: m, ext: "mp4", label: "MP4" }; } catch (_) {} }
+      for (const m of webm) { try { if (MediaRecorder.isTypeSupported(m)) return { mime: m, ext: "webm", label: "WebM" }; } catch (_) {} }
+      return { mime: "", ext: "webm", label: "WebM" };
+    }
+
+    function chooseResolution(aspect, renderer) {
+      let maxDim = 4096;
+      try {
+        const gl = renderer.getContext();
+        maxDim = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096, gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0] || 4096);
+      } catch (_) {}
+      const portrait = aspect === "9:16";
+      if (maxDim >= 2560) return portrait ? { outW: 720, outH: 1280 } : { outW: 1280, outH: 720 };
+      if (maxDim >= 1920) return portrait ? { outW: 540, outH: 960 } : { outW: 960, outH: 540 };
+      return portrait ? { outW: 360, outH: 640 } : { outW: 640, outH: 360 };
+    }
+
+    // Render one frame at 2x the output size into an offscreen multisampled-free render target
+    // (same scene, PBR lighting, IBL, ACES tone mapping), then downsample it 50% on the GPU with a
+    // linear-filtered blit into the outW x outH capture canvas. No CPU readback is needed, so the
+    // recorder keeps real-time frame rates. The capture canvas is a WebGL canvas that shares no
+    // state with the interactive viewport, which keeps its size and aspect throughout.
+    function ensureBlit(S) {
+      if (S.rt) return;
+      S.rt = new THREE.WebGLRenderTarget(S.srcW, S.srcH, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+        format: THREE.RGBAFormat, depthBuffer: true, stencilBuffer: false });
+      S.rt.texture.generateMipmaps = false;
+      S.quadScene = new THREE.Scene();
+      S.quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      S.quadMat = new THREE.MeshBasicMaterial({ map: S.rt.texture, depthTest: false, depthWrite: false, toneMapped: false });
+      S.quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), S.quadMat));
+    }
+
+    // Called from Head3D.update() while recording: render the scene at 2x into the render target,
+    // then blit it down 50% with linear filtering onto the output-sized drawing buffer.
+    function recordPass(S, renderer, scene3, camera) {
+      ensureBlit(S);
+      const tm0 = renderer.toneMapping;
+      camera.aspect = S.outW / S.outH;
+      camera.fov = S.fov;
+      camera.updateProjectionMatrix();
+      renderer.setRenderTarget(S.rt);
+      renderer.render(scene3, camera);
+      renderer.setRenderTarget(null);
+      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.render(S.quadScene, S.quadCam);
+      renderer.toneMapping = tm0;
+      S.frames++;
+      S.lastFrameAt = performance.now();
+      if (S.track && typeof S.track.requestFrame === "function") { try { S.track.requestFrame(); } catch (_) {} }
+    }
+
+    function captureFrame(S) { /* frames are produced by the live render pass while recording */ }
+
+    function restoreViewport(S) {
+      window.__voxRecordPass = null;
+      if (!S) return;
+      try {
+        if (S.rt) S.rt.dispose();
+        if (S.quadMat) S.quadMat.dispose();
+      } catch (_) {}
+      try {
+        const { renderer, camera } = S.dbg;
+        renderer.setRenderTarget(null);
+        renderer.setPixelRatio(S.pr0);
+        Head3D.resize();
+        if (S.stage) S.stage.style.objectFit = S.prevObjectFit || "";
+        camera.aspect = S.viewAspect;
+        camera.fov = S.fov0;
+        camera.updateProjectionMatrix();
+        renderer.render(S.dbg.scene, camera);
+      } catch (_) {}
+      if (S.cap && S.cap.parentNode) S.cap.parentNode.removeChild(S.cap);
+    }
+
+    function setRecButtons(on) {
+      const b = $("btnRecordText");
+      $("recordLoaded").textContent=on?"Stop recording":"Record current performance";
+      b.classList.toggle("recording", on);
+      b.innerHTML = on ? "&#9632; Stop Recording" : "&#9210; Record From Text";
+      $("btnAudioRecord").innerHTML = on ? "&#9632; Stop Recording" : "&#9210; Record from Audio";
+    }
+
+    async function frameRecording(samples,sr,aspect,sourceLabel){
+      if(!Head3D.loaded)throw Error("Wait for the 3D head to load.");
+      const fps=Number($("exportFPS").value),height=Number($("exportSize").value);
+      const portrait=aspect==="9:16",outW=portrait?height:height*16/9,outH=portrait?height*16/9:height;
+      const {renderer,camera}=Head3D.dbg(),stage=renderer.domElement;
+      const old={pr:renderer.getPixelRatio(),fov:camera.fov,fit:stage.style.objectFit,t:curT};
+      const disabled=Array.from(document.querySelectorAll("input,select,textarea,button")).filter(x=>!x.disabled && !["btnRecordText","btnAudioRecord","recordLoaded"].includes(x.id));
+      stopBrowserSpeech();audioPlayer.pause();recording=true;cancelFlag=false;setRecButtons(true);
+      const start=performance.now();
+      const info=window.__recInfo={fps,outW,outH,frames:0,mode:"offline",aspect};
+      const previous=stage.style.pointerEvents;
+      const oldControls=audioPlayer.controls;
+      audioPlayer.controls=false;
+      try{
+        disabled.forEach(x=>x.disabled=true);
+        window.voxExporting=true;
+        stage.style.objectFit="contain";stage.style.pointerEvents="none";
+        renderer.setPixelRatio(1);renderer.setSize(outW,outH,false);
+        camera.aspect=outW/outH;
+        camera.fov=portrait?Math.max(30,old.fov):old.fov;
+        camera.updateProjectionMatrix();
+        const result=await exportVoxFrames({canvas:stage,width:outW,height:outH,fps,samples,sr,
+          stereo:sourceLabel==="audio-file"?AudioFileSync.stereo:null,
+          draw:t=>drawFrame(t,true),cancel:()=>cancelFlag,
+          progress:(frame,n)=>{
+            info.frames=frame;info.expected=n;
+            const remain=Math.ceil((performance.now()-start)/1000*(n-frame)/frame);
+            if(frame%3===0 || frame===n || frame===1)
+              SynthProgress.setExact("Rendering "+frame+" / "+n+" · "+fps+" fps"+(frame>8?" · ~"+remain+" s left":""),40+59*frame/n);
+          }});
+        const {blob}=result,ext="webm",name="voxtraml-"+aspect.replace(":","x")+"-"+fps+"fps.webm";
+        Object.assign(info,{frames:result.frames,channels:result.channels,blobSize:blob.size,name});
+        window.__lastRecording=blob;
+        if(lastVideoUrl)URL.revokeObjectURL(lastVideoUrl);
+        lastVideoUrl=URL.createObjectURL(blob);
+        const pill=$("recDownload");
+        pill.href=lastVideoUrl;pill.download=name;pill.hidden=false;
+        pill.textContent="Download "+name+" · "+result.frames+" frames · "+(blob.size/1048576).toFixed(1)+" MB";
+        download(blob,name);
+        return {blob,name,ext,outW,outH,sourceLabel};
+      }catch(e){if(cancelFlag)return {cancelled:true};throw e;}
+      finally{
+        audioPlayer.controls=oldControls;info.cancelled=cancelFlag;window.voxExporting=false;recording=false;setRecButtons(false);
+        disabled.forEach(x=>x.disabled=false);
+        stage.style.pointerEvents=previous;stage.style.objectFit=old.fit;camera.fov=old.fov;
+        renderer.setPixelRatio(old.pr);Head3D.resize();curT=old.t;drawFrame(curT,true);
+      }
+    }
+    async function recordPerformance(samples, sr, aspect, sourceLabel) {
+      if (recording) return null;
+      if (!samples || !samples.length) throw new Error("No synthesized audio available to record.");
+      if (!Head3D.ok) throw new Error("3D view unavailable (WebGL).");
+      if($("exportFPS").value!=="live")return frameRecording(samples,sr,aspect,sourceLabel);
+      const fmt = pickMime();
+      if (!fmt) throw new Error("This browser does not support MediaRecorder video capture.");
+      const dbg = Head3D.dbg();
+      const renderer = dbg.renderer, camera = dbg.camera;
+      const { outW, outH } = chooseResolution(aspect, renderer);
+      const srcW = outW * 2, srcH = outH * 2;
+
+      // Snapshot the user's current orientation (orbit angles, zoom, target) and adapt only the FOV
+      // so the horizontal framing of the current viewport is preserved in 16:9 and 9:16.
+      const viewAspect = camera.aspect || 1;
+      const outAspect = outW / outH;
+      let fov = camera.fov;
+      if (outAspect < viewAspect) {
+        fov = 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * (viewAspect / outAspect)) * 180 / Math.PI;
+        fov = Math.min(fov, 100);
+      }
+      // Capture canvas lives in the DOM (invisible) so its frames are always composited/captured.
+      const cap = document.createElement("canvas");
+      cap.id = "recCaptureCanvas";
+      cap.width = outW; cap.height = outH;
+      cap.style.cssText = "position:fixed;left:-10000px;top:0;width:" + outW + "px;height:" + outH + "px;pointer-events:none;opacity:0;";
+      document.body.appendChild(cap);
+      const ctx2d = cap.getContext("2d", { alpha: false });
+      ctx2d.imageSmoothingEnabled = true;
+      ctx2d.imageSmoothingQuality = "high";
+      const S = recSession = {
+        dbg, renderer, camera, outW, outH, srcW, srcH, fov, fov0: camera.fov, pr0: renderer.getPixelRatio(),
+        viewAspect, cap, ctx2d, frames: 0, track: null, aspect,
+      };
+      window.__recInfo = { aspect, outW, outH, srcW, srcH, frames: 0, mime: fmt.mime, ext: fmt.ext, viewAspect, fov, fov0: camera.fov,
+        cam: { theta: Head3D.cam.theta, phi: Head3D.cam.phi, dist: Head3D.cam.dist, targetY: Head3D.cam.target ? Head3D.cam.target.y : null } };
+
+      recording = true; cancelFlag = false;
+      S.pr0 = renderer.getPixelRatio();
+      renderer.setPixelRatio(1);
+      renderer.setSize(outW, outH, false);
+      S.stage = renderer.domElement;
+      S.prevObjectFit = S.stage.style.objectFit;
+      S.stage.style.objectFit = "contain";
+      window.__voxRecordPass = (r, sc, c) => recordPass(S, r, sc, c);
+      setRecButtons(true);
+      stopBrowserSpeech();
+      try { audioPlayer.pause(); } catch (_) {}
+      curT = 0; drawFrame(0, true);
+
+      const actx = new (window.AudioContext || window.webkitAudioContext)();
+      try { await actx.resume(); } catch (_) {}
+      const buf = actx.createBuffer(1, samples.length, sr);
+      buf.copyToChannel(samples instanceof Float32Array ? samples : Float32Array.from(samples), 0);
+      const dest = actx.createMediaStreamDestination();
+      const node = actx.createBufferSource();
+      node.buffer = buf;
+      node.connect(dest);
+      node.connect(actx.destination);
+
+      const vstream = renderer.domElement.captureStream(FPS);
+      void cap;
+      S.track = vstream.getVideoTracks()[0];
+      const stream = new MediaStream([S.track, ...dest.stream.getAudioTracks()]);
+      const chunks = [];
+      const rec = new MediaRecorder(stream, fmt.mime ? { mimeType: fmt.mime, videoBitsPerSecond: 8000000, audioBitsPerSecond: 160000 } : undefined);
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const stopped = new Promise(res => { rec.onstop = res; rec.onerror = res; });
+
+      const dur = samples.length / sr;
+      const aspectName = aspect === "9:16" ? "9:16" : "16:9";
+      captureFrame(S);
+      rec.start(250);
+      const lead = 0.12;
+      const t0 = actx.currentTime + lead;
+      node.start(t0);
+      window.__recInfo.audioTracks = dest.stream.getAudioTracks().length;
+      window.__recInfo.videoTracks = vstream.getVideoTracks().length;
+
+      await new Promise(resolve => {
+        let nextFrameT = 0;
+        const step = () => {
+          if (cancelFlag) { resolve(); return; }
+          const t = actx.currentTime - t0;
+          if (t >= 0) {
+            curT = Math.min(dur * 1000, t * 1000);
+            drawFrame(curT, false);
+            if (t >= nextFrameT && !S.busy) {
+              S.busy = true;
+              nextFrameT += 1 / FPS;
+              try { captureFrame(S); } catch (e) { console.error(e); }
+              S.busy = false;
+            }
+            const pct = 40 + 59 * Math.min(1, t / dur);
+            SynthProgress.setExact("Recording " + aspectName + " video (" + fmt.label + ")\u2026 " + Math.max(0, Math.min(dur, t)).toFixed(1) + "s / " + dur.toFixed(1) + "s", pct);
+          }
+          if (t >= dur + 0.15) { resolve(); return; }
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+
+      // Give the encoder time to emit the video track on very short clips / slow software GL.
+      if (!cancelFlag) {
+        const tailStart = performance.now();
+        while (performance.now() - tailStart < 1500) {
+          curT = dur * 1000;
+          drawFrame(curT, false);
+          await new Promise(r => setTimeout(r, 60));
+        }
+      }
+      try { node.stop(); } catch (_) {}
+      try { if (rec.state !== "inactive") rec.stop(); } catch (_) {}
+      await stopped;
+      try { vstream.getTracks().forEach(t => t.stop()); } catch (_) {}
+      try { await actx.close(); } catch (_) {}
+      restoreViewport(S);
+      recording = false; recSession = null;
+      setRecButtons(false);
+      curT = Math.min(totalMs(), dur * 1000);
+      drawFrame(curT, true);
+      const size = renderer.getSize(new THREE.Vector2());
+      Object.assign(window.__recInfo, { frames: S.frames, restored: { w: renderer.domElement.width, h: renderer.domElement.height, cssW: size.x, cssH: size.y, aspect: camera.aspect, fov: camera.fov }, cancelled: cancelFlag });
+      if (cancelFlag) return { cancelled: true };
+      const type = (rec.mimeType || fmt.mime || "video/webm").split(";")[0];
+      const blob = new Blob(chunks, { type });
+      const ext = type.includes("mp4") ? "mp4" : "webm";
+      const name = "voxtraml-" + (aspect === "9:16" ? "9x16" : "16x9") + "." + ext;
+      window.__recInfo.blobSize = blob.size; window.__recInfo.blobType = blob.type; window.__recInfo.name = name;
+      window.__lastRecording = blob;
+      if (lastVideoUrl) URL.revokeObjectURL(lastVideoUrl);
+      lastVideoUrl = URL.createObjectURL(blob);
+      const pill = $("recDownload");
+      pill.href = lastVideoUrl; pill.download = name; pill.hidden = false;
+      pill.innerHTML = "&#11015; Download " + name + " (" + (blob.size / 1048576).toFixed(2) + " MB &middot; " + outW + "&times;" + outH + " &middot; " + (ext === "mp4" ? "MP4" : "WebM") + ")";
+      download(blob, name);
+      return { blob, name, ext, outW, outH, srcW, srcH, sourceLabel };
+    }
+
+    function cancel() {
+      if (recording) { cancelFlag = true; return true; }
+      return false;
+    }
+    return { recordPerformance, cancel, pickMime, get recording() { return recording; }, get busy() { return busy; }, set busy(v) { busy = !!v; } };
+  })();
+
+  // Synthesize the current text exactly like "Synthesize & Play" but without auto-play,
+  // guaranteeing a real PCM buffer (browser speechSynthesis has no capturable audio).
+  async function synthesizeTextForRecording() {
+    const engine = ctrlEngine.value;
+    const text = inputText.value.trim();
+    if (!text || !/[A-Za-z0-9]/.test(text)) throw new Error("Enter English text.");
+    stopBrowserSpeech();
+    try { audioPlayer.pause(); } catch (_) {}
+    $("xmlStatus").textContent = "Generating…";
+    let note = "", localNeuralFailed = "";
+    if (engine === "local-neural" && window.voxNeural) {
+      const voice = $("localVoice").value;
+      const opts = { text, local: true, title: ctrlTitle.value, speaker: "Narrator", delivery: ctrlDelivery.value,
+        visemeSet: "arkit-52", jaliStyle: ctrlJaliStyle.value, facialRig: ctrlFacialRig.value,
+        mode: ctrlMode.value, voiceId: voice, wpm: Number(ctrlWpm.value) };
+      const started = performance.now();
+      const job = localJob = new AbortController();
+      const progress = $("localProgress");
+      const report = msg => { progress.textContent = msg; setStatus(msg); SynthProgress.fromReport(msg); };
+      try {
+        const plan = generateVoxtraml({ ...opts, planOnly: true });
+        const aligned = await window.voxNeural.synth(plan.items, voice, Math.max(.65, Math.min(1.4, opts.wpm / 168)), report, job.signal,$("compute").value);
+        if (job.signal.aborted) return null;
+        SynthProgress.stage("Aligning phonemes & articulatory gestures\u2026", 84, 91, 1500);
+        const xml = generateVoxtraml({ ...opts, aligned }).xml;
+        const label = "Kokoro · " + window.voxNeural.voices[voice]+" · "+aligned.device;
+        loadXml(xml, label);
+        $("xmlStatus").textContent = "Neural timing";
+        const r = await presentAudio(aligned.samples, aligned.sr, label, false, started);
+        return r;
+      } catch (e) {
+        if (job.signal.aborted) return null;
+        // Bundled neural voice unavailable: still produce capturable offline audio for the video.
+        console.warn("Local neural synthesis unavailable for recording:", e);
+        localNeuralFailed = String(e && e.message || e);
+      } finally { localJob = null; }
+      if (!localNeuralFailed) return null;
+    }
+    let xml = null, label = "", usedStudio = false;
+    SynthProgress.stage(engine === "studio-neural" ? "Generating speech audio\u2026 (Neural + WORLD)" : "Generating speech audio\u2026", 5, 55, 4000);
+    if (engine === "studio-neural") {
+      if (!studioOnline) await checkStudioHealth();
+      if (studioOnline) {
+        try { xml = await generateStudioXml(); label = "Neural + WORLD (Studio)"; usedStudio = true; }
+        catch (e) { console.warn("Studio synthesis failed:", e); xml = null; }
+      }
+    }
+    if (!xml) {
+      xml = generateOfflineXml();
+      label = "Offline Prosody";
+      if (engine === "browser-voice") note = "Browser Voice cannot be captured into a video — recorded with the offline synthesized audio instead.";
+      else if (engine === "studio-neural" && !usedStudio) note = "Studio Engine offline — recorded with the offline synthesized audio.";
+      else if (engine === "local-neural") note = "Offline neural voice unavailable (" + (localNeuralFailed || "not loaded") + ") — recorded with the offline synthesized audio instead.";
+    }
+    SynthProgress.stage("Aligning phonemes & articulatory gestures\u2026", 58, 72, 1500);
+    loadXml(xml, label);
+    $("xmlStatus").textContent = label;
+    SynthProgress.stage("Finalizing WAV\u2026", 74, 95, 3000);
+    // Always render real audio (embedded WAV / WORLD / formant) so the video carries sound.
+    const prevAudioEngine = ctrlAudioEngine.value;
+    const r = await renderAudioForCurrent(false);
+    if (note) { $("localProgress").textContent = note; }
+    void prevAudioEngine;
+    return r ? Object.assign({ note }, r) : null;
+  }
+
+  async function recordFromText() {
+    if (VoxRecord.recording) { VoxRecord.cancel(); return; }
+    if (VoxRecord.busy || localJob || window.voxAnalyzing) return;
+    VoxRecord.busy = true;
+    const aspect = $("recAspect").value === "9:16" ? "9:16" : "16:9";
+    $("recDownload").hidden = true;
+    const btn = $("btnSynthesize");
+    btn.disabled = true;stopPreview();
+    SynthProgress.scale = 0.4; SynthProgress.hold = true;
+    SynthProgress.start(ctrlEngine.value === "local-neural" ? "Loading neural voice model\u2026" : "Preparing synthesis\u2026");
+    let ok = true, result = null;
+    try {
+      const r = await synthesizeTextForRecording();
+      if (!r || !r.samples) { ok = false; throw new Error("stopped"); }
+      SynthProgress.setExact("Preparing " + aspect + " recorder\u2026", 40);
+      result = await VoxRecord.recordPerformance(r.samples, r.sr, aspect, r.label);
+      if (result && result.cancelled) { ok = false; }
+    } catch (e) {
+      ok = false;
+      if (e && e.message !== "stopped") { console.error(e); setStatus("Recording error: " + e.message); }
+    } finally {
+      SynthProgress.hold = false; SynthProgress.scale = 1;
+      btn.disabled = false;
+      VoxRecord.busy = false;
+      if (ok && result) {
+        SynthProgress.setExact("Recorded " + result.name + " \u2014 " + result.outW + "\u00d7" + result.outH + " " + result.ext.toUpperCase() + "", 100);
+        SynthProgress.finish("Recorded " + result.name + " \u2014 " + result.outW + "\u00d7" + result.outH + " " + result.ext.toUpperCase() + "");
+        setStatus("Recorded " + result.name + " \u00b7 " + result.outW + "\u00d7" + result.outH);
+      } else if (result && result.cancelled) {
+        SynthProgress.fail("Recording stopped");
+        setStatus("Recording stopped");
+      } else {
+        SynthProgress.fail(/^Generation stopped/.test($("localProgress").textContent || "") ? "Generation stopped" : "Recording failed \u2014 see status message");
+      }
+    }
+  }
+  $("btnRecordText").addEventListener("click", recordFromText);
+
+  // ---------------- Audio-file acoustic lip-sync (pure JS, offline) ----------------
+  $("recordLoaded").onclick=async()=>{
+    if(VoxRecord.recording){VoxRecord.cancel();return;}
+    if(!lastSamples||VoxRecord.busy||localJob||window.voxAnalyzing)return;
+    VoxRecord.busy=true;
+    $("recDownload").hidden=true;
+    stopPreview();
+    SynthProgress.hold=true;SynthProgress.start("Preparing current performance…");
+    try{
+      const source=AudioFileSync.owns(lastSamples)?"audio-file":"loaded";
+      const result=await VoxRecord.recordPerformance(lastSamples,lastSr,$("recAspect").value,source);
+      SynthProgress.hold=false;
+      if(result?.cancelled)SynthProgress.fail("Recording stopped");
+      else SynthProgress.finish("Recorded "+result.name);
+    }catch(e){SynthProgress.fail("Recording failed");setStatus(e.message);$("localProgress").textContent=e.message;}
+    finally{VoxRecord.busy=false;SynthProgress.hold=false;}
+  };
+  $("exportFPS").onchange=()=>{
+    const live=$("exportFPS").value==="live";
+    $("exportSize").disabled=live;
+    $("recHint").textContent=live?"Real-time capture · slow computers may skip frames.":"WebM with sound · all Record buttons use these settings. Rendering can take longer than playback.";
+  };
+  if(!window.VideoEncoder||!window.AudioEncoder){$("exportFPS").value="live";$("exportFPS").onchange();}
+  const AudioFileSync = (() => {
+    let original=null,stereo=null,cached=null,job=null,recognition=null;
+    let fileBuf = null, fileName = "", fileSr = 0, fileDur = 0;
+
+    function toMono(ab) {
+      const n = ab.length, out = new Float32Array(n);
+      for (let c = 0; c < ab.numberOfChannels; c++) {
+        const d = ab.getChannelData(c);
+        for (let i = 0; i < n; i++) out[i] += d[i] / ab.numberOfChannels;
+      }
+      return out;
+    }
+    // Use band-limited Web Audio resampling to avoid aliasing sibilants into the vowel bands.
+    async function convert(src,rate){
+      const context=new OfflineAudioContext(1,Math.max(1,Math.round(src.length*rate/fileSr)),rate);
+      const source=context.createBufferSource();
+      source.buffer=context.createBuffer(1,src.length,fileSr);
+      source.buffer.copyToChannel(src,0);
+      source.connect(context.destination);source.start();
+      return (await context.startRendering()).getChannelData(0);
+    }
+    async function features(samples,signal){
+      const code=makeRadix2FFT.toString()+"\n"+analyze.toString()+"\nonmessage=e=>postMessage(analyze(e.data));";
+      const url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
+      const worker=new Worker(url);
+      let stop;
+      try{
+        return await new Promise((resolve,reject)=>{
+          signal.throwIfAborted();
+          stop=()=>reject(Error("Analysis stopped"));
+          signal.addEventListener("abort",stop,{once:true});
+          worker.onmessage=e=>resolve(e.data);
+          worker.onerror=e=>reject(Error(e.message||"Cannot measure speech features"));
+          worker.postMessage(samples);
+        });
+      }finally{
+        if(stop)signal.removeEventListener("abort",stop);
+        worker.terminate();URL.revokeObjectURL(url);
+      }
+    }
+
+    async function loadFile(file) {
+      const bytes = await file.arrayBuffer();
+      const actx = new OfflineAudioContext(2,1,48000);
+      const ab=await actx.decodeAudioData(bytes);
+      cached=null;recognition=null;original=ab;stereo=null;fileBuf = toMono(ab); fileSr = ab.sampleRate; fileDur = ab.duration; fileName = file.name;
+      const startR = $("audioStartRange"), durR = $("audioDurRange");
+      startR.max = Math.max(0, fileDur - 0.1).toFixed(3); durR.max = fileDur.toFixed(3);
+      $("audioStartNum").max = startR.max; $("audioDurNum").max = durR.max;
+      setStart(0); setDur(fileDur);
+      $("audioFileInfo").textContent = file.name + " \u00b7 " + fileSr + " Hz \u00b7 " + ab.numberOfChannels + " ch \u00b7 duration " + fileDur.toFixed(2) + " s";
+      $("audioFileSummary").textContent = file.name + " \u00b7 " + fileDur.toFixed(2) + " s";
+      $("btnAudioSynth").disabled = false; $("btnAudioRecord").disabled = false;
+      updateReadout();
+    }
+
+    function clampNum(v, a, b) { return Math.min(b, Math.max(a, v)); }
+    function setStart(v) {
+      v = clampNum(isFinite(v) ? v : 0, 0, Math.max(0, fileDur - 0.1));
+      $("audioStartNum").value = v.toFixed(3); $("audioStartRange").value = v.toFixed(3);
+    }
+    function setDur(v) {
+      const st = Number($("audioStartNum").value) || 0;
+      const maxD = Math.max(0.1, fileDur - st);
+      v = clampNum(isFinite(v) && v > 0 ? v : maxD, 0.1, maxD);
+      $("audioDurNum").value = v.toFixed(3); $("audioDurRange").value = v.toFixed(3);
+    }
+    function selection() {
+      const st = clampNum(Number($("audioStartNum").value) || 0, 0, Math.max(0, fileDur - 0.05));
+      let d = Number($("audioDurNum").value);
+      if (!isFinite(d) || d <= 0) d = fileDur - st;
+      d = clampNum(d, 0.05, fileDur - st);
+      return { start: st, duration: d, end: st + d };
+    }
+    function updateReadout() {
+      if (!fileBuf) { $("audioSelReadout").textContent = "Selected: \u2014"; return; }
+      const s = selection();
+      $("editWords").hidden=!recognition?.letters.length||recognition.range!==Math.floor(s.start*fileSr)+"-"+Math.min(fileBuf.length,Math.round(s.end*fileSr));
+      $("audioSelReadout").textContent = "Selected: " + s.start.toFixed(3) + "s \u2013 " + s.end.toFixed(3) + "s (" + s.duration.toFixed(3) + "s)";
+    }
+
+    // ---- analysis ----
+    function analyze(pcm16k) {
+      const sr = 16000, hop = 160, win = 640, N = 1024;
+      const nF = Math.max(1, Math.ceil(pcm16k.length / hop));
+      const fft = makeRadix2FFT(N);
+      const hann = new Float32Array(win);
+      for (let i = 0; i < win; i++) hann[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (win - 1));
+      const F = [];
+      const re = new Float32Array(N), im = new Float32Array(N);
+      const binHz = sr / N;
+      for (let f = 0; f < nF; f++) {
+        const c = f * hop;
+        const s0 = Math.max(0, c - win / 2), s1 = Math.min(pcm16k.length, c + win / 2);
+        let sum = 0, zc = 0, prev = 0, cnt = 0;
+        re.fill(0); im.fill(0);
+        for (let i = s0; i < s1; i++) {
+          const v = pcm16k[i];
+          sum += v * v;
+          if (cnt > 0 && ((v >= 0) !== (prev >= 0))) zc++;
+          prev = v; cnt++;
+          re[i - s0] = v * hann[i - s0];
+        }
+        const rms = Math.sqrt(sum / Math.max(1, cnt));
+        const zcr = zc / Math.max(1, cnt);
+        fft(re, im, false);
+        let eLow = 0, eMidL = 0, eMidH = 0, eHigh = 0, eTot = 0, cent = 0, logSum = 0, nBins = 0;
+        for (let k = 1; k < N / 2; k++) {
+          const hz = k * binHz;
+          if (hz > 7800) break;
+          const p = re[k] * re[k] + im[k] * im[k];
+          eTot += p; cent += p * hz;
+          if (hz >= 80) { logSum += Math.log(p + 1e-12); nBins++; }
+          if (hz >= 100 && hz < 600) eLow += p;
+          else if (hz >= 600 && hz < 1400) eMidL += p;
+          else if (hz >= 1400 && hz < 3200) eMidH += p;
+          else if (hz >= 3200 && hz <= 7500) eHigh += p;
+        }
+        const centroid = eTot > 0 ? cent / eTot : 0;
+        const flat = nBins ? Math.exp(logSum / nBins) / Math.max(1e-12, eTot / Math.max(1, nBins)) : 0;
+        // autocorrelation F0 (70-400 Hz) on the window
+        let f0 = 0, best = 0, r0 = 0;
+        for (let i = s0; i < s1; i+=3) r0 += pcm16k[i] * pcm16k[i];
+        if (r0 > 1e-7) {
+          const lagMin = Math.floor(sr / 400), lagMax = Math.floor(sr / 70);
+          for (let lag = lagMin; lag <= lagMax; lag+=2) {
+            let r = 0;
+            for (let i = s0; i + lag < s1; i+=3) r += pcm16k[i] * pcm16k[i + lag];
+            const norm = r / r0;
+            if (norm > best) { best = norm; f0 = sr / lag; }
+          }
+          if (best < 0.42) f0 = 0;
+        }
+        F.push({ t: f * hop / sr * 1000, rms, zcr, f0, voiced: f0 > 0, centroid, flat,
+          low: eLow / Math.max(1e-12, eTot), midL: eMidL / Math.max(1e-12, eTot), midH: eMidH / Math.max(1e-12, eTot), high: eHigh / Math.max(1e-12, eTot) });
+      }
+      const sorted = F.map(x => x.rms).sort((a, b) => a - b);
+      const peak = sorted[Math.floor(sorted.length * 0.95)] || 1e-6;
+      const noise = sorted[Math.floor(sorted.length * 0.10)] || 0;
+      const thr = Math.max(peak * 0.06, Math.min(noise * 2.2,peak*.22), 0.003);
+      F.forEach(x => { x.silent = x.rms < thr; x.rmsN = Math.min(1, x.rms / Math.max(1e-6, peak)); });
+      // smooth isolated decisions: bridge 1-frame gaps in speech / drop 1-frame blips
+      for (let i = 1; i < F.length - 1; i++) {
+        if (F[i].silent && !F[i - 1].silent && !F[i + 1].silent) F[i].silent = false;
+        if (!F[i].silent && F[i - 1].silent && F[i + 1].silent) F[i].silent = true;
+      }
+      return { frames: F, hopMs: 10, thr, peak };
+    }
+
+    function classify(fr, prev) {
+      const x = fr;
+      if (x.silent) return "sil";
+      const onset = prev && (prev.silent || prev.rms < x.rms * 0.35);
+      if (!x.voiced && x.zcr > 0.18 && x.high > 0.30) return x.centroid > 4800 ? "s" : "\u0283";
+      if (!x.voiced && (x.high + x.midH) > 0.45 && x.zcr > 0.10) return "f";
+      if (x.voiced && x.zcr > 0.16 && x.high > 0.25) return "z";
+      if (onset && x.rmsN < 0.55 && !x.voiced) return x.centroid > 2500 ? "t" : "p";
+      if (x.voiced && x.low > 0.55 && x.centroid < 900) return x.low > 0.75 ? "u" : "o\u028a";
+      if ((x.low + x.midL) > 0.55 && x.rmsN > 0.45 && x.centroid < 1700) return "\u0251";
+      if (x.midH > 0.22 && x.low < 0.5 && x.centroid > 1500) return x.centroid > 2300 ? "i" : "\u025b";
+      if (x.voiced && x.low > 0.5 && x.midL > 0.15) return "l";
+      return "\u0259";
+    }
+
+    function acousticSegments(A) {
+      const F = A.frames;
+      const labels = F.map((x, i) => classify(x, i > 0 ? F[i - 1] : null));
+      // median-of-3 smoothing of labels
+      const sm = labels.slice();
+      for (let i = 1; i < labels.length - 1; i++) {
+        if (labels[i - 1] === labels[i + 1] && labels[i] !== labels[i - 1]) sm[i] = labels[i - 1];
+      }
+      const segs = [];
+      sm.forEach((lab, i) => {
+        const t0 = i * A.hopMs, t1 = t0 + A.hopMs;
+        const last = segs[segs.length - 1];
+        if (last && last.ipa === lab) last.endMs = t1;
+        else segs.push({ ipa: lab, startMs: t0, endMs: t1 });
+      });
+      // merge too-short segments into the previous one
+      const merged = [];
+      segs.forEach(s => {
+        const last = merged[merged.length - 1];
+        if (last && (s.endMs - s.startMs) < 45) {
+          if (last.ipa === "sil" && s.ipa !== "sil" && merged.length > 0 && (last.endMs - last.startMs) >= 45) merged.push(s);
+          else last.endMs = s.endMs;
+        } else if (last && last.ipa === s.ipa) last.endMs = s.endMs;
+        else merged.push(s);
+      });
+      return merged;
+    }
+
+    function transcriptPhonemes(text) {
+      const words = [];
+      String(text || "").split(/\s+/).forEach(w => {
+        const clean = w.replace(/[^\p{L}\p{N}'\-]/gu, "");
+        if (!clean) return;
+        const ipa = (window.voxEnglish && window.voxEnglish.get(clean.toLowerCase())) || g2p(clean);
+        const toks = tokenizeIpa(ipa).map(t => Array.isArray(t) ? t[0] : t).filter(t => t && t !== " ");
+        if (toks.length) words.push({ text: clean, punct: /[,.;:!?]$/.test(w), phs: toks });
+      });
+      return words;
+    }
+
+    function islands(A) {
+      const out = [];
+      let cur = null;
+      A.frames.forEach((x, i) => {
+        const t0 = i * A.hopMs, t1 = t0 + A.hopMs;
+        if (!x.silent) { if (cur) cur.endMs = t1; else { cur = { startMs: t0, endMs: t1 }; out.push(cur); } }
+        else cur = null;
+      });
+      // merge islands separated by < 70 ms
+      const merged = [];
+      out.forEach(s => {
+        const last = merged[merged.length - 1];
+        if (last && s.startMs - last.endMs < 70) last.endMs = s.endMs;
+        else merged.push({ startMs: s.startMs, endMs: s.endMs });
+      });
+      return merged.filter(s => s.endMs - s.startMs >= 40);
+    }
+
+    const VISEME_OF = ipa => { const info = PHONEME_INFO[ipa]; return info ? info[0] : (ipa === "sil" ? "sil" : "E"); };
+    function phInfo(ipa) {
+      const info = PHONEME_INFO[ipa] || (ipa === "sil" ? ["sil", "", false, false, false, false, 60, 0] : ["E", "C", true, true, false, false, 80, 0.35]);
+      return { viseme: ipa === "sil" ? "sil" : info[0], isVowel: !!info[2], voiced: !!info[3], nasal: !!info[4], seal: !!info[5], dur: info[6] || 70, jaw: info[7] ?? 0.2 };
+    }
+
+    // Build generateVoxtraml-compatible items: [{kind:"pause"} | {kind:"phrase", words:[...]}]
+    function buildItems(segs, totalMs, words) {
+      const items = [];
+      const phrases = [];
+      let cur = null;
+      const pushSegGroup = () => { if (cur && cur.segs.length) phrases.push(cur); cur = null; };
+      segs.forEach(s => {
+        const s0 = Math.max(0, Math.min(totalMs, Math.round(s.startMs))), s1 = Math.max(0, Math.min(totalMs, Math.round(s.endMs)));
+        if (s1 <= s0) return;
+        if (s.ipa === "sil") {
+          const long = (s1 - s0) >= 140;
+          if (long || !cur) {
+            pushSegGroup();
+            items.push({ kind: "pause", startMs: s0, endMs: s1, breakIndex: long ? "3" : "2", strength: long ? "medium" : "weak" });
+            return;
+          }
+          // short internal silence stays inside the phrase as a sil phoneme
+        }
+        if (!cur) { cur = { startMs: s0, segs: [] }; items.push({ kind: "pgroup", ref: cur }); }
+        cur.segs.push({ ipa: s.ipa, startMs: s0, endMs: s1, weight:s.weight, word: s.word });
+        cur.endMs = s1;
+      });
+      pushSegGroup();
+      // convert groups to phrases
+      const out = [];
+      let pIdx = 0;
+      items.forEach(it => {
+        if (it.kind === "pause") { out.push(it); return; }
+        const g = it.ref;
+        pIdx++;
+        const phraseWords = [];
+        // group segments by word index when transcript words exist, else chunks of ~3-6 phonemes
+        const groups = [];
+        g.segs.forEach((s, i) => {
+          const last = groups[groups.length - 1];
+          if (words) {
+            if (last && last.key === s.word) last.segs.push(s); else groups.push({ key: s.word, segs: [s] });
+          } else {
+            if (last && last.segs.length < 4 && s.ipa !== "sil") last.segs.push(s); else groups.push({ key: i, segs: [s] });
+          }
+        });
+        groups.forEach((gw, wi) => {
+          const wStart = gw.segs[0].startMs, wEnd = gw.segs[gw.segs.length - 1].endMs;
+          const text = words && words[gw.key] ? words[gw.key].text : gw.segs.map(s => s.ipa).filter(x => x !== "sil").join("") || "\u2026";
+          const phs = gw.segs.map(s => {
+            const inf = phInfo(s.ipa);
+            const d = s.endMs - s.startMs;
+            return { ipa: s.ipa, startMs: s.startMs, endMs: s.endMs, viseme: inf.viseme, weight: s.weight??.9,
+              attackMs: Math.min(Math.floor(d / 3), inf.isVowel ? 22 : 12), releaseMs: Math.min(Math.floor(d / 3), inf.isVowel ? 30 : 14),
+              seal: inf.seal, voiced: inf.voiced, nasal: inf.nasal, jaw: inf.jaw, isVowel: inf.isVowel };
+          });
+          phraseWords.push({
+            text, startMs: wStart, endMs: wEnd, emphasis: 0.68, emphasisLevel: "moderate", prominence: "secondary",
+            pitchAccent: "H*", pitchOffsetSt: 0.3, durationScale: 1, gainDb: 0,
+            syllables: [{ text, syllabic: "single", startMs: wStart, endMs: wEnd, stress: 1, emphasis: 0.7, pitchAccent: "H*",
+              pitchOffsetSt: 0.3, durationScale: 1, gainDb: 0, phonemes: phs }],
+          });
+        });
+        out.push({ kind: "phrase", id: "p" + pIdx, startMs: g.startMs, endMs: g.endMs, delivery: "neutral", phraseType: "statement",
+          boundaryTone: "L-L%", regShift: 0, declSt: -2.4, preBound: 1.2, energyDb: 0, breakAfter: "4", words: phraseWords, inlineBreaks: {} });
+      });
+      // Track-level coverage: ensure the first item starts at 0 (XML permits gaps but keep tidy)
+      if (!out.length || !out.some(x => x.kind === "phrase")) {
+        // fully silent clip: one phrase with a sil phoneme spanning the clip
+        const inf = phInfo("sil");
+        return [{ kind: "phrase", id: "p1", startMs: 0, endMs: totalMs, delivery: "neutral", phraseType: "statement", boundaryTone: "L-L%",
+          regShift: 0, declSt: 0, preBound: 1, energyDb: 0, breakAfter: "4", inlineBreaks: {},
+          words: [{ text: "\u2026", startMs: 0, endMs: totalMs, emphasis: 0.2, emphasisLevel: "reduced", prominence: "none", pitchAccent: "none", pitchOffsetSt: 0, durationScale: 1, gainDb: 0,
+            syllables: [{ text: "\u2026", syllabic: "single", startMs: 0, endMs: totalMs, stress: 0, emphasis: 0.2, pitchAccent: "none", pitchOffsetSt: 0, durationScale: 1, gainDb: 0,
+              phonemes: [{ ipa: "sil", startMs: 0, endMs: totalMs, viseme: "sil", weight: 0.5, attackMs: 10, releaseMs: 10, seal: false, voiced: false, nasal: false, jaw: 0, isVowel: false }] }] }] }];
+      }
+      void infDummy;
+      return out;
+    }
+    const infDummy = null;
+
+    function alignTranscript(words, A, totalMs) {
+      const isl = islands(A);
+      const seq = [];
+      words.forEach((w, wi) => w.phs.forEach(p => { const inf = phInfo(p); seq.push({ ipa: p, word: wi, w: Math.max(30, inf.dur) * (inf.isVowel ? 1.15 : 1) }); }));
+      if (!seq.length) return null;
+      let spans = isl.length ? isl.map(s => ({ startMs: s.startMs, endMs: Math.min(totalMs, s.endMs) })) : [{ startMs: 0, endMs: totalMs }];
+      const speechTotal = spans.reduce((a, s) => a + (s.endMs - s.startMs), 0);
+      const wTotal = seq.reduce((a, s) => a + s.w, 0);
+      // assign phonemes to islands proportionally by cumulative weight
+      const segs = [];
+      let pi = 0, cumW = 0;
+      spans.forEach((sp, si) => {
+        const isLast = si === spans.length - 1;
+        const target = cumW + (sp.endMs - sp.startMs) / Math.max(1, speechTotal) * wTotal;
+        const group = [];
+        while (pi < seq.length && (isLast || cumW + seq[pi].w / 2 < target || !group.length)) { group.push(seq[pi]); cumW += seq[pi].w; pi++; }
+        if (isLast) while (pi < seq.length) { group.push(seq[pi]); pi++; }
+        const gw = group.reduce((a, s) => a + s.w, 0) || 1;
+        let t = sp.startMs;
+        group.forEach((g, gi) => {
+          const e = gi === group.length - 1 ? sp.endMs : t + (sp.endMs - sp.startMs) * g.w / gw;
+          segs.push({ ipa: g.ipa, startMs: t, endMs: e, word: g.word });
+          t = e;
+        });
+      });
+      // fill silences outside islands with sil
+      const full = [];
+      let t = 0;
+      segs.forEach(s => {
+        if (s.startMs > t + 1) full.push({ ipa: "sil", startMs: t, endMs: s.startMs });
+        full.push(s);
+        t = s.endMs;
+      });
+      if (t < totalMs - 1) full.push({ ipa: "sil", startMs: t, endMs: totalMs });
+      return full;
+    }
+
+    async function buildFromSelection(){
+      if(job||localJob)throw Error("Another analysis is running.");
+      const key=JSON.stringify([selection(),$("audioMode").value,$("audioFileTranscript").value,ctrlJaliStyle.value,ctrlFacialRig.value]);
+      if(cached?.key===key)return cached.result;
+      cached=null;
+      const controls=Array.from(document.querySelectorAll("input,select,button,textarea")).filter(x=>!x.disabled&&x.id!=="audioCancel");
+      job=new AbortController();
+      window.voxAnalyzing=true;stopPreview();audioPlayer.pause();stopBrowserSpeech();
+      controls.forEach(x=>x.disabled=true);
+      $("audioCancel").hidden=false;
+      $("audioCancel").onclick=()=>job?.abort();
+      try{
+        const result=await build(job.signal);
+        cached={key,result};
+        return result;
+      }finally{
+        window.voxAnalyzing=false;job=null;
+        controls.forEach(x=>x.disabled=false);$("audioCancel").hidden=true;
+      }
+    }
+    async function build(signal) {
+      if (!fileBuf) throw new Error("Choose a .wav or .mp3 file first.");
+      const sel = selection();
+      const i0 = Math.floor(sel.start * fileSr), i1 = Math.min(fileBuf.length, Math.round(sel.end * fileSr));
+      stereo=original?.numberOfChannels>=2?{left:original.getChannelData(0).subarray(i0,i1),right:original.getChannelData(1).subarray(i0,i1),sr:fileSr}:null;
+      const trimmed = fileBuf.subarray(i0, i1);
+      $("audioFileStatus").textContent="Measuring speech and pitch…";
+      let s24 = await convert(trimmed,24000);
+      // pad to a multiple of 12 samples (custom embedded-WAV frame alignment) and keep >= 120 ms
+      let n = Math.max(2880, Math.ceil(s24.length / 12) * 12);
+      if (n !== s24.length) { const p = new Float32Array(n); p.set(s24); s24 = p; }
+      const totalMs = Math.round(s24.length / 24000 * 1000);
+      const a16 = await convert(trimmed,16000);
+      const A = await features(a16,signal);
+      const transcript = ($("audioFileTranscript").value || "").trim();
+      let segs, words = null, modeLabel;
+      if($("audioMode").value==="neural"){
+        const report=(label,f)=>{
+          const msg=label+" · "+Math.round(100*f)+"%";
+          $("audioFileStatus").textContent=msg;
+          SynthProgress.setExact(msg,3+33*f);
+        };
+        const range=i0+"-"+i1;
+        const letters=recognition?.range===range?recognition.letters:await VoxAlign.decode(a16,report,signal);
+        recognition={range,letters};
+        $("editWords").hidden=!letters.length;
+        signal.throwIfAborted();
+        const aligned=VoxAlign.timeline(letters,transcript?transcriptPhonemes(transcript):null,transcriptPhonemes,phInfo,totalMs,A);
+        if(aligned){
+          ({words,segs}=aligned);
+          modeLabel=transcript?"English neural + transcript":"English neural timing";
+        }else if(!transcript){
+          segs=[{ipa:"sil",startMs:0,endMs:totalMs,word:-1}];
+          modeLabel="No English words detected. Try fast acoustic mode";
+        }
+      }
+      if (!segs && transcript && /[A-Za-z0-9]/.test(transcript)) {
+        words = transcriptPhonemes(transcript);
+        segs = words.length ? alignTranscript(words, A, totalMs) : null;
+        modeLabel = $("audioMode").value==="neural"?"Transcript mismatch · estimated acoustic timing":"transcript-aligned";
+      }
+      if (!segs) { segs = acousticSegments(A); words = null; modeLabel = "acoustic"; }
+      segs.forEach(s => { s.endMs = Math.min(s.endMs, totalMs); });
+      if (segs.length) segs[segs.length - 1].endMs = totalMs;
+      const items = buildItems(segs, totalMs, words);
+      let segIndex=0;
+      // measured prosody at 10 ms
+      const step = 10, nS = Math.max(2, Math.floor(totalMs / step) + 1);
+      const rms = new Array(nS), f0 = new Array(nS);
+      for (let i = 0; i < nS; i++) {
+        const fi = Math.min(A.frames.length - 1, Math.floor(i * step / A.hopMs));
+        const fr = A.frames[fi];
+        while(segIndex+1<segs.length&&segs[segIndex].endMs<=i*step)segIndex++;
+        if(modeLabel.includes("neural") && segs[segIndex]?.ipa==="sil"){
+          rms[i]=0;f0[i]=0;continue;
+        }
+        rms[i] = fr.silent ? Math.min(0.05, fr.rmsN * 0.2) : Math.min(1, fr.rmsN * 0.95);
+        f0[i] = fr.voiced && !fr.silent ? fr.f0 : 0;
+      }
+      const res = generateVoxtraml({
+        text: transcript && /[A-Za-z0-9]/.test(transcript) ? transcript : words?.map(w=>w.text).join(" ") || "Audio",
+        title: (fileName || "Audio file").replace(/\.[^.]+$/, ""), speaker: "Narrator", delivery: "neutral",
+        visemeSet: "arkit-52", jaliStyle: ctrlJaliStyle.value, facialRig: ctrlFacialRig.value, mode: transcript?"hybrid":"descriptive",
+        voiceId: "en-US-AndrewNeural", wpm: 168, aligned: { items, totalMs, samples: s24 }, measured: { rms, f0 },
+      });
+      const xml = res.xml.replace("<creator>text-to-voxtraml.html (VoxtraML 1.0 Studio)</creator>",
+        "<creator>VoxtraML Studio \u00b7 audio-file acoustic lip-sync (" + modeLabel + ")</creator>");
+      return { xml, samples: s24, sr: 24000, totalMs, modeLabel, selection: sel, segments: segs.length };
+    }
+
+    async function synthesizeFromAudio(autoPlay) {
+      const b = await buildFromSelection();
+      stopBrowserSpeech();
+      const vm = loadXml(b.xml, "Audio file lip-sync (" + b.modeLabel + ")");
+      ctrlTitle.value = vm.parsed.title || ctrlTitle.value;
+      $("xmlStatus").textContent = "Audio-file lip-sync \u00b7 " + b.modeLabel;
+      await presentAudio(b.samples, b.sr, "Audio file \u00b7 " + (fileName || "") + " \u00b7 " + b.selection.start.toFixed(1) + "\u2013" + b.selection.end.toFixed(1) + "s", autoPlay, performance.now());
+      window.__audioSync = { xml: b.xml, duration: b.samples.length / b.sr, totalMs: b.totalMs, mode: b.modeLabel, selection: b.selection, segments: b.segments };
+      return b;
+    }
+
+    function wire() {
+      $("editWords").onclick=()=>{
+        if(!recognition)return;
+        const box=$("audioFileTranscript");
+        if(box.value.trim()&&!confirm("Replace the current transcript with detected words?"))return;
+        box.value=VoxAlign.timedWords(recognition.letters).map(w=>w.text).join(" ");
+        box.focus();
+      };
+      $("audioFileInput").addEventListener("change", async () => {
+        const f = $("audioFileInput").files && $("audioFileInput").files[0];
+        if (!f) return;
+        $("audioFileInput").disabled=true;
+        $("btnAudioSynth").disabled=true;$("btnAudioRecord").disabled=true;
+        $("audioFileStatus").textContent = "Decoding " + f.name + "\u2026";
+        try { await loadFile(f); $("audioFileStatus").textContent = "Loaded"; }
+        catch (e) { console.error(e); fileBuf = null; $("btnAudioSynth").disabled = true; $("btnAudioRecord").disabled = true; $("audioFileStatus").textContent = "Could not decode " + f.name + " (" + e.message + ")"; }
+        finally{$("audioFileInput").disabled=false;}
+      });
+      const onStart = v => { setStart(Number(v)); updateReadout(); };
+      for(const id of ["audioStartNum","audioDurNum"])$(id).addEventListener("input",updateReadout);
+      $("audioStartNum").addEventListener("blur",()=>{if(fileBuf)setDur(Number($("audioDurNum").value));});
+      const onDur = v => { setDur(Number(v)); updateReadout(); };
+      $("audioStartNum").addEventListener("change", e => onStart(e.target.value));
+      $("audioStartRange").addEventListener("input", e => {onStart(e.target.value);setDur(Number($("audioDurNum").value));});
+      $("audioDurNum").addEventListener("change", e => onDur(e.target.value));
+      $("audioDurRange").addEventListener("input", e => onDur(e.target.value));
+      $("btnAudioSynth").addEventListener("click", async () => {
+        if (VoxRecord.busy || VoxRecord.recording || localJob || window.voxAnalyzing) return;
+        $("audioFileStatus").textContent = "Analyzing audio\u2026";
+        SynthProgress.start("Analyzing audio file & building lip-sync\u2026");
+        try {
+          const b = await synthesizeFromAudio(true);
+          $("audioFileStatus").textContent = "Lip-sync ready \u00b7 " + (b.samples.length / b.sr).toFixed(2) + " s \u00b7 " + b.modeLabel + " \u00b7 " + b.segments + " segments";
+          SynthProgress.finish("Done \u2014 audio-file lip-sync ready");
+          $("stageWrap").scrollIntoView({ block: "start", behavior: "smooth" });
+        } catch (e) { console.error(e); $("audioFileStatus").textContent = "Error: " + e.message; SynthProgress.fail("Audio-file synthesis failed"); }
+      });
+      $("btnAudioRecord").addEventListener("click", async () => {
+        if (VoxRecord.recording) { VoxRecord.cancel(); return; }
+        if (VoxRecord.busy || localJob || window.voxAnalyzing) return;
+        VoxRecord.busy = true;
+        const aspect = $("recAspect").value === "9:16" ? "9:16" : "16:9";
+        $("recDownload").hidden = true;
+        SynthProgress.hold = true;
+        SynthProgress.start("Analyzing audio file & building lip-sync\u2026");
+        let result = null, ok = true;
+        try {
+          await synthesizeFromAudio(false);
+          SynthProgress.setExact("Preparing " + aspect + " recorder\u2026", 40);
+          $("audioFileStatus").textContent = "Recording " + aspect + " video\u2026";
+          result = await VoxRecord.recordPerformance(lastSamples, lastSr, aspect, "audio-file");
+          if (!result || result.cancelled) ok = false;
+        } catch (e) { ok = false; console.error(e); $("audioFileStatus").textContent = "Error: " + e.message; }
+        finally {
+          SynthProgress.hold = false;
+          VoxRecord.busy = false;
+          if (ok && result) {
+            SynthProgress.finish("Recorded " + result.name + " \u2014 " + result.outW + "\u00d7" + result.outH + " " + result.ext.toUpperCase());
+            $("audioFileStatus").textContent = "Recorded " + result.name;
+          } else if (result && result.cancelled) { SynthProgress.fail("Recording stopped"); $("audioFileStatus").textContent = "Recording stopped"; }
+          else SynthProgress.fail("Recording failed");
+        }
+      });
+    }
+    return { owns:samples=>cached?.result.samples===samples,get stereo(){return stereo;},wire, buildFromSelection, synthesizeFromAudio, analyze, get loaded() { return !!fileBuf; } };
+  })();
+  AudioFileSync.wire();
+
+  // Stop button behaviour: while recording, the Synthesize button cancels the recording.
+  $("btnSynthesize").addEventListener("click", () => { if (VoxRecord.recording) VoxRecord.cancel(); }, true);
+
   window.__studio = {
     synthesizeAndPlay, renderEditedXml, checkStudioHealth, loadXml,
     get res() { return currentRes; }, get online() { return studioOnline; }, get apiCalls() { return apiCalls; },
-    get samples() { return lastSamples; }, seekTo, jaliFacsAt,
+    get samples() { return lastSamples; }, seekTo, jaliFacsAt, recordFromText, audioFileSync: AudioFileSync, recorder: VoxRecord,
   };
 })();
 </script>

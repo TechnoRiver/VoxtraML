@@ -36,7 +36,7 @@
       </word>
       <word text="VoxtraML" start-ms="950" end-ms="2125" emphasis="0.78" emphasis-level="moderate" prominence="primary" pitch-accent="H*" pitch-offset-st="0.50" duration-scale="1.00" gain-db="0.00">
         <syllable text="Vo" syllabic="begin" start-ms="950" end-ms="1175" stress="1" emphasis="0.88" pitch-accent="H*" pitch-offset-st="0.50" duration-scale="1.00" gain-db="0.00" sung="false">
-          <phoneme ipa="v" start-ms="950" end-ms="1000" viseme="FF" weight="0.93" attack-ms="12" release-ms="14" seal="true" voiced="true" nasal="false"/>
+          <phoneme ipa="v" start-ms="950" end-ms="1000" viseme="FF" weight="0.93" attack-ms="12" release-ms="14" seal="false" voiced="true" nasal="false"/>
           <phoneme ipa="ɑ" start-ms="1000" end-ms="1125" viseme="aa" weight="0.93" attack-ms="22" release-ms="30" seal="false" voiced="true" nasal="false"/>
           <phoneme ipa="k" start-ms="1125" end-ms="1175" viseme="kk" weight="0.93" attack-ms="12" release-ms="14" seal="false" voiced="false" nasal="false"/>
         </syllable>
@@ -66,7 +66,7 @@
           <phoneme ipa="ɛ" start-ms="2380" end-ms="2480" viseme="E" weight="0.91" attack-ms="22" release-ms="30" seal="false" voiced="true" nasal="false"/>
         </syllable>
         <syllable text="ver" syllabic="middle" start-ms="2480" end-ms="2580" stress="0" emphasis="0.60" pitch-accent="none" pitch-offset-st="0.00" duration-scale="1.00" gain-db="0.00" sung="false">
-          <phoneme ipa="v" start-ms="2480" end-ms="2530" viseme="FF" weight="0.84" attack-ms="12" release-ms="14" seal="true" voiced="true" nasal="false"/>
+          <phoneme ipa="v" start-ms="2480" end-ms="2530" viseme="FF" weight="0.84" attack-ms="12" release-ms="14" seal="false" voiced="true" nasal="false"/>
           <phoneme ipa="ɚ" start-ms="2530" end-ms="2580" viseme="RR" weight="0.84" attack-ms="16" release-ms="16" seal="false" voiced="true" nasal="false"/>
         </syllable>
         <syllable text="y" syllabic="end" start-ms="2580" end-ms="2655" stress="0" emphasis="0.60" pitch-accent="none" pitch-offset-st="0.00" duration-scale="1.00" gain-db="0.00" sung="false">
@@ -93,7 +93,7 @@
           <phoneme ipa="m" start-ms="3380" end-ms="3455" viseme="PP" weight="0.91" attack-ms="12" release-ms="14" seal="true" voiced="true" nasal="true"/>
         </syllable>
         <syllable text="ph" syllabic="middle" start-ms="3455" end-ms="3580" stress="0" emphasis="0.60" pitch-accent="none" pitch-offset-st="0.00" duration-scale="1.00" gain-db="0.00" sung="false">
-          <phoneme ipa="f" start-ms="3455" end-ms="3505" viseme="FF" weight="0.84" attack-ms="12" release-ms="14" seal="true" voiced="false" nasal="false"/>
+          <phoneme ipa="f" start-ms="3455" end-ms="3505" viseme="FF" weight="0.84" attack-ms="12" release-ms="14" seal="false" voiced="false" nasal="false"/>
           <phoneme ipa="ə" start-ms="3505" end-ms="3580" viseme="E" weight="0.84" attack-ms="20" release-ms="20" seal="false" voiced="true" nasal="false"/>
         </syllable>
         <syllable text="asis" syllabic="end" start-ms="3580" end-ms="3805" stress="0" emphasis="0.60" pitch-accent="none" pitch-offset-st="0.00" duration-scale="1.00" gain-db="0.00" sung="false">

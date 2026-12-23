@@ -169,6 +169,10 @@ def validate_span(
     end = parse_int_attr(elem, "end-ms", path, diags)
     if start is None or end is None:
         return None
+    if strip_ns(elem.tag) == "break" and elem.get("duration-ms") is not None:
+        duration = parse_int_attr(elem, "duration-ms", path, diags)
+        if duration is not None and duration != end - start:
+            diags.append(Diagnostic("error", "semantic", "BREAK_DURATION", "Break duration must equal end-ms minus start-ms", path))
     if allow_zero_length:
         if end < start:
             diags.append(
@@ -511,6 +515,8 @@ def _validate_curves(
                 if raw_val is not None:
                     try:
                         v = float(raw_val)
+                        if name == "f0" and unit == "hz" and v < 0:
+                            diags.append(Diagnostic("error", "semantic", "NEGATIVE_F0", "F0 must be nonnegative", k_path))
                         if unit == "norm" and not (0.0 <= v <= 1.0):
                             diags.append(
                                 Diagnostic(
@@ -670,7 +676,7 @@ def _validate_reconstruction(
             except ValueError:
                 diags.append(Diagnostic("error", "semantic", "INVALID_INT", f"frame-count='{fc_raw}' is not an integer", f"{r_path}/acoustic-frames"))
         enc = af.get("encoding", "zlib+base64")
-        payload = (af.text or "").strip()
+        payload = "".join("".join(af.itertext()).split())
         if not payload:
             diags.append(Diagnostic("error", "semantic", "EMPTY_ACOUSTIC_FRAMES", "acoustic-frames payload is empty", f"{r_path}/acoustic-frames"))
         elif enc == "zlib+base64":
@@ -681,7 +687,16 @@ def _validate_reconstruction(
                 diags.append(Diagnostic("error", "semantic", "CORRUPT_ACOUSTIC_FRAMES", f"Invalid zlib+base64 payload: {exc}", f"{r_path}/acoustic-frames"))
         elif enc == "base64":
             try:
-                base64.b64decode(payload, validate=True)
+                raw = base64.b64decode(payload, validate=True)
+                source = recon.find(f"{NS_PREFIX}source-audio")
+                if af.get("codec") == "custom" and source is not None and source.get("codec") == "wav-pcm16":
+                    import struct
+                    values = struct.unpack("<4sI4s4sIHHIIHH4sI", raw[:44])
+                    count = int(af.get("frame-count", "0"))
+                    size = count * 24
+                    expected = (b"RIFF", size+36, b"WAVE", b"fmt ", 16, 1, 1, 24000, 48000, 2, 16, b"data", size)
+                    if values != expected or len(raw) != size + 44 or float(af.get("hop-ms","0")) != 0.5 or int(af.get("sample-rate","0")) != 24000 or source.get("channels","1") != "1" or int(source.get("sample-rate","0")) != 24000 or abs(int(source.get("duration-ms","0")) - count/2) > .5:
+                        diags.append(Diagnostic("error", "semantic", "STUDIO_PCM", "Embedded WAV header or timing disagrees with the Studio PCM profile", r_path))
             except Exception as exc:
                 diags.append(Diagnostic("error", "semantic", "CORRUPT_ACOUSTIC_FRAMES", f"Invalid base64 payload: {exc}", f"{r_path}/acoustic-frames"))
 

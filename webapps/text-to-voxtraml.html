@@ -421,8 +421,8 @@
     "p":   ["PP","A",false,false,false,true,  75,0.00],
     "b":   ["PP","A",false,true, false,true,  70,0.00],
     "m":   ["PP","A",false,true, true, true,  80,0.02],
-    "f":   ["FF","G",false,false,false,true,  90,0.08],
-    "v":   ["FF","G",false,true, false,true,  80,0.08],
+    "f":   ["FF","G",false,false,false,false,  90,0.08],
+    "v":   ["FF","G",false,true, false,false,  80,0.08],
     "θ":   ["TH","H",false,false,false,false, 85,0.14],
     "ð":   ["TH","H",false,true, false,false, 70,0.14],
     "t":   ["DD","B",false,false,false,false, 72,0.12],
@@ -1343,7 +1343,7 @@
       // "hold" keeps previous posture: approximated by coarticulation release tails already blended above.
     });
 
-    // Seal enforcement: bilabial/labiodental closure wins (spec 6.1 steps 2 & 5)
+    // Seal enforcement: bilabial closure takes priority
     if (sealW > 0.5) {
       const k = Math.min(1, (sealW - 0.5) / 0.4);
       jaw *= (1 - 0.9 * k);
@@ -2302,7 +2302,7 @@
               const ipa = ch.getAttribute("ipa") || "ə";
               const vis = ch.getAttribute("viseme") || (visSet === "preston-blair-9" ? "X" : "sil");
               const voiced = ch.getAttribute("voiced") !== "false";
-              const seal = ch.getAttribute("seal") === "true";
+              const seal = !/^[fv]$/.test(ipa) && ["true","1"].includes(ch.getAttribute("seal"));
               const weight = Number(ch.getAttribute("weight") || 0.85);
               maxEnd = Math.max(maxEnd, pe);
               phonemes.push({ ipa, viseme: vis, startMs: ps, endMs: pe, voiced, seal, weight, delivery, word: curWord,
