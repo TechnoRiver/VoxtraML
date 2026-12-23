@@ -7,6 +7,7 @@
 
 Built on the VoxtraML specification, **VoxtraML Studio** is a talking head application that runs entirely offline right inside your desktop browser. You can generate speech directly from a text file to make the avatar speak, or upload your own WAV and MP3 audio tracks to drive the animation. Beyond exporting standard WAV files, the app lets you create and immediately play back VoxtraML phonetic files, as well as record your animated talking head directly into a WebP video.
 
+![VoxtraML Studio Screenshot](screenshot.png)
                    
 
 **Running VoxtraML Studio**
